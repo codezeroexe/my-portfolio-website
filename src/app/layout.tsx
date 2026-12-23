@@ -1,97 +1,57 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Archivo, Caveat, Rubik_Mono_One, Space_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import { PaperFilters } from "@/components/paper-filters";
-import { EdgeClips } from "@/components/edges";
-import { LiquidGround } from "@/components/liquid-ground";
-import { ViewportBadge } from "@/components/viewport-badge";
-import { ScrollTape } from "@/components/scroll-tape";
-import { StickerPeel } from "@/components/sticker-peel";
-import { Avalanche } from "@/components/avalanche";
+import { SiteHeader } from "@/components/dg/header";
+import { NAME } from "@/lib/site";
 
-const display = Anton({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: "400",
+// Geist speaks, Geist Mono measures, Geist Serif quotes, Geist Pixel performs.
+const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
+const serif = localFont({
+  src: "./fonts/GeistSerif-Regular.woff2",
+  variable: "--font-geist-serif",
+  display: "swap",
 });
-
-// Special Elite was a distressed typewriter face, but it carries serifs, and at
-// paragraph length on a dark ground those slab serifs read as a textbook rather
-// than a zine. Archivo is a grotesque with a tight, slightly squared feel that
-// sits next to Anton without fighting it.
-const body = Archivo({
-  variable: "--font-body",
-  subsets: ["latin"],
-});
-
-const hand = Caveat({
-  variable: "--font-hand",
-  subsets: ["latin"],
-  weight: ["500", "700"],
-});
-
-// Cutive Mono was a typewriter face with slab serifs and a damaged lowercase
-// that read as a broken font at label sizes. Space Mono is a geometric mono:
-// still technical, still obviously a label, but the counters survive 10px.
-const fine = Space_Mono({
-  variable: "--font-fine",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
-
-// the on-repeat ticket's title: a wide, blocky mono that reads as a printed
-// stock ticket. Its details use the label face above.
-const ticket = Rubik_Mono_One({
-  variable: "--font-ticket",
-  subsets: ["latin"],
-  weight: "400",
+const pixel = localFont({
+  src: "./fonts/GeistPixel-Square.woff2",
+  variable: "--font-geist-pixel",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Meet Hari!",
+  title: { default: `${NAME} — AI developer and web designer`, template: `%s — ${NAME}` },
   description:
     "Building, experimenting, and figuring things out along the way. Interested in technology, design, and the things that happen somewhere in between.",
 };
 
-// Pinch zoom is off. Deliberate, not an oversight: the page is a fixed
-// composition and a zoomed viewport breaks it — but it takes zooming away
-// from visitors who need it (WCAG 1.4.4), so revisit if that ever matters
-// more than the layout does.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  themeColor: "#000000",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${body.variable} ${hand.variable} ${fine.variable} ${ticket.variable}`}
+      className={`${sans.variable} ${mono.variable} ${serif.variable} ${pixel.variable}`}
     >
-      <body className="xerox">
-        {/* the moving ground. Fixed, so it is always one viewport of canvas
-            rather than a canvas the height of the document. The pattern is
-            locked to the page by a scroll uniform inside the shader, which is
-            what keeps the "one sheet being unrolled" behaviour without paying
-            for a full-document canvas. */}
-        <LiquidGround />
-        <PaperFilters />
-        <EdgeClips />
+      <body>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:border-2 focus:border-bone focus:bg-ground focus:px-3 focus:py-2 focus:font-fine focus:text-xs focus:uppercase focus:tracking-widest"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-ground"
         >
           Skip to content
         </a>
-        {children}
-        <ScrollTape />
-        <StickerPeel />
-        {/* type "hari" anywhere */}
-        <Avalanche />
-        <ViewportBadge />
+        <SiteHeader />
+        <main id="main-content">{children}</main>
+        <footer className="dg-wrap">
+          <div className="dg-rule flex flex-wrap items-center justify-between gap-4 py-8">
+            <span className="dg-label">© {new Date().getFullYear()} {NAME}</span>
+            <span className="dg-label">Kerala → Pune</span>
+          </div>
+        </footer>
       </body>
     </html>
   );

@@ -1,911 +1,208 @@
 @import "tailwindcss";
 
-@theme inline {
-  --color-ground: var(--ground);
-  --color-bone: var(--bone);
-  --color-ash: var(--ash);
-  --color-ember: var(--ember);
-  --color-acid: var(--acid);
-  --color-rule: var(--rule);
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
-  --font-hand: var(--font-hand);
-  --font-fine: var(--font-fine);
-}
-
+/*
+ * Dithergrain. One ink on one ground, everything measured, everything made of
+ * grain. Dark is the default; tokens are the design system's own values.
+ */
 :root {
-  /* black sheet, bone text, one yellow accent.
-
-     Yellow is an accent rather than decoration because the ground is about to
-     start moving through deep crimson — a red panel number or a red slab
-     printed on a red pool is mud, and these are the elements that have to stay
-     findable. Red survives in exactly one place, the ink shadow tight against
-     bone lettering, where it reads as misregistration rather than as UI. */
-  --ground: oklch(0.13 0.012 20);
-  --bone: oklch(0.94 0.008 80);
-  --ash: oklch(0.68 0.012 60);
-  --ember: oklch(0.62 0.22 32);
-  --acid: oklch(0.86 0.19 95);
-  /* the ramp behind the ground, for things that sit on it.
-     Hue angles are the shader's own — liquid-ground.tsx:107-113 walks
-     blood → ember → yellow → green → teal → blue → violet. Lightness is
-     lifted: the source stops sit at L 0.30–0.41, which is mud against
-     the near-black panel, so these are the same hues at a lightness that
-     reads. Verified against --ground: repo accents 5.93–12.31:1, slabs
-     5.09–13.13:1, all clear 4.5 for the sizes they carry.
-
-     Two separate sets on purpose — repo accents and slab fills are chosen
-     independently even where they overlap (amber, cyan), so changing a
-     panel never repaints the about strip by accident. */
-  --flare-red: oklch(0.66 0.19 27); /* #F0574E */
-  --flare-amber: oklch(0.84 0.16 92); /* #F0C630 */
-  --flare-cyan: oklch(0.78 0.12 205); /* #3BCDDC */
-  --flare-violet: oklch(0.66 0.17 313); /* #B66EDB */
-  --slab-red: oklch(0.64 0.2 25); /* #ED4A49 */
-  --slab-amber: oklch(0.86 0.17 92); /* #F9CC21 */
-  --slab-green: oklch(0.74 0.15 150); /* #5AC576 */
-  --slab-cyan: oklch(0.78 0.12 205); /* #3BCDDC */
-  --slab-blue: oklch(0.62 0.16 272); /* #667CE5, L=0.62 not 0.56: 0.56 gives 4.17:1 at 14px */
-  --slab-violet: oklch(0.62 0.18 310); /* #A761D5 */
-  --rule: oklch(0.94 0.008 80 / 0.22);
-  /* the hairline that separates display lettering from whatever it lands on.
-     Panels override it to --acid, because a black keyline on a black panel is
-     a keyline you cannot see. */
-  --keyline: oklch(0.08 0.01 20);
-  /* blur radius on the frosted partition. Defined here rather than as a
-     var-with-fallback inside blur() because the CSS processor in the build
-     silently dropped backdrop-filter when the fallback was inline. */
-  --frost-blur: 34px;
-  /* The pane needs two layers, not one.
-     --frost-tint is the dark ground that anchors contrast: it is what 10px ash
-     labels are actually read against. --frost-veil is white scatter laid over
-     that, which is what makes the glass read as frosted and light rather than as
-     a smoked panel. Swapping the tint for the veil instead of stacking them
-     fails immediately - at 0% veil, i.e. no white at all, the blurred spectrum
-     comes through at nearly full strength and the small text drops to 3.04:1. */
-  --frost-sat: 5;
-  --frost-tint: 62%;
-  /* Kept at 3%, and that number is a hard ceiling rather than a preference.
-     Measured worst local contrast on the 10px ash labels, over the animating
-     ground: 0% 5.42:1, 10% 4.03:1, 18% 3.16:1. A white veil stacks on top of
-     the dark tint rather than replacing it, so darkening the tint cannot buy
-     the contrast back — past roughly 4% the veil alone puts the background over
-     the 0.034 luminance ceiling that bone-on-dark type needs. The whole page is
-     bone on a dark sheet, so a genuinely milky pane would mean inverting the
-     type, which is a different project. The frost read comes from the grain and
-     the sheen instead. */
-  --frost-veil: 0%;
+  --background-200: #000000;
+  --background-100: #0a0a0a;
+  --gray-100: #1a1a1a;
+  --gray-300: #292929;
+  --gray-400: #2e2e2e;
+  --gray-500: #454545;
+  --gray-600: #878787;
+  --gray-700: #8f8f8f;
+  --gray-900: #a1a1a1;
+  --gray-1000: #ededed;
+  --edge: #6e6e6e;
+  --focus: oklch(71.7% 0.1648 250.794);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-metric: cubic-bezier(0.65, 0, 0.35, 1);
+  color-scheme: dark;
 }
 
-@layer base {
-  html {
-    font-family: var(--font-fine);
-    scrollbar-width: thin;
-    scrollbar-color: var(--ash) transparent;
-    /* the sticker fields reach into the page margins on both sides; clip
-       rather than hide, so this does not become a scroll container and break
-       position: sticky or the shader canvas. On body as well as html: mobile
-       browsers scroll the body box, so html-only clipping still lets a sticker
-       hanging past ~110% drag the page sideways. Clipping stays at page level,
-       never on the fields themselves — field-level clipping would slice
-       overhanging stickers in half instead of letting them bleed. */
-    overflow-x: clip;
-    /* Rubber-banding past the top or bottom pulls the document away from the
-       viewport and the browser paints whatever is behind <body>. With no
-       background on <html>, the body's own wash propagates to the viewport
-       and covers those areas, so there is no white flash. Do NOT give <html>
-       a background here: the body's background paints after negative-z-index
-       descendants, so an opaque html background pins the body wash onto the
-       body box itself — directly on top of the fixed shader canvas, burying
-       the entire background. That is exactly what happened. */
-    overscroll-behavior-y: none;
-  }
-
-  body {
-    background-color: var(--ground);
-    color: var(--bone);
-    overflow-x: clip;
-  }
-
-  /* The no-webgl2 fallback: an uneven wash so the sheet is never a flat
-     rectangle of grey. It sits on <body> now rather than on a div inside main,
-     which is what lets it show through the canvas before the shader's first
-     frame and stand in for it entirely when there is no context. The fibre
-     grain that used to be in that stack is drawn by the shader instead. */
-  .xerox {
-    background-color: var(--ground);
-    background-image:
-      radial-gradient(ellipse 700px 420px at 12% 4%, oklch(0.3 0.02 60 / 0.5), transparent 70%),
-      radial-gradient(ellipse 620px 460px at 88% 22%, oklch(0.26 0.015 70 / 0.42), transparent 70%),
-      radial-gradient(ellipse 820px 500px at 42% 58%, oklch(0.32 0.025 50 / 0.36), transparent 70%),
-      radial-gradient(ellipse 520px 380px at 74% 88%, oklch(0.24 0.012 80 / 0.4), transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 200px 200px;
-  }
-
-  *:focus-visible {
-    outline: 2px solid var(--bone);
-    outline-offset: 3px;
-  }
+@theme inline {
+  --color-ground: var(--background-200);
+  --color-raised: var(--background-100);
+  --color-line: var(--gray-300);
+  --color-idle: var(--gray-500);
+  --color-quiet: var(--gray-900);
+  --color-ink: var(--gray-1000);
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  --font-serif: var(--font-geist-serif), Georgia, serif;
+  --font-pixel: var(--font-geist-pixel), var(--font-geist-mono), monospace;
 }
 
-@layer components {
-/* the giant stacked word. Anton, tight, shoved off the baseline. */
-.scream {
-    font-family: var(--font-display);
-    line-height: 0.78;
-    letter-spacing: -0.03em;
-    text-transform: uppercase;
-
-    /* comic lettering: a hairline keyline so a word survives landing on a
-       sticker or a moving ground, plus a hard offset shadow in ember.
-
-       -webkit-text-stroke is centred on the glyph outline, so it eats half its
-       width into the fill. That is why this is em and not px: HARI renders at
-       17rem where 2px disappears, and `repo ↗` renders at 14px where 2px would
-       fill the counters. It is deliberately not on .fine or .zine for the same
-       reason. */
-    -webkit-text-stroke: 0.012em var(--keyline);
-    text-shadow: 0.018em 0.018em 0 var(--ember);
-  }
-
-/* red slab behind a headline, slightly misregistered like a bad print run */
-.slab {
-    background: var(--slab-bg, var(--acid));
-    padding: 0.1em 0.22em;
-    display: inline-block;
-    transform: rotate(var(--slab-tilt, -1.2deg));
-    box-shadow: 0.35em 0.35em 0 oklch(0 0 0 / 0.55);
-  }
-
-  /* the about strip: the slab treatment sized for a label + value pair,
-     each in its own ramp colour. Bright fill, near-black text, so the dt
-     label is ground at reduced opacity rather than ash — ash on a bright
-     slab does not survive. */
-.slab-box {
-    display: block;
-    padding: 0.55rem 0.7rem 0.5rem;
-    color: var(--ground);
-  }
-.slab-box dt {
-    color: color-mix(in oklab, var(--ground) 72%, transparent);
-  }
-
-/* body copy */
-.zine {
-    font-family: var(--font-body);
-    line-height: 1.62;
-  }
-
-  /* A heading that shows nothing but keeps its exact footprint.
-
-     These are the slots the ransom-note cutouts get dropped into: the hero word
-     and the last word of each section heading. The text stays in the DOM rather
-     than being deleted, for two reasons — the box has to stay the size the real
-     word was or the page reflows under the stickers, and a screen reader and a
-     crawler still get the real string.
-
-     !important is load-bearing, not laziness. Three of these slots carry a
-     colour that beats plain .blank: the repo numbers inherit
-     `color: var(--acid)` from .panel-num, which is defined later in this same
-     layer, and MATTER/HI carried text-acid / text-bone, which are utilities and
-     so live in a later layer again. Without !important the rule loses to all
-     three and the word stays visible — which is exactly what happened. The
-     stroke and shadow resets are important for the same reason: .scream paints
-     them independently, so a transparent fill alone leaves a ghost outline and
-     an ember shadow on the sheet. */
-.blank {
-    color: transparent !important;
-    -webkit-text-stroke: 0 !important;
-    text-shadow: none !important;
-  }
-
-  /* the small label face: uppercase, tracked out, 10px. Space Mono is a wide
-     face, so the old 0.18em — sized for Cutive Mono — opened the labels up too
-     far to read as one word. */
-.fine {
-    font-family: var(--font-fine);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    font-size: 0.62rem;
-  }
-
-  /* handwriting: ballpoint notes in the margin. This rule did not exist, so
-     every .note was falling back to the html font and printing as mono. */
-.note {
-    font-family: var(--font-hand);
-    line-height: 1.15;
-  }
-
-  /* inside a panel the margin note takes the panel's accent. The old
-     `text-acid` utility on it is gone because utilities beat this layer —
-     leaving it would pin every panel's note yellow regardless of --accent. */
-.panel .note {
-    color: var(--accent);
-  }
-
-  /* Section divider: a strip of caution tape stuck across the page.
-     Static (no filter, no animation); the torn ends are a clip-path and the
-     crookedness comes from --tilt per divider. */
-  .caution {
-    height: 30px;
-    position: relative;
-    margin: 0 -2%;
-    transform: rotate(var(--tilt, -0.6deg));
-    background:
-      linear-gradient(180deg, oklch(1 0 0 / 0.22), transparent 28%, transparent 72%, oklch(0 0 0 / 0.28)),
-      repeating-linear-gradient(
-        -45deg,
-        var(--acid) 0 17px,
-        oklch(0.16 0.01 60) 17px 34px
-      );
-    opacity: 0.94;
-    clip-path: polygon(
-      0.6% 0%, 99.2% 6%, 99.8% 24%, 99% 41%, 99.7% 62%, 98.9% 84%, 99.4% 100%,
-      0.9% 94%, 0.2% 76%, 1% 58%, 0.1% 38%, 0.8% 18%
-    );
-  }
-  .caution--diag { /* plain stripes: the base */ }
-
-  /* lettered tape: yellow band between two striped rims */
-  .caution--warn,
-  .caution--stop {
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-    overflow: hidden;
-    font-family: var(--font-ticket);
-    font-size: 15px;
-    letter-spacing: 0.06em;
-    color: oklch(0.16 0.01 60);
-    --rim: repeating-linear-gradient(-45deg, oklch(0.16 0.01 60) 0 7px, transparent 7px 14px);
-    background:
-      var(--rim) top / 100% 7px no-repeat,
-      var(--rim) bottom / 100% 7px no-repeat,
-      linear-gradient(180deg, oklch(1 0 0 / 0.2), transparent 30%, transparent 70%, oklch(0 0 0 / 0.25)),
-      var(--acid);
-  }
-  .caution--warn span,
-  .caution--stop span {
-    display: inline-flex;
-    align-items: center;
-    gap: 1.2em;
-    white-space: nowrap;
-  }
-  .caution--warn i {
-    width: 0.4em;
-    height: 0.4em;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  /* chevron tape */
-  .caution--chev {
-    background:
-      linear-gradient(180deg, oklch(1 0 0 / 0.22), transparent 28%, transparent 72%, oklch(0 0 0 / 0.28)),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='30'%3E%3Cpolygon points='0,0 18,0 36,15 18,30 0,30 18,15' fill='%23201c18'/%3E%3C/svg%3E") 0 0 / 36px 30px repeat-x,
-      var(--acid);
-  }
-
-/* die-cut sticker: hard shadow. The tilt is applied at load from --tilt;
-   the hover lift used to live here but the placement editor is gone and
-   nothing on the page should be asking for attention when touched. */
-.sticker {
-    /* Tailwind's preflight caps images at max-width: 100%, and the sticker's
-       wrapper is absolutely positioned with no width of its own, so it
-       shrink-wraps to the image's intrinsic ~160px and every larger `size`
-       was being clamped to that instead of honoured. */
-    max-width: none;
-    filter: drop-shadow(0 2px 0 oklch(0 0 0 / 0.6))
-      drop-shadow(0 6px 12px oklch(0 0 0 / 0.5));
-    transform: rotate(var(--tilt, 0deg));
-  }
-
-  .tape {
-    background: linear-gradient(
-      100deg,
-      oklch(0.9 0.05 90 / 0.72),
-      oklch(0.82 0.07 85 / 0.6) 45%,
-      oklch(0.87 0.05 92 / 0.68)
-    );
-    filter: url(#tape-torn);
-    box-shadow: 0 2px 4px oklch(0 0 0 / 0.5);
-  }
-
-  /* The frosted partition.
-     A pane of glass standing between the viewer and the moving ground, with the
-     content on the far side of it. It carries the small text's contrast, which
-     is why the shader no longer has to darken anything underneath: real frosted
-     glass is never fully transparent, it diffuses, and the tint here is that
-     diffusion.
-
-     The grain is the other half of it. A blur on its own reads as a smeared
-     screenshot; frost is a blur plus a surface, and the surface is what the eye
-     uses to know there is glass there at all. feTurbulence is the cheapest
-     convincing answer and costs one composited background layer.
-
-     The cost is real and was measured before it was built, at 1440x900 over the
-     animating canvas: blur(18px) ran 1.73x the frame time of the shader alone,
-     blur(36px) 2.13x. That is why the shader gave up two of its three octaves
-     in the same change — the glass is already smearing the field, so paying for
-     detail underneath it buys nothing. Blur radius is the dial if it needs
-     trimming: --frost-blur.
-
-     -1 puts it behind the content but still in front of the canvas, which sits
-     at -10. */
-.partition {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    backdrop-filter: blur(var(--frost-blur)) saturate(var(--frost-sat));
-    background-color: color-mix(in oklab, var(--ground) var(--frost-tint), transparent);
-    /* grain on top, white scatter under it, tint at the bottom */
-    /* Two grain octaves and a sheen.
-
-       The grain is doing the work that a white veil cannot. Frost is a surface:
-       what the eye reads as "there is glass here" is the texture catching light,
-       not the milkiness of the material — and texture is free, because it can
-       be specular while the diffuse transmission stays dark enough to read type
-       against. Coarse grain for the frosting, a finer pass over it for the
-       sparkle real frost has, then a sheen across the top where light would
-       catch the upper edge of a pane. */
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)' opacity='0.55'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23g)' opacity='0.3'/%3E%3C/svg%3E"),
-      linear-gradient(
-        color-mix(in oklab, var(--bone) var(--frost-veil), transparent) 0 100%
-      );
-    background-blend-mode: soft-light, soft-light, normal;
-    background-repeat: repeat, repeat, no-repeat;
-    background-size: 180px 180px, 90px 90px, 100% 100%;
-    opacity: 0.96;
-    border-left: 1px solid color-mix(in oklab, var(--bone) 16%, transparent);
-    border-right: 1px solid color-mix(in oklab, var(--bone) 16%, transparent);
-    /* the lit edge of a real pane: a bright hairline just inside each border */
-    box-shadow:
-      inset 1px 0 0 color-mix(in oklab, var(--bone) 9%, transparent),
-      inset -1px 0 0 color-mix(in oklab, var(--bone) 9%, transparent);
-  }
-
-  /* a comic panel: hard bone rule, its own offset shadow, a couple of degrees
-     off square. Opaque on purpose — body copy inside keeps its contrast
-     whatever the ground is doing behind the grid. --accent defaults to acid
-     so anything rendered without one reads as before; each repo panel sets
-     its own from --flare-*. */
-.panel {
-    --accent: var(--acid);
-    position: relative;
-    display: block;
-    padding: 1.7rem 1.5rem 1.2rem;
-    background: var(--ground);
-    border: 3px solid var(--bone);
-    box-shadow: 9px 9px 0 color-mix(in oklab, var(--accent) 42%, transparent);
-    transform: rotate(var(--tilt, 0deg));
-    transition:
-      transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 200ms ease;
-    /* the page's keyline is near-black, which on a black panel is a keyline
-       you cannot see. Inside the panel the lettering gets the panel's accent. */
-    --keyline: var(--accent);
-  }
-.panel:hover,
-.panel:focus-visible {
-    transform: rotate(0deg) translateY(-5px);
-    box-shadow: 14px 14px 0 color-mix(in oklab, var(--accent) 60%, transparent);
-  }
-
-  /* the printed number, straddling the frame */
-.panel-num {
-    position: absolute;
-    top: -1.5rem;
-    left: -0.9rem;
-    font-size: 3.4rem;
-    line-height: 1;
-    color: var(--acid);
-    pointer-events: none;
-  }
-
-  /* inside a panel the yellow keyline already separates the letters from the
-     fill, so the ember ink shadow would only muddy it */
-.panel .scream {
-    text-shadow: none;
-  }
-
-.panel-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1.4rem;
-    padding-top: 0.9rem;
-    border-top: 1px solid var(--rule);
-  }
-
-  /* a die-cut word chip: cut, not rounded */
-.chip {
-    display: inline-block;
-    font-family: var(--font-fine);
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--bone);
-    border: 1.5px solid var(--bone);
-    padding: 0.18rem 0.42rem;
-    transform: rotate(var(--chip-tilt, 0deg));
-  }
-
-  /* a rubber stamp, pressed slightly off true */
-.stamp {
-    display: inline-block;
-    color: var(--accent, var(--acid));
-    border: 2px solid var(--accent, var(--acid));
-    padding: 0.22rem 0.5rem;
-    transform: rotate(var(--stamp-tilt, -3deg));
-  }
-
-.repo-slab {
-    display: inline-block;
-    background: var(--accent, var(--acid));
-    color: var(--ground);
-    padding: 0.22rem 0.5rem;
-    transition:
-      background-color 160ms ease,
-      color 160ms ease;
-  }
-.panel:hover .repo-slab,
-.panel:focus-visible .repo-slab {
-    background: var(--bone);
-    color: var(--ground);
-  }
-
-  /* on repeat: a worn gig ticket in the cover's accent colour (--tk-bg /
-     --tk-fg, set per album from lib/accent.ts).
-
-     Two boxes because of the order CSS paints in: filter, then clip, then
-     mask. The shadow lives on the outer link so it follows the shape the
-     inner card is cut to; on the card itself the mask would cut the shadow
-     away with the edge.
-
-     The wear is one generated texture (public/ticket-wear.webp): ink rubbed
-     off along the edges and corners, a fold cracked along its crest, a
-     corner once bent, uneven print, scuffs and grime. It is laid over
-     everything, cover included, so the stub reads as printed on the same
-     card. The edge (public/ticket-edge.webp: corners rounded by handling, a
-     few chips) is a mask, not a displacement, for the same reason as every
-     other edge on the sheet (paper-filters.tsx): it cuts the silhouette and
-     leaves the type alone. */
-  .np-ticket {
-    /* the stub is square and the card as tall as it, so the whole cover
-       shows. The title's fitting in on-repeat.tsx counts on these sizes. */
-    --stub: 9rem;
-    --notch: 9px;
-    display: inline-block;
-    width: 22rem;
-    max-width: 100%;
-    color: color-mix(in oklab, var(--tk-fg, var(--ground)) 88%, transparent);
-    transform: rotate(2deg);
-    filter: drop-shadow(0.3em 0.3em 0 oklch(0 0 0 / 0.55));
-    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .np-ticket:hover,
-  .np-ticket:focus-visible {
-    transform: rotate(0deg) translateY(-3px);
-  }
-  .np-ticket .tk-card {
-    --notch-x: var(--stub);
-    /* where the 48px perforation strip starts: centred on the cut */
-    --perf-at: calc(var(--stub) - 24px) 0;
-    position: relative;
-    display: flex;
-    height: var(--stub);
-    background: var(--tk-bg, var(--acid));
-    /* the worn edge, a notch bitten out at each end of the perforation, and
-       the slits (public/ticket-holes.webp) cut right through, so the ground
-       and the card's own shadow show in them. Layers combine bottom up: the
-       slits are taken out of the lower notch, then everything intersected. */
-    -webkit-mask:
-      url("/ticket-edge.webp") 0 0 / 100% 100%,
-      radial-gradient(circle var(--notch) at var(--notch-x) 0, transparent 98%, #000),
-      radial-gradient(circle var(--notch) at var(--notch-x) 100%, transparent 98%, #000),
-      url("/ticket-holes.webp") var(--perf-at) / 48px 100% no-repeat;
-    -webkit-mask-composite: source-in, source-in, source-out;
-    mask:
-      url("/ticket-edge.webp") 0 0 / 100% 100%,
-      radial-gradient(circle var(--notch) at var(--notch-x) 0, transparent 98%, #000),
-      radial-gradient(circle var(--notch) at var(--notch-x) 100%, transparent 98%, #000),
-      url("/ticket-holes.webp") var(--perf-at) / 48px 100% no-repeat;
-    mask-composite: intersect, intersect, subtract;
-  }
-  .np-ticket .tk-card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    background: url("/ticket-wear.webp") 0 0 / 100% 100%;
-  }
-  .np-ticket .tk-stub {
-    position: relative;
-    display: block;
-    width: var(--stub);
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-  /* the bend along the perforation (public/ticket-perf.webp): the stub
-     turned a little from the light, a soft valley on the cut, ink lifted
-     between the slits and round the notches. Under the wear, over the
-     cover. */
-  .np-ticket .tk-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: var(--notch-x);
-    z-index: 1;
-    width: 48px;
-    margin-left: -24px;
-    pointer-events: none;
-    background: url("/ticket-perf.webp") 0 0 / 100% 100%;
-  }
-  .np-ticket .tk-body {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    flex: 1;
-    padding: 0.75rem 0.9rem 0.65rem;
-    /* the title and artist are sized against this column (on-repeat.tsx) */
-    container-type: inline-size;
-  }
-  .np-ticket .tk-title {
-    font-family: var(--font-ticket);
-    line-height: 1;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-    overflow-wrap: anywhere;
-  }
-  .np-ticket .tk-small {
-    font-family: var(--font-fine);
-    font-size: 0.68rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  /* stub on the right */
-  .np-ticket.tk-flip {
-    transform: rotate(-2deg);
-  }
-  .np-ticket.tk-flip:hover,
-  .np-ticket.tk-flip:focus-visible {
-    transform: rotate(0deg) translateY(-3px);
-  }
-  .np-ticket.tk-flip .tk-card {
-    --notch-x: calc(100% - var(--stub));
-    --perf-at: right calc(var(--stub) - 24px) top 0;
-    flex-direction: row-reverse;
-  }
-  /* the wear and the bend turned with it, so the fold stays in the body and
-     the stub side of the bend stays the shaded one */
-  .np-ticket.tk-flip .tk-card::after,
-  .np-ticket.tk-flip .tk-card::before {
-    transform: scaleX(-1);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .np-ticket {
-      transition: none;
-    }
-  }
-  /* phones narrower than the ticket: shrink the whole thing rather than
-     squeeze the body, so the title keeps the room it was fitted to */
-  @media (max-width: 389px) {
-    .np-ticket {
-      zoom: 0.9;
-    }
-  }
-  @media (max-width: 356px) {
-    .np-ticket {
-      zoom: 0.8;
-    }
-  }
-  @media (max-width: 321px) {
-    .np-ticket {
-      zoom: 0.78;
-    }
-  }
-
-  @keyframes sway {
-    0%,
-    100% {
-      transform: rotate(var(--tilt, 0deg));
-    }
-    50% {
-      transform: rotate(calc(var(--tilt, 0deg) + 0.4deg));
-    }
-  }
-  .sway {
-    animation: sway 12s ease-in-out infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .sway {
-      animation: none;
-    }
-  }
+html {
+  background: var(--background-200);
+  color: var(--gray-1000);
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  min-height: 100dvh;
+}
+::selection {
+  background: var(--gray-1000);
+  color: var(--background-200);
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
-/* Everything below lives OUTSIDE any @layer block, on purpose. @layer
-   components above runs to end-of-file, so anything indented into it loses
-   to Tailwind utilities no matter the specificity — which is how the static
-   field survived `display: none` and every sticker drew twice. Unlayered
-   author CSS beats all layered author CSS. */
-
-/* In the sticker editor, the page content stops taking clicks so a sticker
-   sent *behind* the content can still be selected and dragged. Without this
-   a back-layer sticker sitting under a panel is unreachable. */
-html[data-sticker-edit] .page-content {
-  pointer-events: none;
+/* ── layout ─────────────────────────────────────────────── */
+.dg-wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .dg-wrap { padding-inline: 32px; }
+}
+.dg-section { padding-block: 96px; }
+@media (min-width: 961px) {
+  .dg-section { padding-block: 120px; }
 }
 
-/* The real fields are static HTML and the editor draws its own copy of the
-   same positions on top, so the originals step aside while editing. One rule
-   per section, because only the section being edited steps aside — the other
-   three keep showing their stickers, which is how you can place against them.
-   A single generic rule would match on any value of the attribute (presence,
-   not equality) and hide all four. */
-html[data-sticker-edit="hero"] [data-sticker-field="hero"],
-html[data-sticker-edit="projects"] [data-sticker-field="projects"],
-html[data-sticker-edit="about"] [data-sticker-field="about"],
-html[data-sticker-edit="contact"] [data-sticker-field="contact"] {
-  display: none;
+/* cells share 1px lines: no gaps, no radius */
+.dg-cells {
+  display: grid;
+  gap: 1px;
+  background: var(--gray-300);
+  border: 1px solid var(--gray-300);
 }
-
-/* liquid-ground.tsx blurs and saturates the ground itself (the same 34px and
-   5 as --frost-blur and --frost-sat above, which it mirrors), so the pane
-   does not have to redo that on a live backdrop every frame. Without webgl2
-   the attribute is never set and the pane blurs the CSS wash as before. */
-html[data-ground] .partition {
-  backdrop-filter: none;
+.dg-cells > * {
+  background: var(--background-200);
+  padding: 24px;
 }
-
-/* scroll-tape.tsx: masking tape down the right edge in place of the scrollbar
-   (the native one is hidden while it runs), as long as the page is read. --read is how far down the page is, 0 to 1; the strip shows through a
-   window that grows from a short stub, so there is something to grow at the
-   top of the page. The strip itself is laid out flat and turned upright, so
-   the torn-edge filter tears its long sides as it does the other tape. */
-.scroll-tape {
-  --tape-t: 28px; /* how wide the tape is */
-  --tape-h: calc(44px + var(--read, 0) * (100% - 44px));
-  position: fixed;
-  top: -6px;
-  bottom: -6px;
-  right: -4px;
-  width: var(--tape-t);
-  z-index: 60;
-  pointer-events: none;
-  transform: rotate(-0.25deg);
-  transform-origin: 50% 0;
+@media (min-width: 961px) {
+  .dg-cells > * { padding: 32px; }
 }
-
-.scroll-tape-clip {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: var(--tape-h);
-  overflow: hidden;
-}
-
-.scroll-tape-body,
-.scroll-tape-end {
-  background: linear-gradient(
-    180deg,
-    oklch(0.9 0.05 90 / 0.92),
-    oklch(0.83 0.07 85 / 0.88) 55%,
-    oklch(0.87 0.05 92 / 0.92)
-  );
-  box-shadow: 0 2px 4px oklch(0 0 0 / 0.45);
-}
-
-.scroll-tape-body {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(100vh + 12px);
-  height: var(--tape-t);
-  transform-origin: 0 0;
-  transform: translateX(var(--tape-t)) rotate(90deg);
-  filter: url(#tape-torn);
-}
-
-/* the torn end, riding the edge of the window */
-.scroll-tape-end {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: var(--tape-h);
-  height: 14px;
-  box-shadow: none;
-  clip-path: polygon(0 0, 0 55%, 22% 100%, 38% 62%, 56% 100%, 74% 58%, 100% 92%, 100% 0);
-}
-
-/* with a mouse the tape is also the handle: a wider invisible strip to grab */
-@media (pointer: fine) {
-  .scroll-tape {
-    pointer-events: auto;
-    cursor: grab;
-    touch-action: none;
-  }
-  .scroll-tape::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 -9px;
-  }
-  .scroll-tape[data-drag] {
-    cursor: grabbing;
-  }
-}
-
-html[data-tape] {
-  scrollbar-width: none;
-}
-html[data-tape]::-webkit-scrollbar {
-  display: none;
-}
-
-@media print {
-  .scroll-tape {
-    display: none;
-  }
-}
-
-/* A sticker with a corner come unstuck (edges.tsx Sticker `peel`).
-   --peel is how far in from the corner the fold sits, along each edge. The
-   face loses that corner; the flap is the same outline (the image as a mask)
-   reflected across the fold, painted as the sticker's paper back, with its
-   own small shadow. Clip paths and the mask work in the flap's own space, so
-   the reflection is one transform about a point on the fold. */
-@property --peel {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-
-.peel {
-  position: relative;
+/* a cell that can be pressed inverts: fill to select */
+a.dg-cell {
   display: block;
-  --peel: var(--peel-rest);
-  transition: --peel 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition: background-color 100ms var(--ease-standard), color 100ms var(--ease-standard);
+}
+a.dg-cell:hover,
+a.dg-cell:focus-visible {
+  background: var(--gray-1000);
+  color: var(--background-100);
+}
+a.dg-cell:hover .text-quiet,
+a.dg-cell:focus-visible .text-quiet,
+a.dg-cell:hover .text-idle {
+  color: color-mix(in oklab, var(--background-100) 62%, transparent);
 }
 
-.peel[data-lifted] {
-  --peel: var(--peel-lift);
-  transition-duration: 0.3s;
-}
+.dg-rule { border-top: 1px solid var(--gray-300); }
 
-.peel-face {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: none;
+/* ── type ───────────────────────────────────────────────── */
+/* the one word that opens a page: 23.4% of its box, 88px minimum */
+.dg-headline {
+  container-type: inline-size;
 }
-
-.peel-fold {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  filter: drop-shadow(1px 2px 1.5px oklch(0 0 0 / 0.45));
+.dg-headline > * {
+  font-size: max(88px, 23.4cqw);
+  line-height: 0.9;
+  font-weight: 550;
+  letter-spacing: -0.043em;
+  margin-left: -0.05em;
 }
-
-.peel-flap {
-  position: absolute;
-  inset: 0;
-  mask-size: 100% 100%;
-  -webkit-mask-size: 100% 100%;
-  mask-repeat: no-repeat;
-  -webkit-mask-repeat: no-repeat;
+.dg-section-title {
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 450;
+  letter-spacing: -0.06em;
 }
-
-.peel[data-peel="br"] .peel-face {
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--peel)), calc(100% - var(--peel)) 100%, 0 100%);
+@media (min-width: 961px) {
+  .dg-section-title { font-size: 56px; }
 }
-.peel[data-peel="br"] .peel-flap {
-  clip-path: polygon(calc(100% - var(--peel)) 100%, 100% calc(100% - var(--peel)), 100% 100%);
-  transform-origin: calc(100% - var(--peel)) 100%;
-  transform: matrix(0, -1, -1, 0, 0, 0);
-  background: radial-gradient(calc(var(--peel) * 0.75 + 1px) at 100% 100%, #f7f4ec, #ddd7ca 60%, #bdb6a7);
+.dg-statement {
+  font-size: 28px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.06em;
 }
-
-.peel[data-peel="tl"] .peel-face {
-  clip-path: polygon(var(--peel) 0, 100% 0, 100% 100%, 0 100%, 0 var(--peel));
+@media (min-width: 961px) {
+  .dg-statement { font-size: 42px; line-height: 63px; }
 }
-.peel[data-peel="tl"] .peel-flap {
-  clip-path: polygon(0 0, var(--peel) 0, 0 var(--peel));
-  transform-origin: var(--peel) 0;
-  transform: matrix(0, -1, -1, 0, 0, 0);
-  background: radial-gradient(calc(var(--peel) * 0.75 + 1px) at 0 0, #f7f4ec, #ddd7ca 60%, #bdb6a7);
+.dg-spec {
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
 }
-
-.peel[data-peel="tr"] .peel-face {
-  clip-path: polygon(0 0, calc(100% - var(--peel)) 0, 100% var(--peel), 100% 100%, 0 100%);
+@media (min-width: 961px) {
+  .dg-spec { font-size: 40px; }
 }
-.peel[data-peel="tr"] .peel-flap {
-  clip-path: polygon(calc(100% - var(--peel)) 0, 100% 0, 100% var(--peel));
-  transform-origin: calc(100% - var(--peel)) 0;
-  transform: matrix(0, 1, 1, 0, 0, 0);
-  background: radial-gradient(calc(var(--peel) * 0.75 + 1px) at 100% 0, #f7f4ec, #ddd7ca 60%, #bdb6a7);
+.dg-copy {
+  font-size: 18px;
+  line-height: 28px;
+  letter-spacing: -0.02em;
+  color: var(--gray-900);
 }
-
-.peel[data-peel="bl"] .peel-face {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, var(--peel) 100%, 0 calc(100% - var(--peel)));
-}
-.peel[data-peel="bl"] .peel-flap {
-  clip-path: polygon(0 calc(100% - var(--peel)), var(--peel) 100%, 0 100%);
-  transform-origin: var(--peel) 100%;
-  transform: matrix(0, 1, 1, 0, 0, 0);
-  background: radial-gradient(calc(var(--peel) * 0.75 + 1px) at 0 100%, #f7f4ec, #ddd7ca 60%, #bdb6a7);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .peel {
-    transition: none;
-  }
-}
-
-/* till-receipt "about" block. The wrapper carries the shadow because a mask
-   on .receipt would clip its own drop-shadow. */
-.receipt-wrap {
-  max-width: 24rem;
-  transform: rotate(1.1deg);
-  filter: drop-shadow(0 3px 0 oklch(0 0 0 / 0.55)) drop-shadow(0 10px 14px oklch(0 0 0 / 0.45));
-}
-.receipt {
-  position: relative;
-  padding: 26px 24px 28px;
-  background: oklch(0.955 0.014 90);
-  color: oklch(0.2 0.012 60);
+.dg-copy b { font-weight: 500; color: var(--gray-1000); }
+.dg-label {
+  font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.5;
-  letter-spacing: 0.06em;
-  /* the torn, wavy outline is baked (scripts/weather-receipt.py) */
-  -webkit-mask: url("/receipt/phone-shape.webp") 0 0 / 100% 100% no-repeat;
-  mask: url("/receipt/phone-shape.webp") 0 0 / 100% 100% no-repeat;
+  line-height: 16px;
+  color: var(--gray-900);
 }
-/* the wear itself: stains, creases, crumple, rubbed-off ink, over the print */
-.receipt::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: url("/receipt/phone-wear.webp") 0 0 / 100% 100% no-repeat;
+
+/* ── controls ───────────────────────────────────────────── */
+.dg-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in oklab, var(--background-200) 88%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--gray-300);
 }
-@media (min-width: 768px) {
-  .receipt {
-    -webkit-mask-image: url("/receipt/desk-shape.webp");
-    mask-image: url("/receipt/desk-shape.webp");
-  }
-  .receipt::after {
-    background-image: url("/receipt/desk-wear.webp");
-  }
+.dg-header .dg-wrap { height: 56px; }
+.dg-nav {
+  display: block;
+  padding: 4px 12px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--gray-900);
+  transition: color 150ms var(--ease-standard), background-color 150ms var(--ease-standard);
 }
-.receipt-rule {
-  margin: 9px 0;
-  border: 0;
-  border-top: 1.5px dashed currentColor;
-  opacity: 0.55;
+.dg-nav:hover { color: var(--gray-1000); }
+.dg-nav[aria-current="page"] {
+  background: var(--gray-1000);
+  color: var(--background-100);
 }
-.receipt-dots {
-  flex: 1 1 auto;
-  min-width: 8px;
-  border-bottom: 1.5px dotted currentColor;
-  opacity: 0.5;
-  transform: translateY(-3px);
+
+/* one action is type in brackets; the brackets open on hover */
+.dg-bracket {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--gray-1000);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
 }
-.receipt-ink {
-  opacity: 0.95;
+.dg-bracket::before,
+.dg-bracket::after {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--gray-900);
+  transition: transform 150ms var(--ease-standard);
 }
-@media print {
-  .receipt-wrap { filter: none; }
+.dg-bracket::before { content: "["; }
+.dg-bracket::after { content: "]"; }
+.dg-bracket:hover::before { transform: translateX(-4px); }
+.dg-bracket:hover::after { transform: translateX(4px); }
+
+.dg-link {
+  text-decoration: underline;
+  text-decoration-color: var(--gray-700);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
 }
-@media (min-width: 768px) {
-  .receipt-wrap { max-width: 38rem; }
-}
+.dg-link:hover { text-decoration-color: var(--gray-1000); }
