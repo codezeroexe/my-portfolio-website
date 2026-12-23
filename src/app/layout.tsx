@@ -5,11 +5,12 @@ import { SiteHeader } from "@/components/dg/header";
 import { LivingField } from "@/components/field/living-field";
 import { NAME } from "@/lib/site";
 
-
 export const metadata: Metadata = {
-  title: { default: `${NAME} — Intelligent software, from the model to the last pixel`, template: `%s — ${NAME}` },
-  description:
-    "Voice assistants, agents, web and apps, with quality design down to the details.",
+  title: { default: `${NAME} | AI, apps and web`, template: `%s | ${NAME}` },
+  description: "Voice assistants, agents, web and apps, with quality design down to the details.",
+  // the picture itself is opengraph-image.png, next to this file
+  openGraph: { type: "website", siteName: NAME },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
