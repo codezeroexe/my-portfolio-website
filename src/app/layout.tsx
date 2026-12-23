@@ -5,7 +5,18 @@ import { SiteHeader } from "@/components/dg/header";
 import { LivingField } from "@/components/field/living-field";
 import { NAME } from "@/lib/site";
 
+// the sign cut out, black on a light browser and white on a dark one. A browser that ignores `media` still has /favicon.ico
+const icon = ["light", "dark"].flatMap((theme) =>
+  [16, 32, 192].map((n) => ({
+    url: `/icons/${theme}-${n}.png`,
+    type: "image/png",
+    sizes: `${n}x${n}`,
+    media: `(prefers-color-scheme: ${theme})`,
+  })),
+);
+
 export const metadata: Metadata = {
+  icons: { icon },
   title: { default: `${NAME} | AI, apps and web`, template: `%s | ${NAME}` },
   description: "Voice assistants, agents, web and apps, with quality design down to the details.",
   // the picture itself is opengraph-image.png, next to this file
