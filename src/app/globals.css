@@ -368,6 +368,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-facts { display: flex; flex-wrap: wrap; gap: 14px clamp(20px, 1.9vw, 44px); }
 .dg-facts dt { font-size: 14px; line-height: 20px; color: var(--quiet); }
 .dg-facts dd { font-size: 17px; line-height: 25px; font-weight: 550; letter-spacing: -0.015em; }
+@media (min-width: 760px) and (max-width: 1399px) {
+  /* one line that ends before the scene begins */
+  .dg-facts { column-gap: 18px; }
+  .dg-facts dd { font-size: 15px; }
+}
 
 /* ── waiting: the real layout, in grain ─────────────────── */
 .dg-skel + .dg-skel { margin-top: 14px; }
