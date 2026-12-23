@@ -10,15 +10,17 @@ export const metadata: Metadata = { title: "Contact" };
 
 export default function Contact() {
   return (
-    <Room className="justify-end">
-      <Scene scene="signal" />
-      <Set as="h1" className="dg-title">
-        Let’s talk
-      </Set>
-      <Set at={2} className="dg-pane dg-card mt-8">
+    <Room className="dg-contact">
+      <Scene scene="pulsar" />
+      <Set className="dg-contact-words">
+        <h1 className="dg-title">Let’s talk</h1>
         <p className="dg-lead">I’m open to work.</p>
-        <CopyButton value={EMAIL} />
+      </Set>
+      <Set at={1} className="dg-contact-mail">
+        <CopyButton value={EMAIL} className="dg-mail" />
         <WriteButtons />
+      </Set>
+      <Set at={2} className="dg-contact-links dg-pane">
         <Socials />
       </Set>
     </Room>

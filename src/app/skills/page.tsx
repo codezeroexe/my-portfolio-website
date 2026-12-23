@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Skills" };
 export default function SkillsPage() {
   return (
     <Room className="dg-reading justify-center">
-      <Scene scene="loom" />
+      <Scene scene="web" />
       <Set as="h1" className="dg-title">
         Skills
       </Set>

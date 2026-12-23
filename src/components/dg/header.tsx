@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { GrainStrip } from "@/components/dg/grain-strip";
 import { Wordmark } from "@/components/dg/wordmark";
 
 const NAV: [string, string][] = [
@@ -20,7 +21,7 @@ export function SiteHeader() {
       <Link href="/" className="dg-wordmark" aria-current={path === "/" ? "page" : undefined}>
         <Wordmark />
       </Link>
-      <span className="dg-grain" aria-hidden />
+      <GrainStrip />
       <nav aria-label="Main">
         <ul className="dg-tabs">
           {NAV.map(([label, href]) => (

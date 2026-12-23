@@ -11,7 +11,7 @@ export default function Home() {
     <>
       <Room className="dg-hero justify-end">
         <Set as="h1" className="dg-giant">
-          {NAME}
+          <span>{NAME}</span>
         </Set>
         <Set at={2} as="p" className="dg-lead dg-tag mt-6">
           {TAGLINE}

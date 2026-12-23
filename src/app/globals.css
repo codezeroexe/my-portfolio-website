@@ -132,9 +132,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 @media (min-width: 760px) {
   .dg-header { top: 20px; left: 40px; right: 40px; }
 }
-.dg-card { width: fit-content; max-width: 100%; }
-.dg-card > * { width: 100%; padding: 16px 24px; }
-.dg-card > * + * { border-top: 1px solid var(--line); }
 .dg-actions { display: flex; flex-wrap: wrap; column-gap: 24px; }
 .dg-bar { display: flex; flex-wrap: wrap; align-items: stretch; }
 .dg-end-bar, .dg-pane.dg-bar { margin-bottom: 20px; }
@@ -152,35 +149,23 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* ── type ───────────────────────────────────────────────── */
 .dg-wordmark { display: flex; align-items: center; padding: 0 24px; border-right: 1px solid var(--line); }
-/* the one thing that moves under the pointer */
-.dg-mark { display: block; padding: 14px 0; }
-.dg-mark svg { display: block; height: 24px; width: 72px; overflow: visible; }
-.dg-mark .dot { fill: var(--accent); }
-.dg-mark[data-play] .dot { animation: dg-hop 1.25s both; }
-.dg-mark[data-play] :is(.h, .a, .r) { animation: dg-give 260ms var(--ease); }
-.dg-mark[data-play] .r { animation-delay: 160ms; }
-.dg-mark[data-play] .a { animation-delay: 360ms; }
-.dg-mark[data-play] .h { animation-delay: 560ms; }
-/* each hop leaves slowing down and lands speeding up */
-@keyframes dg-hop {
-  0% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
-  8% { transform: translate(-3.4px, -3px); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3); }
-  16% { transform: translate(-6.8px, 0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
-  24% { transform: translate(-9px, -3px); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3); }
-  32% { transform: translate(-11.3px, 0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
-  40% { transform: translate(-16px, -5.5px); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3); }
-  48% { transform: translate(-20.5px, -2.6px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
-  74% { transform: translate(-9px, -7px) rotate(0); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.3); }
-  100% { transform: none; }
-}
-@keyframes dg-give { 45% { transform: translateY(0.9px); } }
-@media (prefers-reduced-motion: reduce) {
-  .dg-mark[data-play] * { animation-duration: 1ms !important; animation-delay: 0s !important; }
-}
+.dg-mark { display: block; height: 34px; image-rendering: pixelated; }
 .dg-giant, .dg-title, .dg-names { font-weight: 550; letter-spacing: -0.055em; }
 .dg-giant { font-size: clamp(132px, min(27vw, 52dvh), 500px); line-height: 0.84; margin-left: -0.06em; }
-/* bloom: the letters' own light, and no colour */
-.dg-giant { text-shadow: 0 0 0.05em rgb(255 255 255 / 0.35), 0 0 0.3em rgb(255 255 255 / 0.28), 0 0 0.8em rgb(255 255 255 / 0.14); }
+/* the letters thin out into the field's own dots, and their light goes with them */
+.dg-giant { filter: drop-shadow(0 0 0.1em rgb(255 255 255 / 0.3)); }
+.dg-giant > span {
+  display: inline-block;
+  padding: 0.06em 0.06em 0.1em;
+  margin: -0.06em -0.06em -0.1em;
+  --band: 72px;
+  mask:
+    linear-gradient(#000, #000) top / 100% calc(100% - var(--band) - 0.07em + 1px) no-repeat,
+    url("/dissolve-small.png") left bottom 0.07em / 24px 72px repeat-x;
+}
+@media (min-width: 760px) {
+  .dg-giant > span { --band: 192px; mask-image: linear-gradient(#000, #000), url("/dissolve-large.png"); mask-size: 100% calc(100% - var(--band) - 0.07em + 1px), 48px 192px; }
+}
 .dg-section { font-size: clamp(34px, 4.4vw, 68px); line-height: 1.1; font-weight: 500; letter-spacing: -0.05em; text-shadow: 0 0 10px #000, 0 0 30px #000; }
 .dg-tag { font-size: clamp(21px, 2vw, 30px); line-height: 1.25; max-width: 18em; }
 .dg-title { font-size: clamp(56px, min(10.5vw, 18dvh), 176px); line-height: 1; margin-left: -0.04em; }
@@ -210,7 +195,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-nav:is(:hover, :focus-visible) { color: var(--ink); }
 .dg-nav:active { color: var(--accent); }
 
-.dg-grain { flex: 1; background: url("/grain-fade.png") right center / auto 48px no-repeat; opacity: 0.5; margin: 4px 6px; }
+.dg-grain { flex: 1; width: 0; min-width: 0; height: 48px; margin: 4px; cursor: pointer; }
 .dg-tabs { display: flex; height: 100%; }
 .dg-tabs li { border-left: 1px solid var(--line); }
 .dg-tabs a { display: flex; align-items: center; height: 100%; padding: 0 24px; font: 500 15px/24px var(--font-mono); color: #c4c4c4; }
@@ -218,8 +203,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-tabs a[aria-current] { background: var(--accent); color: #000; font-weight: 650; }
 @media (max-width: 480px) {
   .dg-header { height: 52px; }
-  .dg-wordmark { padding: 0 13px; }
-  .dg-mark svg { height: 18px; width: 54px; }
+  .dg-wordmark { padding: 0 9px; }
+  .dg-mark { height: 23px; }
   .dg-grain { display: none; }
   .dg-tabs { width: 100%; }
   .dg-tabs li { flex: auto; }
@@ -234,7 +219,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* in a pane it lines up with the rest; loose, it needs its own ground over the scene */
 .dg-pane > .dg-copy-btn, .dg-bar > .dg-copy-btn { padding-inline: 24px; }
-.dg-footer > .dg-copy-btn, .dg-turn .dg-nav { background: rgb(0 0 0 / 0.72); }
+.dg-footer > .dg-copy-btn { background: rgb(0 0 0 / 0.72); }
 @media (max-width: 759px) {
   .dg-bar > .dg-copy-btn { padding-inline: 18px; }
   .dg-footer > .dg-copy-btn { padding-inline: 0; gap: 8px; }
@@ -250,24 +235,24 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-social { display: flex; }
 .dg-social li { flex: 1; }
 .dg-social li + li { border-left: 1px solid var(--line); }
-.dg-social a { display: flex; align-items: center; gap: 16px; height: 100%; font-weight: 500; letter-spacing: -0.02em; }
-.dg-social a:hover { background: var(--ink); color: #000; }
-.dg-social a:active { background: var(--accent); color: #000; }
-.dg-social svg { flex: none; }
+.dg-social a { position: relative; display: flex; align-items: center; gap: 16px; height: 100%; font-weight: 500; letter-spacing: -0.02em; }
+.dg-social .icon { flex: none; }
+.dg-social .ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dg-social a > :not(.ground) { position: relative; }
+.dg-social a:active span { color: #000; }
 /* on the contact page and at the end of the main one they are the largest thing in the pane */
 .dg-pane > .dg-social { padding: 0; border-top: 1px solid var(--line); }
 .dg-pane > .dg-social a { padding: 26px 24px; font-size: 21px; }
-.dg-pane > .dg-social svg { width: 44px; height: 44px; }
-.dg-card > .dg-social a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 30px; min-width: 150px; font-size: 18px; }
+.dg-pane > .dg-social .icon { width: 52px; height: 52px; }
 .dg-footer .dg-social { border: 1px solid var(--line); background: rgb(8 8 8 / 0.72); }
 .dg-footer .dg-social a { padding: 12px 20px 12px 16px; font-size: 16px; gap: 12px; }
-.dg-footer .dg-social svg { width: 24px; height: 24px; }
+.dg-footer .dg-social .icon { width: 28px; height: 28px; }
 @media (max-width: 759px) {
-  .dg-pane > .dg-social a, .dg-card > .dg-social a { flex-direction: column; align-items: center; gap: 12px; min-width: 0; padding: 20px 4px; font-size: 15px; }
-  .dg-pane > .dg-social svg { width: 38px; height: 38px; }
+  .dg-pane > .dg-social a { flex-direction: column; align-items: center; gap: 12px; min-width: 0; padding: 20px 4px; font-size: 15px; }
+  .dg-pane > .dg-social .icon { width: 44px; height: 44px; }
   .dg-footer .dg-social { width: 100%; }
   .dg-footer .dg-social a { justify-content: center; padding: 12px 4px; gap: 8px; font-size: 14px; }
-  .dg-footer .dg-social svg { width: 22px; height: 22px; }
+  .dg-footer .dg-social .icon { width: 26px; height: 26px; }
 }
 
 /* ── work ───────────────────────────────────────────────── */
@@ -292,7 +277,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-switch button + button { border-left: 1px solid var(--line); }
 .dg-switch button:hover { color: var(--ink); }
 .dg-switch button[aria-pressed="true"] { background: var(--ink); color: #000; }
-.dg-turn { display: flex; gap: 8px; margin: 14px 0 0 -14px; }
+.dg-turn { display: flex; width: fit-content; margin-top: 14px; background: rgb(8 8 8 / 0.8); }
+.dg-step { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 18px; font: 500 15px/24px var(--font-mono); cursor: pointer; touch-action: manipulation; }
+.dg-step + .dg-step { border-left: 1px solid var(--line); }
+.dg-step:hover { background: var(--ink); color: #000; }
+.dg-step:active { background: var(--accent); color: #000; }
+.dg-arrow { width: 18px; height: 18px; }
 .dg-picture {
   position: relative;
   width: 100%;
@@ -305,11 +295,36 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-picture[data-state="wait"] img { visibility: hidden; }
 .dg-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (min-width: 760px) {
-  .dg-turn { position: absolute; right: 28px; bottom: 26px; margin: 0; }
+  .dg-turn { position: absolute; right: 40px; bottom: 20px; margin: 0; }
   /* the picture takes the scene's place */
   .dg-project[data-view="screen"] .dg-title { font-size: clamp(44px, 5vw, 80px); }
   .dg-picture { position: absolute; right: 40px; top: calc(50% + 24px); width: min(60vw, 108dvh); translate: 0 -54%; }
   .dg-picture img { max-height: 66dvh; object-fit: contain; }
+}
+
+/* ── contact: the words, the address across the foot, and the links up the side ── */
+.dg-mail { padding: 0; align-items: baseline; font-size: clamp(27px, 4.6vw, 76px); line-height: 1.15; font-weight: 500; letter-spacing: -0.05em; }
+.dg-mail .dg-swap { margin: 0; font-size: 16px; letter-spacing: 0; }
+.dg-contact-mail { display: grid; gap: 14px; justify-items: start; }
+.dg-contact-words { display: grid; gap: 10px; }
+.dg-contact-links > .dg-social { border: 0; }
+@media (max-width: 759px) {
+  .dg-contact { gap: 26px; }
+}
+@media (min-width: 760px) {
+  .dg-room.dg-contact {
+    display: grid;
+    grid-template: "words links" 1fr "mail links" auto / 1fr clamp(210px, 21vw, 320px);
+    gap: 0 40px;
+    padding-block: 112px 40px;
+  }
+  .dg-contact-words { grid-area: words; align-content: start; }
+  .dg-contact-mail { grid-area: mail; align-self: end; }
+  .dg-contact-links { grid-area: links; display: flex; }
+  .dg-contact-links .dg-social { flex: 1; flex-direction: column; }
+  .dg-contact-links .dg-social li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .dg-contact-links .dg-social a { flex-direction: column; align-items: flex-start; justify-content: space-between; font-size: 22px; }
+  .dg-contact-links .dg-social .icon { width: 84px; height: 84px; }
 }
 
 /* ── skills and about ───────────────────────────────────── */

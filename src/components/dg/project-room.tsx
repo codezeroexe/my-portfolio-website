@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, ViewTransition } from "react";
 import { dim } from "@/components/field/client";
+import { Arrow } from "@/components/dg/arrow";
 import { GrainPicture } from "@/components/dg/grain-picture";
 import { repoUrl, type Project } from "@/lib/projects";
 
@@ -96,14 +97,16 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
       </div>
 
       {next && (
-        <nav aria-label="Projects" className="dg-turn">
+        <nav aria-label="Projects" className="dg-turn dg-pane">
           {prev && prev.repo !== next.repo && (
-            <Link href={`/work/${prev.repo}`} className="dg-nav">
+            <Link href={`/work/${prev.repo}`} className="dg-step" rel="prev">
+              <Arrow back />
               {prev.name}
             </Link>
           )}
-          <Link href={`/work/${next.repo}`} className="dg-nav">
+          <Link href={`/work/${next.repo}`} className="dg-step" rel="next">
             {next.name}
+            <Arrow />
           </Link>
         </nav>
       )}

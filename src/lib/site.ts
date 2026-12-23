@@ -38,7 +38,7 @@ export const SKILLS: { name: string; line: string; tools: string[] }[] = [
   },
 ];
 
-/** every tool once, in page order: each is one thread of the loom behind that page */
+/** every tool once, in page order: each is one node of the web behind that page */
 export const TOOLS = [...new Set(SKILLS.flatMap((s) => s.tools))];
 
 export const LINKS: [string, string][] = [

@@ -5,8 +5,8 @@ import { pin } from "@/components/field/client";
 import { SKILLS, TOOLS } from "@/lib/site";
 
 /**
- * Every tool is a thread in the loom behind the page. Resting on one pulls it
- * tight, and it stays that way until another is chosen.
+ * Every tool is a node in the web behind the page. Resting on one brings it
+ * forward, and it stays there until another is chosen.
  */
 export function Skills() {
   const [on, setOn] = useState("");

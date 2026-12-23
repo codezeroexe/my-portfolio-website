@@ -12,12 +12,12 @@ const LOOK = {
   cells: { veil: 0 },
   passage: { veil: 0.62, clear: -0.22, fx: 0.5, fy: 0.5, fyNarrow: 0.42 },
   core: { veil: 0.9, clear: 0.05, fx: 0.76, fy: 0.5 },
-  signal: { veil: 0.6, fx: 0.5, fy: 0.46, fyNarrow: 0.3 },
-  loom: { veil: 1, clear: 0.14, narrow: [0.68, 0.86] },
+  pulsar: { veil: 0.5, fx: 0.56, fy: 0.47, fyNarrow: 0.3 },
+  web: { veil: 1, clear: 0.1, fx: 0.74, fy: 0.5, fyNarrow: 0.21, narrow: [0.66, 0.82] },
   prism: { veil: 0.6, fx: 0.71, fy: 0.5 },
-  magnet: { veil: 0.75, fx: 0.69, fy: 0.5 },
+  gimbal: { veil: 0.6, fx: 0.71, fy: 0.5 },
   ribbon: { veil: 0.6, fx: 0.7, fy: 0.5 },
-  skyline: { veil: 0.6, fx: 0.69, fy: 0.54 },
+  slices: { veil: 0.6, fx: 0.71, fy: 0.5 },
 };
 const LEAVE = 260;
 const FRAME = 1000 / 30;

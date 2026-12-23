@@ -1,25 +1,91 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { NAME } from "@/lib/site";
+import { calm, grid, INK, RED, threshold, ticker, type Grid } from "./grain";
+
+// the letters, cell by cell; o is the dot of the i, in red
+const WORD = [
+  "XXX..XXX.....................ooo",
+  "XXX..XXX.....................ooo",
+  "XXX..XXX........................",
+  "XXX..XXX..XXXXXX...XXX.XXX...XXX",
+  "XXXXXXXX..X..XXXX..XXXXXXX...XXX",
+  "XXXXXXXX.....XXXX..XXXX......XXX",
+  "XXX..XXX..XXXXXXX..XXX.......XXX",
+  "XXX..XXX.XXX..XXX..XXX.......XXX",
+  "XXX..XXX.XXX..XXX..XXX.......XXX",
+  "XXX..XXX..XXXX.XX..XXX.......XXX",
+];
+const SIGN = 17; // the hole in front of them is this many cells across
+const COLS = SIGN + 4 + WORD[0].length;
 
 /**
- * The name cut from square blocks, with a red one for the dot of the i. Under
- * the pointer the dot hops back over the letters, each gives way as it lands,
- * and it returns to its place. A hop always finishes, whatever the pointer does.
+ * A small black hole and the name, both in the site's grain. Under the pointer
+ * the hole turns faster, the letters come apart from left to right and set
+ * again behind a red edge. Once started it always finishes.
  */
 export function Wordmark() {
-  const [play, setPlay] = useState(false);
+  const box = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    const link = el?.closest("a");
+    if (!el || !link) return;
+    let g: Grid | null = null;
+    let turn = 0.6, p = 1;
+    const draw = (dt: number) => {
+      if (!g) return false;
+      p = Math.min(1, p + dt / 1.2);
+      turn += dt * 9 * Math.sin(Math.PI * p);
+      g.clear();
+      const mid = (SIGN - 1) / 2;
+      for (let y = 0; y < SIGN; y++)
+        for (let x = 0; x < SIGN; x++) {
+          const dx = x - mid, dy = y - mid, r = Math.hypot(dx, dy) / (SIGN / 2);
+          if (r < 0.4 || r > 1) continue;
+          if (r < 0.56) g.cell(x, y, RED);
+          else if ((1.25 - r) * (0.75 + 0.75 * Math.sin(2 * Math.atan2(dy, dx) + 5 * r - turn)) > threshold(x, y)) g.cell(x, y, INK);
+        }
+      const top = Math.floor((SIGN - WORD.length) / 2);
+      const front = p * 1.5 - 0.1;
+      WORD.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          if (row[x] === ".") continue;
+          // whole at the head, thinning towards the foot
+          let l = row[x] === "o" ? 1 : 1.2 - 0.065 * y;
+          const behind = front - x / row.length;
+          const loose = p < 1 && behind > 0 && behind < 0.4;
+          if (loose) l = Math.abs(behind / 0.4 - 0.5) * 1.5;
+          if (l > threshold(x, y)) g!.cell(x + SIGN + 4, y + top, row[x] === "o" || (loose && behind < 0.12) ? RED : INK);
+        }
+      });
+      return p < 1;
+    };
+    const run = ticker(draw);
+    const fit = () => {
+      g = grid(el, el.clientWidth / COLS, false);
+      draw(0);
+    };
+    const play = () => {
+      if (p < 1 || calm()) return;
+      p = 0;
+      run.start();
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    link.addEventListener("pointerenter", play);
+    link.addEventListener("focus", play);
+    return () => {
+      ro.disconnect();
+      run.stop();
+      link.removeEventListener("pointerenter", play);
+      link.removeEventListener("focus", play);
+    };
+  }, []);
   return (
-    <span className="dg-mark" data-play={play ? "" : undefined} onPointerEnter={() => setPlay(true)}>
+    <>
       <span className="sr-only">{NAME}</span>
-      <svg viewBox="0 0 30 10" fill="currentColor" aria-hidden>
-        <path className="h" d="M0 0h3v10H0zM3.5 3.8H6v2.6H3.5zM6.5 0h3v10h-3z" />
-        <path className="a" d="M11 3h4.2v2.2H11zM11 5.7h4.2V10H11zm1.7 1.5v1.3h1.4V7.2zM15.7 3h3v7h-3z" fillRule="evenodd" />
-        <path className="r" d="M20.2 3h3v7h-3zM23.7 3h2.3v2.5h-2.3z" />
-        <path d="M27 3h3v7h-3z" />
-        <rect className="dot" x="27" y="0" width="3" height="2.5" onAnimationEnd={() => setPlay(false)} />
-      </svg>
-    </span>
+      <canvas ref={box} className="dg-mark" style={{ aspectRatio: `${COLS} / ${SIGN}` }} aria-hidden />
+    </>
   );
 }

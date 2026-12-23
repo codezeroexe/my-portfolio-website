@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition } from "react";
+import { Arrow } from "@/components/dg/arrow";
 import { slotView, show } from "@/components/field/client";
 import type { Project } from "@/lib/projects";
 
@@ -28,9 +29,10 @@ export function WorkList({ projects }: { projects: Project[] }) {
   useEffect(() => () => clearTimeout(rest.current), []);
 
   const key = (e: React.KeyboardEvent) => {
-    const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (!d) return;
     e.preventDefault();
+    if (!links.current.includes(document.activeElement as HTMLAnchorElement)) return look((on + d + n) % n);
     links.current[(on + d + n) % n]?.focus();
   };
 
@@ -60,6 +62,19 @@ export function WorkList({ projects }: { projects: Project[] }) {
       <div className="dg-about" key={p.repo}>
         <p className="dg-lead dg-set">{p.line ?? p.description}</p>
       </div>
+      {n > 1 && (
+        <div className="dg-turn dg-pane" role="group" aria-label="Choose a project">
+          <button type="button" className="dg-step" aria-label="Previous project" onClick={() => look((on - 1 + n) % n)}>
+            <Arrow back />
+          </button>
+          <button type="button" className="dg-step" aria-label="Next project" onClick={() => look((on + 1) % n)}>
+            <Arrow />
+          </button>
+          <Link className="dg-step" href={`/work/${p.repo}`}>
+            Open {p.name}
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
