@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
+import { SiteFooter } from "@/components/dg/footer";
 import { SiteHeader } from "@/components/dg/header";
+import { LivingField } from "@/components/field/living-field";
 import { NAME } from "@/lib/site";
 
 // Geist speaks, Geist Mono measures, Geist Serif quotes, Geist Pixel performs.
@@ -44,14 +46,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
+        <LivingField />
         <SiteHeader />
         <main id="main-content">{children}</main>
-        <footer className="dg-wrap">
-          <div className="dg-rule flex flex-wrap items-center justify-between gap-4 py-8">
-            <span className="dg-label">© {new Date().getFullYear()} {NAME}</span>
-            <span className="dg-label">Kerala → Pune</span>
-          </div>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

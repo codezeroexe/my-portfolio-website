@@ -1,0 +1,140 @@
+{
+  "projects": [
+    {
+      "name": "Ultron",
+      "repo": "ultron",
+      "description": "A voice assistant that lives on your Mac and sends a legion of AI units to do the work. Local voice, Claude units, asks before anything risky.",
+      "topics": [
+        "Swift",
+        "Python",
+        "MLX",
+        "Claude Code"
+      ],
+      "pushed_at": "2026-10-25",
+      "note": "J.A.R.V.I.S., but on a Mac",
+      "shown": true,
+      "line": "A voice assistant that sends out units to do the work.",
+      "scene": "legion",
+      "image": {
+        "src": "/work/ultron.webp",
+        "alt": "Ultron's full view: the orb, the conversation, and panels for units, approvals and changes made to the Mac"
+      },
+      "points": [
+        [
+          "Talk to it",
+          "Press a key and speak. Listening, thinking and the voice all run on the Mac, with no internet needed."
+        ],
+        [
+          "It sends a unit",
+          "For real work a separate Claude worker goes off, does the job in the background and reports back."
+        ],
+        [
+          "It asks first",
+          "Every step passes a gate called Strings. Looking is free. Changing, sending or deleting needs your yes."
+        ]
+      ]
+    },
+    {
+      "name": "Rabbithole",
+      "repo": "rabbithole",
+      "description": "A graph explorer for deep dives. Type a topic and it lays out where to go next as cards, one column per level of depth. Open, add or dismiss nodes, and each one you open gets a short research note. Free on Wikipedia, or plug in Anthropic, OpenAI, Gemini, OpenRouter, Ollama or LM Studio.",
+      "keepDescription": true,
+      "topics": [
+        "TypeScript",
+        "Electron",
+        "Local + hosted AI"
+      ],
+      "pushed_at": "2026-10-19",
+      "note": "API keys stay in the system keychain",
+      "shown": true,
+      "line": "A graph explorer for deep dives.",
+      "scene": "burrow",
+      "image": {
+        "src": "/work/rabbithole.webp",
+        "alt": "Rabbithole with a dive into cars: the topic on the left and four suggested cards one level deeper"
+      },
+      "points": [
+        [
+          "Start anywhere",
+          "Type a topic. Where to go next is laid out as cards, one column for each level of depth."
+        ],
+        [
+          "Steer it",
+          "Open a card, add your own or dismiss one. The next suggestions follow your taste."
+        ],
+        [
+          "Any model, or none",
+          "It runs free on Wikipedia, or on Anthropic, OpenAI, Gemini, Ollama and others."
+        ]
+      ]
+    },
+    {
+      "name": "Levels",
+      "repo": "levels",
+      "description": "Claude Code skills that rate parts of a project on a 1 to 5 scale, propose options, and hand the chosen work to cheaper models behind a confirmation gate.",
+      "topics": [
+        "Claude Code",
+        "Agent skills",
+        "Plugin"
+      ],
+      "pushed_at": "2026-10-14",
+      "note": "nothing builds until you say so",
+      "shown": true,
+      "line": "Seventeen skills that rate a project from 1 to 5.",
+      "scene": "terraces",
+      "image": {
+        "src": "/work/levels.webp",
+        "alt": "Example output of a Levels audit and of the question it asks before it delegates work"
+      },
+      "points": [
+        [
+          "Rate it",
+          "Each skill scores one part of a project, such as interface, tests or security, with evidence."
+        ],
+        [
+          "Pick where to stop",
+          "It shows what is missing for the level you choose, and says when a level is too high for the product."
+        ],
+        [
+          "Hand it out",
+          "The work is split into small plans for cheaper models, after it shows you the plan and asks."
+        ]
+      ]
+    },
+    {
+      "name": "Interlude",
+      "repo": "interlude",
+      "description": "A calm, glanceable screen for your Mac while you step away. Apple's aerial videos behind glass cards: clock, weather, reminders, world clock, focus timer and now playing.",
+      "keepDescription": true,
+      "topics": [
+        "Swift",
+        "SwiftUI",
+        "macOS",
+        "Menu bar app"
+      ],
+      "pushed_at": "2026-10-29",
+      "note": "album art becomes the wallpaper",
+      "shown": true,
+      "line": "The screensaver Apple never made.",
+      "scene": "horizon",
+      "image": {
+        "src": "/work/interlude.webp",
+        "alt": "Interlude on a MacBook: glass widgets for music, calendar, battery and time over a coastline"
+      },
+      "points": [
+        [
+          "Leave your Mac",
+          "After a few idle minutes the aerials start. Move the mouse and you are back."
+        ],
+        [
+          "Glance at it",
+          "Eight glass widgets show the time, weather, your day and what is playing, readable from across the room."
+        ],
+        [
+          "Barely there",
+          "It lives in the menu bar and redraws only when what it shows changes."
+        ]
+      ]
+    }
+  ]
+}

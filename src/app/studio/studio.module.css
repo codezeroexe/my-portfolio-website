@@ -1,0 +1,65 @@
+/* self-contained on purpose: the picker must survive a redesign of the site */
+.root {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 8rem;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #eee;
+}
+/* cover the site's moving background */
+.root::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: #0c0c0d;
+}
+.root h1 { font-size: 1.5rem; font-weight: 600; }
+.root h2 { margin: 2rem 0 0.5rem; font-size: 1rem; font-weight: 600; }
+.root p { margin: 0.25rem 0; color: #aaa; }
+.root input:not([type="checkbox"]), .root textarea, .root select {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  color: #eee;
+  background: #1b1b1d;
+  border: 1px solid #3a3a3e;
+  border-radius: 8px;
+}
+.root label { display: block; margin-top: 0.75rem; font-size: 0.85rem; color: #aaa; }
+.root button {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  color: #eee;
+  background: #26262a;
+  border: 1px solid #44444a;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.root button:disabled { opacity: 0.35; cursor: default; }
+.list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.card {
+  padding: 0.75rem;
+  background: #121214;
+  border: 1px solid #333338;
+  border-radius: 12px;
+}
+.hidden { opacity: 0.55; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.name { flex: 1; min-width: 8rem; font-weight: 600; }
+.root label.check { display: flex; align-items: center; gap: 0.4rem; margin: 0; }
+.bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: #0c0c0d;
+  border-top: 1px solid #333338;
+}
+.root .bar button.primary { color: #111; background: #eee; }
