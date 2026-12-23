@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import { Room, Set } from "@/components/dg/blocks";
+import { Letters } from "@/components/dg/letters";
 import { Skills } from "@/components/dg/skills";
 import { Scene } from "@/components/field/scene";
-import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = { title: "Skills" };
 
 export default function SkillsPage() {
   return (
-    <Room className="justify-center">
-      <Scene scene="rain" />
+    <Room className="dg-reading justify-center">
+      <Scene scene="loom" />
       <Set as="h1" className="dg-title">
-        Skills
+        <Letters>Skills</Letters>
       </Set>
-      <Skills shown={projects.map((p) => ({ name: p.name, repo: p.repo }))} />
+      <Skills />
     </Room>
   );
 }

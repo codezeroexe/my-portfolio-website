@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { dim } from "@/components/field/client";
+import { Letters } from "@/components/dg/letters";
 import { GrainPicture } from "@/components/dg/grain-picture";
 import { repoUrl, type Project } from "@/lib/projects";
 
@@ -25,23 +26,43 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
       const to = { ArrowLeft: prev, ArrowRight: next }[e.key];
       if (to) router.push(`/work/${to.repo}`);
     };
+    // on a phone, a sideways swipe does what the arrow keys do
+    let from: Touch | null = null;
+    const start = (e: TouchEvent) => void (from = e.touches.length === 1 ? e.touches[0] : null);
+    const end = (e: TouchEvent) => {
+      if (!from) return;
+      const x = e.changedTouches[0].clientX - from.clientX, y = e.changedTouches[0].clientY - from.clientY;
+      from = null;
+      if (Math.abs(x) < 60 || Math.abs(x) < Math.abs(y) * 2) return;
+      const to = x > 0 ? prev : next;
+      if (to) router.push(`/work/${to.repo}`);
+    };
     addEventListener("keydown", go);
-    return () => removeEventListener("keydown", go);
+    addEventListener("touchstart", start, { passive: true });
+    addEventListener("touchend", end);
+    return () => {
+      removeEventListener("keydown", go);
+      removeEventListener("touchstart", start);
+      removeEventListener("touchend", end);
+    };
   }, [prev, next, router]);
 
   return (
     <>
       <div className="dg-project" data-view={view}>
-        <h1 className="dg-title dg-set">{p.name}</h1>
+        <h1 className="dg-title" style={{ "--n": p.name.length } as React.CSSProperties}>
+          <ViewTransition name={`name-${p.repo}`} share="dg-name" default="none">
+            <span className="inline-block">
+              <Letters>{p.name}</Letters>
+            </span>
+          </ViewTransition>
+        </h1>
 
         <div className="dg-view" key={view}>
           {view === "idea" && (
             <>
-              {p.line && <p className="dg-lead dg-set max-w-md">{p.line}</p>}
-              <p className="dg-copy dg-set mt-4 max-w-md" style={{ "--at": 1 } as React.CSSProperties}>
-                {p.description}
-              </p>
-              <p className="dg-label dg-set mt-6" style={{ "--at": 2 } as React.CSSProperties}>
+              <p className="dg-lead dg-set max-w-md">{p.line || p.description}</p>
+              <p className="dg-copy dg-set mt-2" style={{ "--at": 1 } as React.CSSProperties}>
                 {p.topics.join(", ")}
               </p>
             </>
@@ -69,7 +90,7 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
               ))}
             </div>
           )}
-          <a href={p.url || repoUrl(p.repo)} target="_blank" rel="noopener noreferrer" className="dg-bracket">
+          <a href={p.url || repoUrl(p.repo)} target="_blank" rel="noopener noreferrer" className="dg-btn">
             {!p.url || p.url.includes("github.com") ? "Source" : "Visit"}
           </a>
         </div>
@@ -78,11 +99,11 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
       {next && (
         <nav aria-label="Projects" className="dg-turn">
           {prev && prev.repo !== next.repo && (
-            <Link href={`/work/${prev.repo}`} className="dg-bracket text-quiet">
+            <Link href={`/work/${prev.repo}`} className="dg-nav">
               {prev.name}
             </Link>
           )}
-          <Link href={`/work/${next.repo}`} className="dg-bracket">
+          <Link href={`/work/${next.repo}`} className="dg-nav">
             {next.name}
           </Link>
         </nav>

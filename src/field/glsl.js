@@ -50,14 +50,3 @@ void main(){vec2 p=vec2(gl_FragCoord.x,gl_FragCoord.y)*PX;o=scene(p);if(!(o.r+o.
 #endif
 }`;
 
-
-/** a scene may also be made of sparks: spark(i) says where one is, in css px from the top left, and how bright */
-export var SPARKS = `
-out vec3 col;
-void main(){vec3 c=vec3(0.);vec2 p=spark(gl_VertexID,c);col=c;gl_Position=vec4(p.x/R.x*2.-1.,p.y/R.y*2.-1.,0.,1.);gl_PointSize=1.;}`;
-export var SPARK = `
-in vec3 col;out vec4 o;void main(){o=vec4(col,0.);
-#ifdef PACK
- o.rgb=sqrt(o.rgb/16.);
-#endif
-}`;

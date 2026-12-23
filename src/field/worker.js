@@ -1,9 +1,8 @@
 import { createRunner } from "./runner.js";
 
-// the characters are drawn with the page's own typefaces, which a worker has to load itself
+// the metal letters are the page's own typeface, which a worker has to load itself
 const FONTS = [
-  ["Geist Mono", "/fonts/GeistMono-Variable.woff2", "100 900"],
-  ["Geist Serif", "/fonts/GeistSerif-Regular.woff2", "400"],
+  ["Geist", "/fonts/Geist.woff2", "100 900"],
 ];
 let runner = null;
 let queue = [];
@@ -17,7 +16,7 @@ async function start(m) {
     }),
   ).catch(() => {});
   try {
-    runner = createRunner(m.canvas);
+    runner = createRunner(m.canvas, () => self.postMessage("on"));
   } catch {
     queue = null;
     return self.postMessage("no-webgl");

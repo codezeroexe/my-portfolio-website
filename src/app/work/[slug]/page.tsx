@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Room } from "@/components/dg/blocks";
 import { ProjectRoom } from "@/components/dg/project-room";
-import { projectView } from "@/components/field/client";
+import { slotView } from "@/components/field/client";
 import { Scene } from "@/components/field/scene";
 import { projects } from "@/lib/projects";
 import { getProjects } from "@/lib/projects-live";
 
 export const revalidate = 3600;
+// projects only change with a new build, so any other address is a page that does not exist
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.repo }));
@@ -28,7 +30,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <Room className="justify-end">
-      <Scene {...projectView(all[i])} />
+      <Scene {...slotView(i)} />
       <ProjectRoom
         key={slug}
         p={all[i]}

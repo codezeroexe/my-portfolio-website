@@ -14,7 +14,6 @@
       "note": "J.A.R.V.I.S., but on a Mac",
       "shown": true,
       "line": "A voice assistant that sends out units to do the work.",
-      "scene": "legion",
       "image": {
         "src": "/work/ultron.webp",
         "alt": "Ultron's full view: the orb, the conversation, and panels for units, approvals and changes made to the Mac"
@@ -48,7 +47,6 @@
       "note": "API keys stay in the system keychain",
       "shown": true,
       "line": "A graph explorer for deep dives.",
-      "scene": "burrow",
       "image": {
         "src": "/work/rabbithole.webp",
         "alt": "Rabbithole with a dive into cars: the topic on the left and four suggested cards one level deeper"
@@ -81,7 +79,6 @@
       "note": "nothing builds until you say so",
       "shown": true,
       "line": "Seventeen skills that rate a project from 1 to 5.",
-      "scene": "terraces",
       "image": {
         "src": "/work/levels.webp",
         "alt": "Example output of a Levels audit and of the question it asks before it delegates work"
@@ -116,7 +113,6 @@
       "note": "album art becomes the wallpaper",
       "shown": true,
       "line": "The screensaver Apple never made.",
-      "scene": "horizon",
       "image": {
         "src": "/work/interlude.webp",
         "alt": "Interlude on a MacBook: glass widgets for music, calendar, battery and time over a coastline"

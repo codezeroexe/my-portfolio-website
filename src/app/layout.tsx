@@ -1,30 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import localFont from "next/font/local";
 import "./globals.css";
 import { SiteFooter } from "@/components/dg/footer";
 import { SiteHeader } from "@/components/dg/header";
+import { Lean } from "@/components/dg/lean";
 import { LivingField } from "@/components/field/living-field";
 import { NAME } from "@/lib/site";
 
-// Geist speaks, Geist Mono measures, Geist Serif quotes, Geist Pixel performs.
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-const serif = localFont({
-  src: "./fonts/GeistSerif-Regular.woff2",
-  variable: "--font-geist-serif",
-  display: "swap",
-});
-const pixel = localFont({
-  src: "./fonts/GeistPixel-Square.woff2",
-  variable: "--font-geist-pixel",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
-  title: { default: `${NAME} — AI developer and web designer`, template: `%s — ${NAME}` },
+  title: { default: `${NAME} — Intelligent software, from the model to the last pixel`, template: `%s — ${NAME}` },
   description:
-    "Building, experimenting, and figuring things out along the way. Interested in technology, design, and the things that happen somewhere in between.",
+    "Voice assistants, agents, web and apps, with quality design down to the details.",
 };
 
 export const viewport: Viewport = {
@@ -35,11 +21,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${sans.variable} ${mono.variable} ${serif.variable} ${pixel.variable}`}
-    >
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
+        {/* one file for the page and for the metal letters, which a worker draws */}
+        <link rel="preload" href="/fonts/Geist.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-ground"
@@ -47,6 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <LivingField />
+        <Lean />
         <SiteHeader />
         <main id="main-content">{children}</main>
         <SiteFooter />

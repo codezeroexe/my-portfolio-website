@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
-import { projectView, show } from "@/components/field/client";
+import { useEffect, useRef, useState, ViewTransition } from "react";
+import { Letters } from "@/components/dg/letters";
+import { slotView, show } from "@/components/field/client";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -18,8 +19,8 @@ export function WorkList({ projects }: { projects: Project[] }) {
   const n = projects.length;
 
   useEffect(() => {
-    if (p) show({ ...projectView(p), quick: true });
-  }, [p, on]);
+    if (n) show({ ...slotView(on), quick: true });
+  }, [n, on]);
 
   useEffect(() => {
     if (n < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -60,14 +61,17 @@ export function WorkList({ projects }: { projects: Project[] }) {
               onPointerEnter={(e) => e.pointerType === "mouse" && look(i)}
               onFocus={() => look(i)}
             >
-              {x.name}
+              <ViewTransition name={`name-${x.repo}`} share="dg-name" default="none">
+                <span className="inline-block">
+                  <Letters>{x.name}</Letters>
+                </span>
+              </ViewTransition>
             </Link>
           </li>
         ))}
       </ol>
       <div className="dg-about" key={p.repo}>
         <p className="dg-lead dg-set">{p.line ?? p.description}</p>
-        <p className="dg-label dg-set mt-3">{p.topics.join(", ")}</p>
       </div>
     </div>
   );

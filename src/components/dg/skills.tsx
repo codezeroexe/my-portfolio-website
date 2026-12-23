@@ -1,65 +1,41 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { pin } from "@/components/field/client";
-import { repoUrl } from "@/lib/projects";
 import { SKILLS, TOOLS } from "@/lib/site";
 
-const USED = new Map(SKILLS.flatMap((s) => s.tools));
-
-/** the tools, which are also what is falling. Press one and it rains nothing else. */
-export function Skills({ shown }: { shown: { name: string; repo: string }[] }) {
-  const [on, setOn] = useState("");
-  const used = USED.get(on) ?? [];
-  const press = (t: string) => {
-    const to = t === on ? "" : t;
-    setOn(to);
-    pin(TOOLS.indexOf(to));
-  };
+/** every tool is a thread in the loom behind the page; pointing at one pulls it tight */
+export function Skills() {
+  const [held, setHeld] = useState("");
+  const [over, setOver] = useState("");
+  const on = over || held;
+  useEffect(() => pin(TOOLS.indexOf(on)), [on]);
   return (
-    <div data-ui>
-      <ul className="dg-skills">
-        {SKILLS.map((s, i) => (
-          <li key={s.name} className="dg-set" style={{ "--at": i + 1 } as React.CSSProperties}>
-            <h2>{s.name}</h2>
-            <div>
-              <p>{s.line}</p>
-              <div className="dg-tools">
-                {s.tools.map(([t]) => (
-                  <button key={t} type="button" aria-pressed={t === on} onClick={() => press(t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="dg-copy dg-used" aria-live="polite">
-        {used.length > 0 && (
-          <span key={on} className="dg-set">
-            {on}, used in{" "}
-            {used.map((repo, i) => {
-              const p = shown.find((x) => x.repo === repo.toLowerCase());
-              return (
-                <span key={repo}>
-                  {i > 0 && (i === used.length - 1 ? " and " : ", ")}
-                  {p ? (
-                    <Link href={`/work/${p.repo}`} className="dg-link">
-                      {p.name}
-                    </Link>
-                  ) : (
-                    <a href={repoUrl(repo)} target="_blank" rel="noopener noreferrer" className="dg-link">
-                      {repo === "my-portfolio-website" ? "this site" : repo}
-                    </a>
-                  )}
-                </span>
-              );
-            })}
-          </span>
-        )}
-      </p>
-    </div>
+    <ul className="dg-skills" data-ui data-busy={on ? "" : undefined}>
+      {SKILLS.map((s, i) => (
+        <li key={s.name} className="dg-set" style={{ "--at": i + 1 } as React.CSSProperties}>
+          <h2>{s.name}</h2>
+          <p>{s.line}</p>
+          <div className="dg-tools">
+            {s.tools.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={t === held}
+                data-on={t === on ? "" : undefined}
+                style={{ "--dye": `var(--dye-${Math.round((TOOLS.indexOf(t) / (TOOLS.length - 1)) * 4)})` } as React.CSSProperties}
+                onClick={() => setHeld(t === held ? "" : t)}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setOver(t)}
+                onPointerLeave={() => setOver("")}
+                onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOver(t)}
+                onBlur={() => setOver("")}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

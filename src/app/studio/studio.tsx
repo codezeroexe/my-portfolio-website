@@ -18,7 +18,6 @@ type Item = StoredProject & { id: number; tags: string; pointLines: string };
 const KEY = "studio-key";
 
 // hand-made backgrounds; empty draws the project's name
-const SCENES = ["legion", "burrow", "terraces", "horizon", "record", "hole", "rain"];
 
 const title = (slug: string) =>
   slug.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -245,16 +244,7 @@ export function Studio({ needsKey }: { needsKey: boolean }) {
                   Source link, if not the GitHub repo
                   <input type="url" value={p.url ?? ""} maxLength={300} onChange={(e) => patch(p.id, { url: e.target.value })} />
                 </label>
-                <label>
-                  Background scene
-                  <select value={p.scene ?? ""} onChange={(e) => patch(p.id, { scene: e.target.value })}>
-                    <option value="">The project's name</option>
-                    {SCENES.map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
-                <p>The summary, points, link and scene show on the redesigned pages only.</p>
+                <p>The summary, points and link show on the redesigned pages only.</p>
                 <p>GitHub repo: {GH_USER}/{p.repo}</p>
                 <button
                   type="button"

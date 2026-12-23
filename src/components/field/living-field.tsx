@@ -47,10 +47,11 @@ export function LivingField() {
     motion();
     connect(post);
     worker.onmessage = ({ data }) => {
-      if (data === "no-webgl") canvas.remove();
-      else el.dataset.on = "";
+      if (data === "no-webgl") {
+        canvas.remove();
+        el.dataset.off = "";
+      } else el.dataset.on = "";
     };
-    el.dataset.on = "";
 
     // a press on the open field reaches the scene; a vertical drag turns it
     let held: { y: number; moved: boolean } | null = null;
@@ -73,6 +74,16 @@ export function LivingField() {
       drag(dy / innerHeight);
     };
     const left = () => point(false);
+    // a finger leads the scene the way the pointer does, and lets go a moment after it lifts
+    let lifted = 0;
+    const finger = (e: TouchEvent) => {
+      clearTimeout(lifted);
+      point(true, e.touches[0].clientX, e.touches[0].clientY);
+    };
+    const lift = () => {
+      clearTimeout(lifted);
+      lifted = window.setTimeout(left, 1200);
+    };
     const click = (e: MouseEvent) => {
       const moved = held?.moved;
       held = null;
@@ -87,6 +98,10 @@ export function LivingField() {
     addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", left);
     addEventListener("click", click);
+    addEventListener("touchstart", finger, { passive: true });
+    addEventListener("touchmove", finger, { passive: true });
+    addEventListener("touchend", lift);
+    addEventListener("touchcancel", lift);
     addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("visibilitychange", seen);
     calm.addEventListener("change", motion);
@@ -97,6 +112,11 @@ export function LivingField() {
       removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", left);
       removeEventListener("click", click);
+      removeEventListener("touchstart", finger);
+      removeEventListener("touchmove", finger);
+      removeEventListener("touchend", lift);
+      removeEventListener("touchcancel", lift);
+      clearTimeout(lifted);
       removeEventListener("scroll", scroll);
       document.removeEventListener("visibilitychange", seen);
       calm.removeEventListener("change", motion);

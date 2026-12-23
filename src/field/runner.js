@@ -8,14 +8,20 @@ import { Field, SCENES } from "./engine.js";
 
 // how each scene likes to be shown; a page can override any of it
 const LOOK = {
-  storm: { veil: 0.7, fx: 0.68 },
-  swarm: { veil: 0.5, fx: 0.68 },
-  sun: { veil: 0.35, fx: 0.68 },
+  hole: { veil: 0.45, fx: 0.67, fy: 0.46, fyNarrow: 0.36 },
+  metal: { veil: 0 },
+  core: { veil: 0.85, clear: 0.05, fx: 0.7, fy: 0.5 },
+  signal: { veil: 0.6, fx: 0.5, fy: 0.46, fyNarrow: 0.3 },
+  loom: { veil: 0.94, clear: 0.14, narrow: [0.68, 0.86] },
+  prism: { veil: 0.6, fx: 0.71, fy: 0.5 },
+  magnet: { veil: 0.75, fx: 0.69, fy: 0.5 },
+  ribbon: { veil: 0.6, fx: 0.7, fy: 0.5 },
+  skyline: { veil: 0.6, fx: 0.69, fy: 0.54 },
 };
-const LEAVE = 360;
+const LEAVE = 260;
 const FRAME = 1000 / 30;
 
-export function createRunner(canvas) {
+export function createRunner(canvas, ready) {
   const field = new Field(canvas);
   const raf = globalThis.requestAnimationFrame ?? ((f) => setTimeout(() => f(performance.now()), 16));
   let size = { w: 1, h: 1, dpr: 1 };
@@ -34,13 +40,14 @@ export function createRunner(canvas) {
   let knobTo = 0.5;
   let warmed = false;
 
-  const scene = (v) => (v && v.scene in SCENES ? v.scene : "storm");
+  const scene = (v) => (v && v.scene in SCENES ? v.scene : "hole");
 
   function lay() {
     if (!now) return;
     const look = { ...LOOK[scene(now)], ...now };
     const narrow = size.w < 760 || size.w / size.h < 0.9;
-    const cell = 9 + [0, 3, 6, 6][level];
+    // letters this small need finer grain to stay letters
+    const cell = (narrow && now.full ? 6 : 9) + [0, 3, 6, 6][level];
     Object.assign(field.opt, {
       style: scene(now), sat: look.sat ?? 1, cell, align: narrow ? "center" : "left",
       palette: look.palette || "", glow: look.glow ?? 0.5, density: look.density ?? 0.5, speed: 5,
@@ -48,9 +55,11 @@ export function createRunner(canvas) {
     field.fx = narrow ? 0.5 : (look.fx ?? 0.7);
     field.fy = narrow ? (look.fyNarrow ?? 0.27) : (look.fy ?? 0.48);
     const clear = (look.clear ?? 0) + (size.w < 1200 ? 0.12 : 0);
-    field.veil = narrow ? [1, 0.48, 0.68, look.veil] : [0, 0.22 + clear, 0.6 + clear, look.veil];
+    field.veil = narrow ? [1, ...(look.narrow ?? [0.48, 0.68]), look.veil] : [0, 0.22 + clear, 0.6 + clear, look.veil];
     field.edge = look.veil > 0.5 ? 0.85 : 0.4;
     if (now.word) field.word = now.word;
+    field.full = now.full ? 1 : 0;
+    field.drip = now.drip;
     field.resize(size.w, size.h, level ? 1 : size.dpr);
   }
   function begin(v, instant) {
@@ -81,6 +90,8 @@ export function createRunner(canvas) {
     if (dim > 0.002) field.veil = [0, 2, 3, Math.max(v[3], 0) * (1 - dim) + dim * 0.96];
     field.frame(t, dt);
     field.veil = v;
+    ready?.();
+    ready = null;
   }
   function warm() {
     // compile the other scenes one by one while nothing else is going on
@@ -172,7 +183,6 @@ export function createRunner(canvas) {
     },
     pin(m) {
       field.pin = m.i;
-      field.opt.palette = m.i >= 0 ? "Amber" : "Ink";
       if (still) once();
     },
     dim(m) {

@@ -1,16 +1,21 @@
-import { atlas, GLYPHS } from "./glyphs.js";
-import { HEAD, MAIN, SPARK, SPARKS } from "./glsl.js";
-import storm from "./scenes/storm.js";
-import sun from "./scenes/sun.js";
-import swarm from "./scenes/swarm.js";
+import { HEAD, MAIN } from "./glsl.js";
+import core from "./scenes/core.js";
+import hole from "./scenes/hole.js";
+import loom from "./scenes/loom.js";
+import magnet from "./scenes/magnet.js";
+import metal from "./scenes/metal.js";
+import prism from "./scenes/prism.js";
+import ribbon from "./scenes/ribbon.js";
+import signal from "./scenes/signal.js";
+import skyline from "./scenes/skyline.js";
 
 /**
  * The living field, drawing one scene at a time.
  * A scene is a shader that returns light; the passes here turn that light into
- * characters or ordered dots, with a glow, and take it apart again on the way out.
+ * ordered dots, with a glow, and take it apart again on the way out.
  */
-export var SCENES = { storm, sun, swarm };
-var sceneKey = (s) => s in SCENES ? s : "storm";
+export var SCENES = { core, hole, loom, magnet, metal, prism, ribbon, signal, skyline };
+var sceneKey = (s) => s in SCENES ? s : "hole";
 var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var TOP = `#version 300 es
 precision highp float;precision highp int;
@@ -22,23 +27,6 @@ precision highp float;precision highp int;
 #define PK(c) (c)
 #endif
 `;
-var PICK = `${TOP}
-uniform sampler2D S;uniform vec2 N;uniform vec3 M;uniform float FD,BODY,EDGE,CODE,SS;uniform vec4 RI[4];
-out vec4 o;
-float bay(ivec2 p){int x=p.x&3,y=p.y&3;x^=y;return (float(((x&1)<<3)|((y&1)<<2)|(x&2)|((y&2)>>1))+.5)/16.;}
-float L(vec2 c){vec3 l=UN(texture(S,(c+.5)/N).rgb);return 1.-exp(-1.7*max(l.r,max(l.g,l.b)));}
-void main(){vec2 c=floor(gl_FragCoord.xy);
- vec3 l=UN(texture(S,(c+.5)/N).rgb);float m=max(l.r,max(l.g,l.b));
- float fill=BODY*smoothstep(.3,2.,m);
- if(CODE>.5){float g=floor(texelFetch(S,ivec2(c*SS),0).a*255.+.5);
-if(g>.5){float big=step(127.5,g);o=vec4((g-128.*big)/255.,fill,big,1.);return;}}
- float t=pow(1.-exp(-1.7*m),.86);
- if(t<.05){o=vec4(0.);return;}
- float gx=L(c+vec2(1.,0.))-L(c-vec2(1.,0.)),gy=L(c+vec2(0.,1.))-L(c-vec2(0.,1.));
- float e=length(vec2(gx,gy));float g;
- if(e>EDGE&&t<.86){float a=atan(gy,gx)/3.14159265*4.;int q=int(floor(a+8.5))&3;g=q==0?10.:q==1?11.:q==2?3.:12.;}
- else g=clamp(floor(t*9.6+(bay(ivec2(c))-.5)*1.1),1.,9.);
- o=vec4(g/255.,fill,0.,1.);}`;
 var BRIGHT = `${TOP}
 uniform sampler2D S;uniform vec2 N;uniform float TH;out vec4 o;
 void main(){vec2 u=gl_FragCoord.xy/N,d=.5/N;vec3 s=vec3(0.);float w=0.;
@@ -66,21 +54,6 @@ vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b))+1e-5;float t=pow(1.-exp(-1.45*m)
 float gone(vec2 c,float fd){float r=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);float d=length((c+.5)*fd-DZ.xy)/length(RES);return step(DZ.z*2.1,.001+r*.8+min(1.,d*1.5)*1.2);}
 float nz(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5;}
 `;
-var COMPOSE = `${TOP}
-uniform sampler2D S,K,B,AF,AC;uniform vec2 RES,N;uniform float FD,CD,TF,TC,CODE;out vec4 o;${GRADE}
-const float G=${GLYPHS.length}.;
-void main(){vec2 p=vec2(gl_FragCoord.x,RES.y-gl_FragCoord.y);vec2 q=p/FD;
- vec4 k=texelFetch(K,ivec2(q),0);vec3 c=vec3(0.);
- vec3 b=grade(UN(texture(B,q/N).rgb))*GLOW;
- if(k.a>.5){float g=floor(k.r*255.+.5),a;
-if(k.b>.5){vec2 l=clamp(fract(p/CD),.5/TC,1.-.5/TC);a=texture(AC,vec2((g+l.x)/G,l.y)).a;}
-else{vec2 l=clamp(fract(q),.5/TF,1.-.5/TF);a=texture(AF,vec2((g+l.x)/G,l.y)).a;}
-vec2 at=CODE>.5?(floor(q)+.5)/N:q/N;
-c=tone(grade(UN(texture(S,at).rgb))*LIFT);
-c*=min(1.,a*1.15)+k.g*(1.-min(1.,a*1.15));}
- b=tone(b)*(1.-DZ.z)*(1.-DZ.z);c*=gone(floor(q),FD);
- c=1.-(1.-c)*(1.-b);
- o=vec4(c+nz(gl_FragCoord.xy)/255.,1.);}`;
 var GRAIN = `${TOP}
 uniform sampler2D S,B;uniform vec2 RES,N;uniform float FD;out vec4 o;${GRADE}
 float bayer(ivec2 p){int x=p.x&7,y=p.y&7;x^=y;int v=((x&1)<<5)|((y&1)<<4)|((x&2)<<2)|((y&2)<<1)|((x&4)>>1)|((y&4)>>2);return (float(v)+.5)/64.;}
@@ -92,7 +65,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,RES.y-gl_FragCoord.y);vec2 q=p/FD;ivec2 c
  vec3 b=tone(grade(UN(texture(B,q/N).rgb))*GLOW)*(1.-DZ.z)*(1.-DZ.z);
  vec3 o3=mix(ink*on,max(ink*on,tone(l)*BASE),step(.001,BASE))*gone(floor(q),FD);o3=1.-(1.-o3)*(1.-b);o=vec4(o3+nz(gl_FragCoord.xy)/255.,1.);}`;
 var DEFAULTS = {
-  style: "storm",
+  style: "hole",
   cell: 12,
   speed: 5,
   density: 0.5,
@@ -142,7 +115,6 @@ export var Field = class {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.disable(gl.DITHER);
     this.noise = this.makeNoise();
-    this.atl = /* @__PURE__ */ new Map();
   }
   // ---- gl odds and ends ---------------------------------------------------------
   program(key, frag, vert = VERT) {
@@ -173,7 +145,6 @@ export var Field = class {
   compile(key) {
     const S = SCENES[key];
     this.program("scene-" + key, HEAD + S.frag + MAIN);
-    if (S.points) this.program("points-" + key, HEAD + SPARK, HEAD + S.points + SPARKS);
   }
   texture(filter, wrap, target) {
     const { gl } = this;
@@ -201,41 +172,32 @@ export var Field = class {
     const { gl } = this;
     if (this.pic?.key === key) return this.pic.t;
     const cv = new OffscreenCanvas(w, h);
-    draw(cv.getContext("2d"), w, h);
+    // a picture may hand back plain numbers instead, one for each pixel
+    const plain = draw(cv.getContext("2d"), w, h);
     const t = this.pic?.t || this.texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+    if (plain) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, plain);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
     this.pic = { key, t };
     return t;
   }
-  glyphs(size) {
-    const a = atlas(size);
-    let t = this.atl.get(a);
-    if (!t) {
-      const { gl } = this;
-      t = this.texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a);
-      this.atl.set(a, t);
-    }
-    return { t, size: a.height };
-  }
-  target(name, w, h, bytes) {
+  target(name, w, h) {
     const { gl } = this;
     let t = this.targets[name];
     if (t && t.w === w && t.h === h) return t;
-    if (!t) t = this.targets[name] = { t: this.texture(bytes ? gl.NEAREST : gl.LINEAR, gl.CLAMP_TO_EDGE), f: gl.createFramebuffer() };
+    if (!t) t = this.targets[name] = { t: this.texture(gl.LINEAR, gl.CLAMP_TO_EDGE), f: gl.createFramebuffer() };
     t.w = w;
     t.h = h;
     gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D, t.t);
-    if (this.half && !bytes) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+    if (this.half) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
     else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, t.f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.t, 0);
     return t;
   }
-  pass(prog, to, tex, set, points) {
+  pass(prog, to, tex, set) {
     const { gl } = this;
     gl.useProgram(prog.p);
     let unit = 0;
@@ -255,11 +217,7 @@ export var Field = class {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null);
     gl.viewport(0, 0, to ? to.w : this.pw, to ? to.h : this.ph);
-    if (!points) return gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-    gl.drawArrays(gl.POINTS, 0, points);
-    gl.disable(gl.BLEND);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // ---- settings and events --------------------------------------------------------
   resize(w, h, dpr) {
@@ -319,13 +277,10 @@ export var Field = class {
     }
     const st = this.state();
     st?.step?.(dt, this.t, this);
-    const grain = S2.mode === "grain";
-    const code = S2.mode === "code";
-    const cell = grain ? opt.cell / 3 : opt.cell / 2;
-    const ss = grain ? 1 : S2.ss || 2;
+    const cell = opt.cell / 3;
     const nx = Math.ceil(this.W / cell);
     const ny = Math.ceil(this.H / cell);
-    const light = this.target("light", nx * ss, ny * ss);
+    const light = this.target("light", nx, ny);
     const pal = S2.palettes ? S2.palettes[opt.palette] || Object.values(S2.palettes)[0] : null;
     const pr = new Float32Array(24).fill(-1);
     this.press.forEach((p, i) => pr.set([p.x, p.y, p.t, p.r], i * 4));
@@ -344,14 +299,13 @@ export var Field = class {
       VE: this.edge,
       SIDE: side,
       C: opt.cell,
-      PX: cell / ss,
+      PX: cell,
       PR: { v4: pr },
       M: opt.pointer ? [this.sx, this.sy, this.pon] : [0, 0, 0],
       ...pal && Object.fromEntries(pal.map((c, i) => [`P${i}`, c])),
       ...st?.uniforms?.(this)
     };
     this.pass(this.program("scene-" + key, HEAD + S2.frag + MAIN), light, tex, set);
-    if (S2.points) this.pass(this.program("points-" + key, HEAD + SPARK, HEAD + S2.points + SPARKS), light, tex, set, Math.round(S2.count * Math.min(1, (nx * ny) / 6e4)));
     const glow = opt.glow * 2 * (S2.glow ?? 1);
     const N2 = [];
     let w = light.w, h = light.h;
@@ -386,29 +340,10 @@ export var Field = class {
       LIFT: S2.lift ?? 1,
       BASE: S2.base ?? 0,
       MONO: 0,
-        SAT: opt.sat,
-        DZ: this.leave,
+      SAT: opt.sat,
+      DZ: this.leave,
       TINT: [1, 1, 1]
     };
-    if (grain) {
-      this.pass(this.program("grain", GRAIN), null, [["S", light.t], ["B", bloom.t]], common);
-      return;
-    }
-    const pick = this.target("pick", nx, ny, true);
-    this.pass(this.program("pick", PICK), pick, [["S", light.t]], {
-      N: [nx, ny],
-      BODY: S2.body ?? 0.5,
-      EDGE: S2.edge ?? 9,
-      CODE: code ? 1 : 0,
-      SS: ss
-    });
-    const fine = this.glyphs(cell * this.dpr);
-    const big = code ? this.glyphs(cell * 2 * this.dpr) : fine;
-    this.pass(
-      this.program("compose", COMPOSE),
-      null,
-      [["S", light.t], ["K", pick.t], ["B", bloom.t], ["AF", fine.t], ["AC", big.t]],
-      { ...common, CD: cell * 2 * this.dpr, TF: fine.size, TC: big.size, CODE: code ? 1 : 0 }
-    );
+    this.pass(this.program("grain", GRAIN), null, [["S", light.t], ["B", bloom.t]], common);
   }
 };

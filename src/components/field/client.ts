@@ -3,18 +3,22 @@
  * site; pages say which scene they want and the field does the rest.
  */
 export type View = {
-  /** a scene name; anything unknown falls back to the name scene */
+  /** a name from src/field/scenes */
   scene: string;
   /** a shorter entrance, for previews */
   quick?: boolean;
-  /** what the lantern lights, the rings spell or the label says */
+  /** what the metal spells */
   word?: string;
-  palette?: string;
+  /** across the whole width, instead of beside the words */
+  full?: boolean;
+  /** metal that cannot hold its shape */
+  drip?: boolean;
   sat?: number;
   /** how far the field steps back behind the words, 0 to 1 */
   veil?: number;
   fx?: number;
   fy?: number;
+  fyNarrow?: number;
 };
 
 let send: ((m: Record<string, unknown>) => void) | null = null;
@@ -34,11 +38,13 @@ export function touched(x: number, y: number) {
 }
 export function show(view: View) {
   wanted = view;
+  document.documentElement.dataset.tone = view.scene;
   send?.({ type: "show", view, from });
   from = null;
+  tellDim();
 }
 // the field goes quiet under a picture, and as words scroll over it on a small screen
-const tellDim = () => send?.({ type: "dim", to: Math.max(covered, scrolled) });
+const tellDim = () => send?.({ type: "dim", to: Math.max(covered, wanted?.full ? 0 : scrolled) });
 export const dim = (on: boolean) => {
   covered = on ? 1 : 0;
   tellDim();
@@ -53,5 +59,6 @@ export const press = (x: number, y: number) => send?.({ type: "press", x, y });
 export const point = (on: boolean, x = 0, y = 0) => send?.({ type: "point", on, x, y });
 export const drag = (dy: number) => send?.({ type: "drag", dy });
 
-/** a project's own scene if it has one; any other is drawn from its name */
-export const projectView = (p: { name: string; scene?: string }): View => ({ scene: p.scene || "name", word: p.name });
+/** the visual belongs to the place in the list, not to the project; a fifth starts again */
+const SLOTS = ["prism", "magnet", "ribbon", "skyline"];
+export const slotView = (i: number): View => ({ scene: SLOTS[i % SLOTS.length] });
