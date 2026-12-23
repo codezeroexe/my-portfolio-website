@@ -66,9 +66,11 @@ export function WorkList({ projects }: { projects: Project[] }) {
       </div>
       {n > 1 && (
         <div className="dg-turn dg-pane" role="group" aria-label="Choose a project">
-          <Link className="dg-step" href={`/work/${p.repo}`}>
+          <Link className="dg-step dg-step-name" href={`/work/${p.repo}`}>
             <Rise />
-            <span>Open {p.name}</span>
+            <span className="dg-roll" key={p.repo}>
+              Open {p.name}
+            </span>
           </Link>
           <button type="button" className="dg-step" aria-label="Previous project" onClick={() => look((on - 1 + n) % n)}>
             <Rise />

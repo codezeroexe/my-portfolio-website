@@ -99,22 +99,41 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
         </div>
       </div>
 
-      {next && (
-        <nav aria-label="Projects" className="dg-turn dg-pane">
-          {prev && prev.repo !== next.repo && (
-            <Link href={`/work/${prev.repo}`} className="dg-step" rel="prev">
-              <Rise />
-              <Arrow back />
-              <span>{prev.name}</span>
-            </Link>
-          )}
-          <Link href={`/work/${next.repo}`} className="dg-step" rel="next">
-            <Rise />
-            <span>{next.name}</span>
-            <Arrow />
-          </Link>
-        </nav>
-      )}
+      {next && <Turn prev={prev && prev.repo !== next.repo ? prev : undefined} next={next} />}
     </>
+  );
+}
+
+/** where to go from here: the name of the project the pointer is on the way to, and two arrows */
+function Turn({ prev, next }: { prev?: Project; next: Project }) {
+  const [back, setBack] = useState(false);
+  const to = back && prev ? prev : next;
+  return (
+    <nav aria-label="Projects" className="dg-turn dg-pane" onPointerLeave={() => setBack(false)}>
+      <Link href={`/work/${to.repo}`} className="dg-step dg-step-name" tabIndex={-1} aria-hidden>
+        <Rise />
+        <span className="dg-roll" key={to.repo}>
+          {to.name}
+        </span>
+      </Link>
+      {prev && (
+        <Link
+          href={`/work/${prev.repo}`}
+          className="dg-step"
+          rel="prev"
+          aria-label={`Previous project: ${prev.name}`}
+          onPointerEnter={() => setBack(true)}
+          onFocus={() => setBack(true)}
+          onBlur={() => setBack(false)}
+        >
+          <Rise />
+          <Arrow back />
+        </Link>
+      )}
+      <Link href={`/work/${next.repo}`} className="dg-step" rel="next" aria-label={`Next project: ${next.name}`} onPointerEnter={() => setBack(false)}>
+        <Rise />
+        <Arrow />
+      </Link>
+    </nav>
   );
 }

@@ -297,10 +297,13 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-switch button + button { border-left: 1px solid var(--line); }
 .dg-switch button:hover { color: var(--ink); }
 .dg-switch button[aria-pressed="true"] { color: #fff; }
-.dg-turn { display: flex; width: fit-content; margin-top: 14px; background: rgb(8 8 8 / 0.8); }
-.dg-step { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 18px; font: 500 15px/24px var(--font-mono); cursor: pointer; touch-action: manipulation; }
+.dg-turn { display: flex; margin-top: 14px; background: rgb(8 8 8 / 0.8); }
+.dg-step { display: grid; place-items: center; width: 88px; height: 72px; cursor: pointer; touch-action: manipulation; }
 .dg-step + .dg-step { border-left: 1px solid var(--line); }
-.dg-arrow { width: 18px; height: 18px; }
+.dg-step-name { flex: 1; width: auto; min-width: 0; justify-items: start; padding: 0 24px; overflow: hidden; font: 400 30px/1 var(--font-serif); letter-spacing: -0.03em; white-space: nowrap; }
+.dg-arrow { width: 44px; height: 24px; }
+.dg-roll { animation: dg-roll 240ms var(--ease); }
+@keyframes dg-roll { from { transform: translateY(110%); } }
 .dg-picture {
   position: relative;
   width: 100%;
@@ -312,8 +315,14 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-picture[data-state="wait"] { aspect-ratio: 16 / 10; }
 .dg-picture[data-state="wait"] img { visibility: hidden; }
 .dg-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 759px) {
+  .dg-step { width: 76px; height: 60px; }
+  .dg-step-name { width: auto; padding: 0 18px; font-size: 25px; }
+  .dg-arrow { width: 37px; height: 20px; }
+}
 @media (min-width: 760px) {
   .dg-turn { position: absolute; right: 40px; bottom: 20px; margin: 0; }
+  .dg-step-name { flex: none; min-width: 230px; }
   /* the picture takes the scene's place */
   .dg-project[data-view="screen"] .dg-title { font-size: clamp(44px, 5vw, 80px); }
   .dg-picture { position: absolute; right: 40px; top: calc(50% + 24px); width: min(60vw, 108dvh); translate: 0 -54%; }
