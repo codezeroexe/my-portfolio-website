@@ -8,11 +8,11 @@ import { Field, SCENES } from "./engine.js";
 
 // how each scene likes to be shown; a page can override any of it
 const LOOK = {
-  hole: { veil: 0.45, fx: 0.67, fy: 0.46, fyNarrow: 0.36 },
-  metal: { veil: 0 },
-  core: { veil: 0.85, clear: 0.05, fx: 0.7, fy: 0.5 },
+  hole: { veil: 0.82, clear: -0.06, fx: 0.715, fy: 0.45, fyNarrow: 0.36 },
+  cells: { veil: 0 },
+  core: { veil: 0.9, clear: 0.05, fx: 0.76, fy: 0.5 },
   signal: { veil: 0.6, fx: 0.5, fy: 0.46, fyNarrow: 0.3 },
-  loom: { veil: 0.94, clear: 0.14, narrow: [0.68, 0.86] },
+  loom: { veil: 1, clear: 0.14, narrow: [0.68, 0.86] },
   prism: { veil: 0.6, fx: 0.71, fy: 0.5 },
   magnet: { veil: 0.75, fx: 0.69, fy: 0.5 },
   ribbon: { veil: 0.6, fx: 0.7, fy: 0.5 },
@@ -173,14 +173,6 @@ export function createRunner(canvas, ready) {
       next = v;
     },
     press: (m) => !still && !next && field.click(m.x, m.y),
-    /** where the pointer is; without one the scene faces front */
-    point(m) {
-      field.ptarget = m.on ? 1 : 0;
-      if (m.on) [field.px, field.py] = [m.x, m.y];
-    },
-    drag(m) {
-      knobTo = Math.min(1, Math.max(0, knobTo + m.dy));
-    },
     pin(m) {
       field.pin = m.i;
       if (still) once();

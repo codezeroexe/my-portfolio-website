@@ -12,7 +12,7 @@ export function SiteFooter() {
   return (
     <footer className="dg-footer dg-wrap">
       <Socials />
-      {path !== "/contact" && <CopyButton value={EMAIL} label={EMAIL} className="dg-nav" />}
+      {path !== "/contact" && <CopyButton value={EMAIL} />}
     </footer>
   );
 }

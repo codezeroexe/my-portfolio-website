@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { connect, drag, point, press, scrolledTo, touched } from "./client";
+import { connect, press, scrolledTo, touched } from "./client";
 
 const CONTROL = "a, button, input, textarea, select, label, [data-ui]";
 
@@ -53,41 +53,10 @@ export function LivingField() {
       } else el.dataset.on = "";
     };
 
-    // a press on the open field reaches the scene; a vertical drag turns it
-    let held: { y: number; moved: boolean } | null = null;
-    const down = (e: PointerEvent) => {
-      touched(e.clientX, e.clientY);
-      held = null;
-      if (e.button || (e.target as Element).closest?.(CONTROL)) return;
-      if (e.pointerType === "mouse") held = { y: e.clientY, moved: false };
-    };
-    let moved = 0;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType === "mouse" && e.timeStamp - moved > 30) {
-        moved = e.timeStamp;
-        point(true, e.clientX, e.clientY);
-      }
-      if (!held || !e.buttons) return;
-      const dy = e.clientY - held.y;
-      if (Math.abs(dy) < 4 && !held.moved) return;
-      held = { y: e.clientY, moved: true };
-      drag(dy / innerHeight);
-    };
-    const left = () => point(false);
-    // a finger leads the scene the way the pointer does, and lets go a moment after it lifts
-    let lifted = 0;
-    const finger = (e: TouchEvent) => {
-      clearTimeout(lifted);
-      point(true, e.touches[0].clientX, e.touches[0].clientY);
-    };
-    const lift = () => {
-      clearTimeout(lifted);
-      lifted = window.setTimeout(left, 1200);
-    };
+    // a press on the open field reaches the scene; nothing follows the pointer
+    const down = (e: PointerEvent) => touched(e.clientX, e.clientY);
     const click = (e: MouseEvent) => {
-      const moved = held?.moved;
-      held = null;
-      if (moved || (e.target as Element).closest?.(CONTROL) || String(getSelection())) return;
+      if ((e.target as Element).closest?.(CONTROL)) return;
       press(e.clientX, e.clientY);
     };
     // in tenths, so a scroll sends ten small messages and not hundreds
@@ -95,13 +64,7 @@ export function LivingField() {
     const ro = new ResizeObserver(size);
     ro.observe(el);
     addEventListener("pointerdown", down);
-    addEventListener("pointermove", move, { passive: true });
-    document.documentElement.addEventListener("pointerleave", left);
     addEventListener("click", click);
-    addEventListener("touchstart", finger, { passive: true });
-    addEventListener("touchmove", finger, { passive: true });
-    addEventListener("touchend", lift);
-    addEventListener("touchcancel", lift);
     addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("visibilitychange", seen);
     calm.addEventListener("change", motion);
@@ -109,15 +72,8 @@ export function LivingField() {
       connect(null);
       ro.disconnect();
       removeEventListener("pointerdown", down);
-      removeEventListener("pointermove", move);
-      document.documentElement.removeEventListener("pointerleave", left);
       removeEventListener("click", click);
-      removeEventListener("touchstart", finger);
-      removeEventListener("touchmove", finger);
-      removeEventListener("touchend", lift);
-      removeEventListener("touchcancel", lift);
-      clearTimeout(lifted);
-      removeEventListener("scroll", scroll);
+              removeEventListener("scroll", scroll);
       document.removeEventListener("visibilitychange", seen);
       calm.removeEventListener("change", motion);
       worker.terminate();

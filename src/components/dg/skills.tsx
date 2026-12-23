@@ -1,17 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { pin } from "@/components/field/client";
 import { SKILLS, TOOLS } from "@/lib/site";
 
-/** every tool is a thread in the loom behind the page; pointing at one pulls it tight */
+/**
+ * Every tool is a thread in the loom behind the page. Resting on one pulls it
+ * tight, and it stays that way until another is chosen.
+ */
 export function Skills() {
-  const [held, setHeld] = useState("");
-  const [over, setOver] = useState("");
-  const on = over || held;
+  const [on, setOn] = useState("");
+  const rest = useRef(0);
   useEffect(() => pin(TOOLS.indexOf(on)), [on]);
+  useEffect(() => () => clearTimeout(rest.current), []);
   return (
-    <ul className="dg-skills" data-ui data-busy={on ? "" : undefined}>
+    <ul className="dg-skills" data-ui>
       {SKILLS.map((s, i) => (
         <li key={s.name} className="dg-set" style={{ "--at": i + 1 } as React.CSSProperties}>
           <h2>{s.name}</h2>
@@ -21,14 +24,13 @@ export function Skills() {
               <button
                 key={t}
                 type="button"
-                aria-pressed={t === held}
-                data-on={t === on ? "" : undefined}
-                style={{ "--dye": `var(--dye-${Math.round((TOOLS.indexOf(t) / (TOOLS.length - 1)) * 4)})` } as React.CSSProperties}
-                onClick={() => setHeld(t === held ? "" : t)}
-                onPointerEnter={(e) => e.pointerType === "mouse" && setOver(t)}
-                onPointerLeave={() => setOver("")}
-                onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOver(t)}
-                onBlur={() => setOver("")}
+                aria-pressed={t === on}
+                onClick={() => setOn(t)}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") rest.current = window.setTimeout(setOn, 120, t);
+                }}
+                onPointerLeave={() => clearTimeout(rest.current)}
+                onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOn(t)}
               >
                 {t}
               </button>

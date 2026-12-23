@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, ViewTransition } from "react";
 import { dim } from "@/components/field/client";
-import { Letters } from "@/components/dg/letters";
 import { GrainPicture } from "@/components/dg/grain-picture";
 import { repoUrl, type Project } from "@/lib/projects";
 
@@ -53,7 +52,7 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
         <h1 className="dg-title" style={{ "--n": p.name.length } as React.CSSProperties}>
           <ViewTransition name={`name-${p.repo}`} share="dg-name" default="none">
             <span className="inline-block">
-              <Letters>{p.name}</Letters>
+              {p.name}
             </span>
           </ViewTransition>
         </h1>
@@ -91,7 +90,7 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
             </div>
           )}
           <a href={p.url || repoUrl(p.repo)} target="_blank" rel="noopener noreferrer" className="dg-btn">
-            {!p.url || p.url.includes("github.com") ? "Source" : "Visit"}
+            <span>{!p.url || p.url.includes("github.com") ? "Source" : "Visit"}</span>
           </a>
         </div>
       </div>

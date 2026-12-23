@@ -45,5 +45,4 @@ export const LINKS: [string, string][] = [
   ["GitHub", "https://github.com/codezeroexe"],
   ["LinkedIn", "https://linkedin.com/in/srhari06/"],
   ["Instagram", "https://www.instagram.com/code.zxro/"],
-  ["X", "https://x.com/codezeroexe"],
 ];

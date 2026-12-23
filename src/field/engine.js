@@ -1,9 +1,9 @@
 import { HEAD, MAIN } from "./glsl.js";
+import cells from "./scenes/cells.js";
 import core from "./scenes/core.js";
 import hole from "./scenes/hole.js";
 import loom from "./scenes/loom.js";
 import magnet from "./scenes/magnet.js";
-import metal from "./scenes/metal.js";
 import prism from "./scenes/prism.js";
 import ribbon from "./scenes/ribbon.js";
 import signal from "./scenes/signal.js";
@@ -14,7 +14,7 @@ import skyline from "./scenes/skyline.js";
  * A scene is a shader that returns light; the passes here turn that light into
  * ordered dots, with a glow, and take it apart again on the way out.
  */
-export var SCENES = { core, hole, loom, magnet, metal, prism, ribbon, signal, skyline };
+export var SCENES = { cells, core, hole, loom, magnet, prism, ribbon, signal, skyline };
 var sceneKey = (s) => s in SCENES ? s : "hole";
 var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var TOP = `#version 300 es
@@ -75,7 +75,6 @@ var DEFAULTS = {
   glow: 0.5,
   knob: null,
   align: "left",
-  pointer: true,
   press: true,
   phase: null
 };
@@ -97,8 +96,6 @@ export var Field = class {
     this.ent = 1;
     this.entDur = 0;
     this.press = [];
-    this.px = this.py = this.sx = this.sy = -9999;
-    this.pon = this.ptarget = 0;
     this.fx = this.fy = null;
     this.word = "hello";
     this.pin = -1;
@@ -172,13 +169,11 @@ export var Field = class {
     const { gl } = this;
     if (this.pic?.key === key) return this.pic.t;
     const cv = new OffscreenCanvas(w, h);
-    // a picture may hand back plain numbers instead, one for each pixel
-    const plain = draw(cv.getContext("2d"), w, h);
+    draw(cv.getContext("2d"), w, h);
     const t = this.pic?.t || this.texture(gl.LINEAR, gl.CLAMP_TO_EDGE);
     gl.activeTexture(gl.TEXTURE7);
     gl.bindTexture(gl.TEXTURE_2D, t);
-    if (plain) gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, w, h, 0, gl.RED, gl.FLOAT, plain);
-    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
     this.pic = { key, t };
     return t;
   }
@@ -266,9 +261,6 @@ export var Field = class {
     this.t += dt;
     this.dt = dt;
     this.press = this.press.filter((p) => (p.t += dt) < 14);
-    this.sx = this.sx < -999 ? this.px : this.sx + (this.px - this.sx) * 0.3;
-    this.sy = this.sy < -999 ? this.py : this.sy + (this.py - this.sy) * 0.3;
-    this.pon += (this.ptarget - this.pon) * 0.1;
     if (!S2.frag) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       gl.clearColor(0, 0, 0, 1);
@@ -301,7 +293,6 @@ export var Field = class {
       C: opt.cell,
       PX: cell,
       PR: { v4: pr },
-      M: opt.pointer ? [this.sx, this.sy, this.pon] : [0, 0, 0],
       ...pal && Object.fromEntries(pal.map((c, i) => [`P${i}`, c])),
       ...st?.uniforms?.(this)
     };

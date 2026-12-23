@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteFooter } from "@/components/dg/footer";
 import { SiteHeader } from "@/components/dg/header";
-import { Lean } from "@/components/dg/lean";
 import { LivingField } from "@/components/field/living-field";
 import { NAME } from "@/lib/site";
 
@@ -23,7 +22,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>
-        {/* one file for the page and for the metal letters, which a worker draws */}
+        {/* one file for the page and for the letters in the field, which a worker draws */}
         <link rel="preload" href="/fonts/Geist.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <a
           href="#main-content"
@@ -32,7 +31,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           Skip to content
         </a>
         <LivingField />
-        <Lean />
         <SiteHeader />
         <main id="main-content">{children}</main>
         <SiteFooter />

@@ -7,11 +7,11 @@ export type View = {
   scene: string;
   /** a shorter entrance, for previews */
   quick?: boolean;
-  /** what the metal spells */
+  /** what the cells spell */
   word?: string;
   /** across the whole width, instead of beside the words */
   full?: boolean;
-  /** metal that cannot hold its shape */
+  /** letters that keep losing cells */
   drip?: boolean;
   sat?: number;
   /** how far the field steps back behind the words, 0 to 1 */
@@ -38,7 +38,6 @@ export function touched(x: number, y: number) {
 }
 export function show(view: View) {
   wanted = view;
-  document.documentElement.dataset.tone = view.scene;
   send?.({ type: "show", view, from });
   from = null;
   tellDim();
@@ -56,8 +55,6 @@ export const scrolledTo = (share: number) => {
 };
 export const pin = (i: number) => send?.({ type: "pin", i });
 export const press = (x: number, y: number) => send?.({ type: "press", x, y });
-export const point = (on: boolean, x = 0, y = 0) => send?.({ type: "point", on, x, y });
-export const drag = (dy: number) => send?.({ type: "drag", dy });
 
 /** the visual belongs to the place in the list, not to the project; a fifth starts again */
 const SLOTS = ["prism", "magnet", "ribbon", "skyline"];

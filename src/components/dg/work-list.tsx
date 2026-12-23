@@ -2,18 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition } from "react";
-import { Letters } from "@/components/dg/letters";
 import { slotView, show } from "@/components/field/client";
 import type { Project } from "@/lib/projects";
 
 /**
  * Every project by name, as large as the number of them allows. The one being
- * looked at owns the whole field. Left alone, the list walks through itself
- * once; any touch, key or pointer stops that.
+ * looked at owns the whole field.
  */
 export function WorkList({ projects }: { projects: Project[] }) {
   const [on, setOn] = useState(0);
-  const idle = useRef(true);
+  const rest = useRef(0);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
   const p = projects[on];
   const n = projects.length;
@@ -22,25 +20,13 @@ export function WorkList({ projects }: { projects: Project[] }) {
     if (n) show({ ...slotView(on), quick: true });
   }, [n, on]);
 
-  useEffect(() => {
-    if (n < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let i = 0;
-    const t = setInterval(() => {
-      if (document.hidden) return;
-      if (!idle.current || ++i >= n) {
-        clearInterval(t);
-        if (idle.current) setOn(0);
-        return;
-      }
-      setOn(i);
-    }, 5200);
-    return () => clearInterval(t);
-  }, [n]);
-
-  const look = (i: number) => {
-    idle.current = false;
-    setOn(i);
+  // only once the pointer rests on a name, so crossing the list changes nothing
+  const look = (i: number, wait = 0) => {
+    clearTimeout(rest.current);
+    rest.current = window.setTimeout(setOn, wait, i);
   };
+  useEffect(() => () => clearTimeout(rest.current), []);
+
   const key = (e: React.KeyboardEvent) => {
     const d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
     if (!d) return;
@@ -58,12 +44,13 @@ export function WorkList({ projects }: { projects: Project[] }) {
               ref={(el) => void (links.current[i] = el)}
               href={`/work/${x.repo}`}
               data-on={i === on || undefined}
-              onPointerEnter={(e) => e.pointerType === "mouse" && look(i)}
+              onPointerEnter={(e) => e.pointerType === "mouse" && look(i, 130)}
+              onPointerLeave={() => clearTimeout(rest.current)}
               onFocus={() => look(i)}
             >
               <ViewTransition name={`name-${x.repo}`} share="dg-name" default="none">
                 <span className="inline-block">
-                  <Letters>{x.name}</Letters>
+                  {x.name}
                 </span>
               </ViewTransition>
             </Link>

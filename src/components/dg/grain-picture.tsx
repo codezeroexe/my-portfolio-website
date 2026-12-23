@@ -70,20 +70,7 @@ export function GrainPicture({ src, alt }: { src: string; alt: string }) {
   }, [src]);
 
   return (
-    <figure
-      className="dg-picture"
-      data-state={state}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect(), s = e.currentTarget.style;
-        s.setProperty("--ry", `${(((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2)}deg`);
-        s.setProperty("--rx", `${((0.5 - (e.clientY - r.top) / r.height) * 5).toFixed(2)}deg`);
-      }}
-      onPointerLeave={(e) => {
-        e.currentTarget.style.removeProperty("--rx");
-        e.currentTarget.style.removeProperty("--ry");
-      }}
-    >
+    <figure className="dg-picture" data-state={state}>
       {/* eslint-disable-next-line @next/next/no-img-element -- any URL the studio is given has to work */}
       <img ref={img} src={src} alt={alt} />
       {state !== "done" && <canvas ref={cv} aria-hidden />}

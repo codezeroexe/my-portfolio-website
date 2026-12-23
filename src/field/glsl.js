@@ -4,10 +4,11 @@ uniform vec2 R;          // page size, css px
 uniform float T,E,A,K,FX,FY,SIDE,C,PX; // time, entrance 0..1, amount, own control, focus x and y, text side, cell, sample size
 uniform vec3 P0,P1,P2,P3; // the palette
 uniform vec4 PR[6];      // presses: x, y, age in seconds (<0: none), a random number
-uniform vec3 M;          // pointer x, y, strength
 uniform sampler3D NT;
 #define sat(x) clamp(x,0.,1.)
 const float PI=3.14159265;
+// the whole palette: one ink and one accent
+const vec3 INK=vec3(.93),ACC=vec3(1.,.27,.07);
 // GLSL leaves pow of a negative and a falling smoothstep undefined, and GPUs differ: these do not
 float sq(float x){return x*x;}
 float pw(float a,float b){return pow(max(a,0.),b);}
@@ -36,7 +37,7 @@ vec2 o=h2(c+91);float m=pw(h1(c+37),5.);vec2 d=q-(vec2(c)+o)*g;if(TRL.x!=0.||TRL
 float f=exp(-dot(d,d)/(2.*w*w))*(.3+2.3*m);
 if(m>.45){vec2 ad=abs(d);f+=m*.55*(exp(-ad.y/(PX*.35))*exp(-ad.x/(PX*2.6))+exp(-ad.x/(PX*.35))*exp(-ad.y/(PX*2.6)));}
 if(tw>0.)f*=1.+tw*n3(vec3(r*900.,T*(1.+2.*o.x),o.y*50.));
-float k=h1(c+53);s+=f*mix(vec3(.72,.84,1.2),vec3(1.2,.92,.7),k*k);}
+float k=h1(c+53);s+=f*INK*(.7+.3*k);}
  return s;}
 float bayer(ivec2 p){int x=p.x&7,y=p.y&7,v=0;x^=y;v=((x&1)<<5)|((y&1)<<4)|((x&2)<<2)|((y&2)<<1)|((x&4)>>1)|((y&4)>>2);return (float(v)+.5)/64.;}
 `;

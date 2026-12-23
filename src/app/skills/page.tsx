@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Room, Set } from "@/components/dg/blocks";
-import { Letters } from "@/components/dg/letters";
 import { Skills } from "@/components/dg/skills";
 import { Scene } from "@/components/field/scene";
 
@@ -11,7 +10,7 @@ export default function SkillsPage() {
     <Room className="dg-reading justify-center">
       <Scene scene="loom" />
       <Set as="h1" className="dg-title">
-        <Letters>Skills</Letters>
+        Skills
       </Set>
       <Skills />
     </Room>

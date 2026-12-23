@@ -1,6 +1,6 @@
 import { createRunner } from "./runner.js";
 
-// the metal letters are the page's own typeface, which a worker has to load itself
+// the letters made of cells are the page's own typeface, which a worker has to load itself
 const FONTS = [
   ["Geist", "/fonts/Geist.woff2", "100 900"],
 ];
