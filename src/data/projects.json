@@ -1,0 +1,60 @@
+{
+  "projects": [
+    {
+      "name": "Ultron",
+      "repo": "ultron",
+      "description": "A voice assistant that lives on your Mac and sends a legion of AI units to do the work. Local voice, Claude units, asks before anything risky.",
+      "topics": [
+        "Swift",
+        "Python",
+        "MLX",
+        "Claude Code"
+      ],
+      "pushed_at": "2026-10-25",
+      "note": "J.A.R.V.I.S., but on a Mac",
+      "shown": true
+    },
+    {
+      "name": "Rabbithole",
+      "repo": "rabbithole",
+      "description": "A graph explorer for deep dives. Type a topic and it lays out where to go next as cards, one column per level of depth. Open, add or dismiss nodes, and each one you open gets a short research note. Free on Wikipedia, or plug in Anthropic, OpenAI, Gemini, OpenRouter, Ollama or LM Studio.",
+      "keepDescription": true,
+      "topics": [
+        "TypeScript",
+        "Electron",
+        "Local + hosted AI"
+      ],
+      "pushed_at": "2026-10-19",
+      "note": "API keys stay in the system keychain",
+      "shown": true
+    },
+    {
+      "name": "Levels",
+      "repo": "levels",
+      "description": "Claude Code skills that rate parts of a project on a 1 to 5 scale, propose options, and hand the chosen work to cheaper models behind a confirmation gate.",
+      "topics": [
+        "Claude Code",
+        "Agent skills",
+        "Plugin"
+      ],
+      "pushed_at": "2026-10-14",
+      "note": "nothing builds until you say so",
+      "shown": true
+    },
+    {
+      "name": "Interlude",
+      "repo": "interlude",
+      "description": "A calm, glanceable screen for your Mac while you step away. Apple's aerial videos behind glass cards: clock, weather, reminders, world clock, focus timer and now playing.",
+      "keepDescription": true,
+      "topics": [
+        "Swift",
+        "SwiftUI",
+        "macOS",
+        "Menu bar app"
+      ],
+      "pushed_at": "2026-10-29",
+      "note": "album art becomes the wallpaper",
+      "shown": true
+    }
+  ]
+}

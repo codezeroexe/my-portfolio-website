@@ -2,14 +2,6 @@ import { repoUrl, type Project } from "@/lib/projects";
 import { StickerField } from "@/components/sticker-field";
 import type { SectionPlacements } from "@/lib/placements";
 
-// short margin notes, not a second description
-const NOTES: Record<string, string> = {
-  ultron: "J.A.R.V.I.S., but on a Mac",
-  rabbithole: "API keys stay in the system keychain",
-  levels: "nothing builds until you say so",
-  interlude: "album art becomes the wallpaper",
-};
-
 // no two panels sit square on the sheet
 const TILTS = [-0.6, 0.5, -0.4, 0.6];
 const CHIP_TILTS = [-2, 1.5, -1, 2.5, -1.5];
@@ -30,7 +22,7 @@ const pushed = (iso: string) =>
   });
 
 /**
- * Four comic panels rather than four table rows: a hard bone rule, each with
+ * Comic panels rather than four table rows: a hard bone rule, each with
  * its own offset shadow, and the whole panel is the link. No screenshots exist
  * for these repos, so the panel is typographic — the craft of the panel is the
  * argument, not a mockup.
@@ -91,7 +83,7 @@ export function ProjectSheet({
 
             <p className="zine mt-3 max-w-sm text-sm text-ash">{r.description}</p>
 
-            <p className="note mt-2 text-xl">{NOTES[r.repo] ?? "shipped"}</p>
+            <p className="note mt-2 text-xl">{r.note || "shipped"}</p>
 
             <ul className="mt-5 flex flex-wrap gap-1.5">
               {r.topics.map((t, j) => (
