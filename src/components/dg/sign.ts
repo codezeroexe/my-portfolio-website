@@ -1,48 +1,54 @@
-import { INK, RED, threshold } from "./grain";
+import { threshold } from "./grain";
 
-/** two arms winding into the hole; the unit is the radius of the whole sign */
-function arms(turn: number) {
-  const p = new Path2D(), N = 40;
-  for (const a0 of [turn, turn + Math.PI]) {
-    const at = (u: number, side: number) => {
-      const r = 0.98 - 0.3 * u ** 0.8 + side * (0.015 + 0.125 * Math.sin(Math.PI * Math.min(1, u * 0.62)) ** 1.2);
-      const a = a0 + 2.75 * u;
-      return [Math.min(1, r) * Math.cos(a), Math.min(1, r) * Math.sin(a)] as const;
-    };
-    for (let i = 0; i <= N; i++) i ? p.lineTo(...at(i / N, 1)) : p.moveTo(...at(0, 1));
-    for (let i = N; i >= 0; i--) p.lineTo(...at(i / N, -1));
-    p.closePath();
-  }
-  return p;
+const INK = [237, 237, 237], RED = [245, 20, 29];
+const N = 512; // the letter is traced once at this size
+
+let letter: Uint8ClampedArray | null = null;
+/** the H of the name in Geist Serif, a little heavier so that it holds when small; ask again once the font is there */
+function trace() {
+  const c = document.createElement("canvas");
+  c.width = c.height = N;
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.font = `${N * 0.5}px "Geist Serif", Georgia, serif`;
+  g.textAlign = "center";
+  g.lineWidth = N * 0.034;
+  g.fillText("H", N / 2, N / 2 + N * 0.1775);
+  g.strokeText("H", N / 2, N / 2 + N * 0.1775);
+  const d = g.getImageData(0, 0, N, N).data;
+  letter = new Uint8ClampedArray(N * N);
+  for (let i = 0; i < letter.length; i++) letter[i] = d[i * 4 + 3];
 }
+export const signFont = () => document.fonts.load('40px "Geist Serif"', "H").then(() => void (letter = null));
 
 /**
- * The site's sign: a black hole with a red rim and two arms of white dust. True
- * edges, grain inside. `cell` in pixels; 0 leaves the arms solid, for the smallest sizes.
+ * The site's sign: the first letter of the name wound into a black hole with a
+ * red rim. `wind` is 1 as it is meant to be seen and 0 with the letter upright;
+ * `cell` is the size of its grain in pixels, 0 for none.
  */
-export function drawSign(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, turn: number, cell: number) {
-  const n = Math.ceil(radius * 2), layer = document.createElement("canvas");
-  layer.width = layer.height = n;
-  const c = layer.getContext("2d")!;
-  c.fillStyle = INK;
-  if (!cell) c.fillRect(0, 0, n, n);
-  else
-    for (let j = 0; j * cell < n; j++)
-      for (let i = 0; i * cell < n; i++) {
-        const dx = ((i + 0.5) * cell) / radius - 1, dy = ((j + 0.5) * cell) / radius - 1;
-        // how far along its arm this spot is: tails are thin, the end at the rim is whole
-        const along = ((((Math.atan2(dy, dx) - turn) % Math.PI) + Math.PI) % Math.PI) / 2.75;
-        const r = Math.hypot(dx, dy), u = along < 0.2 && r < 0.86 ? along + Math.PI / 2.75 : along;
-        if (0.12 + 1.35 * u > threshold(i, j)) c.fillRect(i * cell, j * cell, cell, cell);
+export function drawSign(ctx: CanvasRenderingContext2D, x0: number, y0: number, size: number, wind: number, cell: number, fine = 3) {
+  if (!letter) trace();
+  const n = Math.round(size), im = ctx.createImageData(n, n), all = fine * fine;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const t = cell ? threshold(Math.floor(x / cell), Math.floor(y / cell)) : 0;
+      let ink = 0, red = 0;
+      for (let k = 0; k < all; k++) {
+        const u = ((x + ((k % fine) + 0.5) / fine) / n) * 2 - 1, v = ((y + (Math.floor(k / fine) + 0.5) / fine) / n) * 2 - 1;
+        const r = Math.hypot(u, v);
+        if (r < 0.2) continue;
+        if (r < 0.335) {
+          red++;
+          continue;
+        }
+        const pull = Math.exp(-(r - 0.335) * 3.7), a = Math.atan2(v, u) - 3.2 * wind * pull, far = r * (1 + 0.25 * pull * wind);
+        // the letter fills half of its own square, so what the turn brings in from outside is still there
+        const i = Math.round((far * Math.cos(a) * 0.27 + 0.5) * N), j = Math.round((far * Math.sin(a) * 0.27 + 0.5) * N);
+        if (letter![j * N + i] > 127 && 0.2 + (r - 0.31) * 4.2 > t) ink++;
       }
-  c.globalCompositeOperation = "destination-in";
-  c.translate(radius, radius);
-  c.scale(radius, radius);
-  c.fill(arms(turn));
-  ctx.drawImage(layer, x, y);
-  ctx.beginPath();
-  ctx.arc(x + radius, y + radius, radius * 0.44, 0, Math.PI * 2);
-  ctx.lineWidth = radius * 0.15;
-  ctx.strokeStyle = RED;
-  ctx.stroke();
+      const o = (y * n + x) * 4, sum = ink + red;
+      if (!sum) continue;
+      for (let c = 0; c < 3; c++) im.data[o + c] = (INK[c] * ink + RED[c] * red) / sum;
+      im.data[o + 3] = (255 * sum) / all;
+    }
+  ctx.putImageData(im, Math.round(x0), Math.round(y0));
 }

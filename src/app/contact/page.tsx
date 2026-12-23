@@ -14,7 +14,7 @@ export default function Contact() {
     <Room className="dg-contact">
       <Scene scene="pulsar" />
       <Set className="dg-contact-words">
-        <h1 className="dg-title dg-serif">
+        <h1 className="dg-title">
           <DitherText>Let’s talk</DitherText>
         </h1>
         <p className="dg-lead">I’m open to work.</p>

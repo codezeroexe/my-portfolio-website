@@ -3,15 +3,16 @@
 import { useEffect, useRef } from "react";
 import { NAME } from "@/lib/site";
 import { calm, INK, RED, threshold, ticker } from "./grain";
-import { drawSign } from "./sign";
+import { drawSign, signFont } from "./sign";
 
 // in heights of the mark
-const TYPE = 0.86, TRACK = -0.045, GAP = 0.3, WIDTH = 3.02;
+const TYPE = 0.94, TRACK = -0.035, GAP = 0.3, WIDTH = 3.14;
 
 /**
- * The black hole and the name, set in the site's own type and thinning into
- * grain at the foot like the one on the main page. Under the pointer the hole
- * turns and red grain passes through the letters. Once started it always finishes.
+ * The sign and the name in Geist Serif, thinning into grain at the foot like
+ * the one on the main page. Under the pointer the letter in the sign unwinds
+ * and is wound up again, and red grain passes through the name. Once started
+ * it always finishes.
  */
 export function Wordmark() {
   const box = useRef<HTMLCanvasElement>(null);
@@ -19,14 +20,13 @@ export function Wordmark() {
     const el = box.current, link = el?.closest("a");
     if (!el || !link) return;
     const ctx = el.getContext("2d")!, layer = document.createElement("canvas"), c = layer.getContext("2d")!;
-    let turn = 0.5, p = 1, cell = 2;
+    let p = 1, cell = 2;
     const draw = (dt: number) => {
       const w = el.width, h = el.height;
       if (!h) return false;
-      p = Math.min(1, p + dt / 1.1);
-      turn += dt * 7 * Math.sin(Math.PI * p);
+      p = Math.min(1, p + dt / 1.3);
       ctx.clearRect(0, 0, w, h);
-      drawSign(ctx, 0, 0, h / 2, turn, cell);
+      drawSign(ctx, 0, 0, h, 1 - Math.sin(Math.PI * p) ** 1.5 * 1.15, 0, h > 80 ? 2 : 3);
       const size = h * TYPE, foot = h * 0.81, left = h * (1 + GAP);
       layer.width = w;
       layer.height = h;
@@ -44,7 +44,7 @@ export function Wordmark() {
       word.width = w;
       word.height = h;
       const k = word.getContext("2d")!;
-      k.font = `600 ${size}px Geist, system-ui, sans-serif`;
+      k.font = `${size}px "Geist Serif", Georgia, serif`;
       let x = left;
       for (const l of NAME) {
         k.fillText(l, x, foot);
@@ -70,7 +70,7 @@ export function Wordmark() {
       run.start();
     };
     let gone = false;
-    document.fonts.load("600 20px Geist").then(() => gone || fit(), () => {});
+    signFont().then(() => gone || fit(), () => {});
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     link.addEventListener("pointerenter", play);

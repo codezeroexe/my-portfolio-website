@@ -10,7 +10,7 @@ export default function SkillsPage() {
   return (
     <Room className="dg-reading justify-center">
       <Scene scene="web" />
-      <Set as="h1" className="dg-title dg-serif">
+      <Set as="h1" className="dg-title">
         <DitherText>Skills</DitherText>
       </Set>
       <Skills />
