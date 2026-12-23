@@ -1,0 +1,202 @@
+{
+  "projects": [
+    {
+      "name": "Ultron",
+      "repo": "ultron",
+      "description": "A voice assistant for Mac that listens, thinks and speaks on your own machine. For bigger jobs it sends out Claude units, and it asks before anything risky.",
+      "topics": [
+        "Swift",
+        "Python",
+        "MLX",
+        "Claude Code"
+      ],
+      "pushed_at": "2026-12-11",
+      "note": "J.A.R.V.I.S., but on a Mac",
+      "shown": true,
+      "line": "Talk to your Mac, and it sends out units to do the work.",
+      "image": {
+        "src": "/work/ultron.webp",
+        "alt": "Ultron's full view: the orb, the conversation, and panels for units, approvals and changes made to the Mac"
+      },
+      "points": [
+        [
+          "Talk to it",
+          "Press a key and speak. Listening, thinking and the voice all run on the Mac, with no internet needed."
+        ],
+        [
+          "It sends a unit",
+          "For real work a separate Claude worker goes off, does the job in the background and reports back."
+        ],
+        [
+          "It asks first",
+          "Every step passes a gate called Strings. Looking is free. Changing, sending or deleting needs your yes."
+        ]
+      ],
+      "keepDescription": true
+    },
+    {
+      "name": "Dithergrain",
+      "repo": "dithergrain",
+      "description": "Living pictures in every new tab, from a black hole to a koi pond, all drawn in characters. With a clock, search and widgets, for Chromium browsers and Firefox.",
+      "topics": [
+        "JavaScript",
+        "WebGL",
+        "Browser extension"
+      ],
+      "pushed_at": "2026-12-23",
+      "shown": true,
+      "line": "Living art in every new browser tab.",
+      "image": {
+        "src": "/work/dithergrain.webp",
+        "alt": "Dithergrain Tab opening on its black hole background, drawn in characters"
+      },
+      "points": [
+        [
+          "Every tab arrives",
+          "Each of the 19 backgrounds builds itself when a tab opens, then the clock, search and widgets dither in."
+        ],
+        [
+          "Type from anywhere",
+          "Start typing to search, or use shortcuts such as !yt and !gh. Bookmarks sit below."
+        ],
+        [
+          "Drawn off to the side",
+          "A worker draws the background on the graphics chip, so the page itself stays free."
+        ]
+      ],
+      "keepDescription": true
+    },
+    {
+      "name": "Interlude",
+      "repo": "interlude",
+      "description": "Turns an idle Mac into a calm, glanceable display. Apple's aerials with eight glass widgets for the time, weather, your day and your music.",
+      "keepDescription": true,
+      "topics": [
+        "Swift",
+        "SwiftUI",
+        "macOS",
+        "Menu bar app"
+      ],
+      "pushed_at": "2026-10-30",
+      "note": "album art becomes the wallpaper",
+      "shown": true,
+      "line": "A calm, glanceable display for an idle Mac.",
+      "image": {
+        "src": "/work/interlude.webp",
+        "alt": "Interlude on a MacBook: glass widgets for music, calendar, battery and time over a coastline"
+      },
+      "points": [
+        [
+          "Leave your Mac",
+          "After a few idle minutes the aerials start. Move the mouse and you are back."
+        ],
+        [
+          "Glance at it",
+          "Eight glass widgets show the time, weather, your day and what is playing, readable from across the room."
+        ],
+        [
+          "Barely there",
+          "It lives in the menu bar and redraws only when what it shows changes."
+        ]
+      ]
+    },
+    {
+      "name": "Ostra",
+      "repo": "ostra",
+      "description": "Personal double-entry accounting for Windows. Reports, budgets, bills and backups, with the books kept on your own computer.",
+      "topics": [
+        "C#",
+        ".NET",
+        "Avalonia",
+        "SQLite"
+      ],
+      "pushed_at": "2026-12-12",
+      "shown": true,
+      "line": "Double-entry accounting that stays on your computer.",
+      "image": {
+        "src": "/work/ostra.webp",
+        "alt": "Ostra's dashboard in the dark theme: balances, income, expenses and what needs attention"
+      },
+      "points": [
+        [
+          "Real books",
+          "Every entry balances. A cancelled entry is kept, and a closed year is locked."
+        ],
+        [
+          "Reports that leave",
+          "Trial balance, ledger, income and expenditure, each exported to Excel or PDF."
+        ],
+        [
+          "Yours alone",
+          "The books, the backups and an optional PIN lock all live on the computer."
+        ]
+      ],
+      "keepDescription": true
+    },
+    {
+      "name": "Rabbithole",
+      "repo": "rabbithole",
+      "description": "A graph explorer for deep dives. Type a topic and it lays out where to go next as cards, one column per level of depth. Open, add or dismiss nodes, and each one you open gets a short research note. Free on Wikipedia, or plug in Anthropic, OpenAI, Gemini, OpenRouter, Ollama or LM Studio.",
+      "keepDescription": true,
+      "topics": [
+        "TypeScript",
+        "Electron",
+        "Local + hosted AI"
+      ],
+      "pushed_at": "2026-10-19",
+      "note": "API keys stay in the system keychain",
+      "shown": false,
+      "line": "A graph explorer for deep dives.",
+      "image": {
+        "src": "/work/rabbithole.webp",
+        "alt": "Rabbithole with a dive into cars: the topic on the left and four suggested cards one level deeper"
+      },
+      "points": [
+        [
+          "Start anywhere",
+          "Type a topic. Where to go next is laid out as cards, one column for each level of depth."
+        ],
+        [
+          "Steer it",
+          "Open a card, add your own or dismiss one. The next suggestions follow your taste."
+        ],
+        [
+          "Any model, or none",
+          "It runs free on Wikipedia, or on Anthropic, OpenAI, Gemini, Ollama and others."
+        ]
+      ]
+    },
+    {
+      "name": "Levels",
+      "repo": "levels",
+      "description": "Claude Code skills that rate parts of a project on a 1 to 5 scale, propose options, and hand the chosen work to cheaper models behind a confirmation gate.",
+      "topics": [
+        "Claude Code",
+        "Agent skills",
+        "Plugin"
+      ],
+      "pushed_at": "2026-10-14",
+      "note": "nothing builds until you say so",
+      "shown": false,
+      "line": "Seventeen skills that rate a project from 1 to 5.",
+      "image": {
+        "src": "/work/levels.webp",
+        "alt": "Example output of a Levels audit and of the question it asks before it delegates work"
+      },
+      "points": [
+        [
+          "Rate it",
+          "Each skill scores one part of a project, such as interface, tests or security, with evidence."
+        ],
+        [
+          "Pick where to stop",
+          "It shows what is missing for the level you choose, and says when a level is too high for the product."
+        ],
+        [
+          "Hand it out",
+          "The work is split into small plans for cheaper models, after it shows you the plan and asks."
+        ]
+      ]
+    }
+  ]
+}

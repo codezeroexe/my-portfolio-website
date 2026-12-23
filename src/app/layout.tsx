@@ -1,97 +1,57 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Archivo, Caveat, Rubik_Mono_One, Space_Mono } from "next/font/google";
 import "./globals.css";
-import { PaperFilters } from "@/components/paper-filters";
-import { EdgeClips } from "@/components/edges";
-import { LiquidGround } from "@/components/liquid-ground";
-import { ViewportBadge } from "@/components/viewport-badge";
-import { ScrollTape } from "@/components/scroll-tape";
-import { StickerPeel } from "@/components/sticker-peel";
-import { Avalanche } from "@/components/avalanche";
+import { SiteFooter } from "@/components/dg/footer";
+import { SiteHeader } from "@/components/dg/header";
+import { LivingField } from "@/components/field/living-field";
+import { NAME } from "@/lib/site";
 
-const display = Anton({
-  variable: "--font-display",
-  subsets: ["latin"],
-  weight: "400",
-});
-
-// Special Elite was a distressed typewriter face, but it carries serifs, and at
-// paragraph length on a dark ground those slab serifs read as a textbook rather
-// than a zine. Archivo is a grotesque with a tight, slightly squared feel that
-// sits next to Anton without fighting it.
-const body = Archivo({
-  variable: "--font-body",
-  subsets: ["latin"],
-});
-
-const hand = Caveat({
-  variable: "--font-hand",
-  subsets: ["latin"],
-  weight: ["500", "700"],
-});
-
-// Cutive Mono was a typewriter face with slab serifs and a damaged lowercase
-// that read as a broken font at label sizes. Space Mono is a geometric mono:
-// still technical, still obviously a label, but the counters survive 10px.
-const fine = Space_Mono({
-  variable: "--font-fine",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
-
-// the on-repeat ticket's title: a wide, blocky mono that reads as a printed
-// stock ticket. Its details use the label face above.
-const ticket = Rubik_Mono_One({
-  variable: "--font-ticket",
-  subsets: ["latin"],
-  weight: "400",
-});
+/**
+ * The sign cut out: white where the browser is dark, black where it is light.
+ * Set by script because Firefox ignores `media` on icon links. Without script
+ * the browser falls back to /favicon.ico.
+ */
+const ICON = `(() => {
+  const dark = matchMedia("(prefers-color-scheme: dark)"), icon = document.createElement("link");
+  icon.rel = "icon";
+  icon.type = "image/png";
+  const set = () => { icon.href = "/icons/" + (dark.matches ? "dark" : "light") + "-" + (devicePixelRatio > 1 ? 64 : 32) + ".png"; };
+  set();
+  dark.addEventListener("change", set);
+  document.head.append(icon);
+})()`;
 
 export const metadata: Metadata = {
-  title: "Meet Hari!",
-  description:
-    "Building, experimenting, and figuring things out along the way. Interested in technology, design, and the things that happen somewhere in between.",
+  title: { default: `${NAME} | AI, apps and web`, template: `%s | ${NAME}` },
+  description: "Voice assistants, agents, web and apps, with quality design down to the details.",
+  // the picture itself is opengraph-image.png, next to this file
+  openGraph: { type: "website", siteName: NAME },
+  twitter: { card: "summary_large_image" },
 };
 
-// Pinch zoom is off. Deliberate, not an oversight: the page is a fixed
-// composition and a zoomed viewport breaks it — but it takes zooming away
-// from visitors who need it (WCAG 1.4.4), so revisit if that ever matters
-// more than the layout does.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
+  themeColor: "#000000",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${body.variable} ${hand.variable} ${fine.variable} ${ticket.variable}`}
-    >
-      <body className="xerox">
-        {/* the moving ground. Fixed, so it is always one viewport of canvas
-            rather than a canvas the height of the document. The pattern is
-            locked to the page by a scroll uniform inside the shader, which is
-            what keeps the "one sheet being unrolled" behaviour without paying
-            for a full-document canvas. */}
-        <LiquidGround />
-        <PaperFilters />
-        <EdgeClips />
+    <html lang="en" data-scroll-behavior="smooth">
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: ICON }} />
+        {/* one file for the page and for the letters in the field, which a worker draws */}
+        <link rel="preload" href="/fonts/Geist.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/GeistSerif.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:border-2 focus:border-bone focus:bg-ground focus:px-3 focus:py-2 focus:font-fine focus:text-xs focus:uppercase focus:tracking-widest"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:px-3 focus:py-2 focus:text-ground"
         >
           Skip to content
         </a>
-        {children}
-        <ScrollTape />
-        <StickerPeel />
-        {/* type "hari" anywhere */}
-        <Avalanche />
-        <ViewportBadge />
+        <LivingField />
+        <SiteHeader />
+        <main id="main-content">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

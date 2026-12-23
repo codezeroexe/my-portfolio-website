@@ -1,0 +1,85 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { connect, press, scrolledTo, touched } from "./client";
+
+const CONTROL = "a, button, input, textarea, select, label, [data-ui]";
+
+/**
+ * The canvas behind every page. It lives in the layout, so it keeps running
+ * while pages change. Drawing happens in a worker: scrolling and typing never
+ * wait for it.
+ */
+export function LivingField() {
+  const box = useRef<HTMLDivElement>(null);
+  const off = usePathname().startsWith("/studio");
+
+  useEffect(() => {
+    const el = box.current;
+    if (!el || off) return;
+    const canvas = document.createElement("canvas");
+    if (!canvas.transferControlToOffscreen) return;
+    el.append(canvas);
+
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL("../../field/worker.js", import.meta.url), { type: "module" });
+      const off = canvas.transferControlToOffscreen();
+      worker.postMessage({ type: "start", canvas: off, origin: location.origin }, [off]);
+    } catch {
+      canvas.remove();
+      return;
+    }
+    const post = (m: Record<string, unknown>) => worker.postMessage(m);
+
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = () => post({ type: "still", on: calm.matches });
+    const size = () => {
+      const r = el.getBoundingClientRect();
+      const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+      // sharp, but never more than about five million pixels
+      const dpr = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(5e6 / (w * h)));
+      post({ type: "size", w, h, dpr });
+    };
+    const seen = () => post({ type: "run", on: !document.hidden });
+    size();
+    motion();
+    connect(post);
+    worker.onmessage = ({ data }) => {
+      if (data === "no-webgl") {
+        canvas.remove();
+        el.dataset.off = "";
+      } else el.dataset.on = "";
+    };
+
+    // a press on the open field reaches the scene; nothing follows the pointer
+    const down = (e: PointerEvent) => touched(e.clientX, e.clientY);
+    const click = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.(CONTROL)) return;
+      press(e.clientX, e.clientY);
+    };
+    // in tenths, so a scroll sends ten small messages and not hundreds
+    const scroll = () => scrolledTo(Math.min(8, Math.round(scrollY / 22)) / 10);
+    const ro = new ResizeObserver(size);
+    ro.observe(el);
+    addEventListener("pointerdown", down);
+    addEventListener("click", click);
+    addEventListener("scroll", scroll, { passive: true });
+    document.addEventListener("visibilitychange", seen);
+    calm.addEventListener("change", motion);
+    return () => {
+      connect(null);
+      ro.disconnect();
+      removeEventListener("pointerdown", down);
+      removeEventListener("click", click);
+              removeEventListener("scroll", scroll);
+      document.removeEventListener("visibilitychange", seen);
+      calm.removeEventListener("change", motion);
+      worker.terminate();
+      canvas.remove();
+    };
+  }, [off]);
+
+  return off ? null : <div ref={box} className="dg-field" aria-hidden />;
+}
