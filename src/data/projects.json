@@ -37,7 +37,7 @@
     {
       "name": "Dithergrain",
       "repo": "dithergrain",
-      "description": "A new tab page drawn live in dither and characters. 19 backgrounds, a clock, search and glass widgets, for Chromium browsers and Firefox.",
+      "description": "Living pictures in every new tab, from a black hole to a koi pond, all drawn in characters. With a clock, search and widgets, for Chromium browsers and Firefox.",
       "topics": [
         "JavaScript",
         "WebGL",
@@ -45,7 +45,7 @@
       ],
       "pushed_at": "2026-12-23",
       "shown": true,
-      "line": "A new tab page drawn entirely in grain.",
+      "line": "Living art in every new browser tab.",
       "image": {
         "src": "/work/dithergrain.webp",
         "alt": "Dithergrain Tab opening on its black hole background, drawn in characters"

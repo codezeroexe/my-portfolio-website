@@ -3,15 +3,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, ViewTransition } from "react";
-import { dim } from "@/components/field/client";
 import { Arrow } from "@/components/dg/arrow";
 import { DitherText } from "@/components/dg/dither-text";
-import { GrainPicture } from "@/components/dg/grain-picture";
 import { Rise } from "@/components/dg/rise";
 import { Steps } from "@/components/dg/steps";
 import { repoUrl, type Project } from "@/lib/projects";
 
-type View = "idea" | "how" | "screen";
+type View = "idea" | "how";
 
 /** one project, one screen. Views it has no content for are not offered. */
 export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: number; count: number; prev?: Project; next?: Project }) {
@@ -19,9 +17,6 @@ export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: numb
   const router = useRouter();
   const views: [View, string][] = [["idea", "The idea"]];
   if (p.points?.length) views.push(["how", "How it works"]);
-  if (p.image?.src) views.push(["screen", "On screen"]);
-
-  useEffect(() => dim(view === "screen"), [view]);
 
   useEffect(() => {
     const go = (e: KeyboardEvent) => {
@@ -52,7 +47,7 @@ export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: numb
 
   return (
     <>
-      <div className="dg-project" data-view={view}>
+      <div className="dg-project">
         <h1 className="dg-title" style={{ "--n": p.name.length } as React.CSSProperties}>
           <ViewTransition name={`name-${p.repo}`} share="dg-name" default="none">
             <span className="inline-block">
@@ -80,7 +75,6 @@ export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: numb
               ))}
             </ul>
           )}
-          {view === "screen" && p.image && <GrainPicture src={p.image.src} alt={p.image.alt} />}
         </div>
 
         <div className="dg-set mt-8 flex flex-wrap items-center gap-x-8 gap-y-4" style={{ "--at": 3 } as React.CSSProperties}>

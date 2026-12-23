@@ -21,7 +21,6 @@ export type View = {
 
 let send: ((m: Record<string, unknown>) => void) | null = null;
 let wanted: View | null = null;
-let covered = 0;
 let scrolled = 0;
 let from: [number, number] | null = null;
 
@@ -40,12 +39,8 @@ export function show(view: View) {
   from = null;
   tellDim();
 }
-// the field goes quiet under a picture, and as words scroll over it on a small screen
-const tellDim = () => send?.({ type: "dim", to: Math.max(covered, wanted?.full ? 0 : scrolled) });
-export const dim = (on: boolean) => {
-  covered = on ? 1 : 0;
-  tellDim();
-};
+// the field goes quiet as words scroll over it on a small screen
+const tellDim = () => send?.({ type: "dim", to: wanted?.full ? 0 : scrolled });
 export const scrolledTo = (share: number) => {
   if (share === scrolled) return;
   scrolled = share;

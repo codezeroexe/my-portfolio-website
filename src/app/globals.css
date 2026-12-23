@@ -314,23 +314,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-steps i { width: 6px; height: 6px; background: #4a4a4a; transition: background-color 0.25s; }
 .dg-steps i[data-on] { background: var(--accent); }
 .dg-step:hover > .dg-steps i[data-on] { background: #fff; }
-.dg-picture {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  background: #000;
-  border: 1px solid var(--line);
-}
-.dg-picture img { display: block; width: 100%; height: auto; }
-.dg-picture[data-state="wait"] { aspect-ratio: 16 / 10; }
-.dg-picture[data-state="wait"] img { visibility: hidden; }
-.dg-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 @media (min-width: 760px) {
   .dg-turn { position: absolute; right: 40px; bottom: 20px; margin: 0; }
-  /* the picture takes the scene's place */
-  .dg-project[data-view="screen"] .dg-title { font-size: clamp(44px, 5vw, 80px); }
-  .dg-picture { position: absolute; right: 40px; top: calc(50% + 24px); width: min(60vw, 108dvh); translate: 0 -54%; }
-  .dg-picture img { max-height: 66dvh; object-fit: contain; }
 }
 
 /* ── contact: the words, the address across the foot, and the links up the side ── */
@@ -376,13 +361,13 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* ── waiting: the real layout, in grain ─────────────────── */
 .dg-skel + .dg-skel { margin-top: 14px; }
-.dg-skel, .dg-picture[data-state="wait"] {
+.dg-skel {
   background:
     radial-gradient(#8a8a8a 1px, transparent 1.4px) 0 0 / 6px 6px,
     #101010;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dg-skel, .dg-picture[data-state="wait"], .dg-field:not([data-off])::before { animation: dg-wait 1.1s ease-in-out infinite alternate; }
+  .dg-skel, .dg-field:not([data-off])::before { animation: dg-wait 1.1s ease-in-out infinite alternate; }
 }
 @keyframes dg-wait { from { opacity: 0.35; } to { opacity: 0.9; } }
 
