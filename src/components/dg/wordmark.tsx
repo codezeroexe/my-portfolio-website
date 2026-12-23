@@ -6,7 +6,7 @@ import { calm, INK, RED, threshold, ticker } from "./grain";
 import { drawSign } from "./sign";
 
 // in heights of the mark
-const TYPE = 0.84, TRACK = -0.045, GAP = 0.2, WIDTH = 2.9;
+const TYPE = 0.84, TRACK = -0.045, GAP = 0.24, WIDTH = 2.94;
 
 /**
  * The slashed zero and the name, both thinning into grain. Under the pointer
