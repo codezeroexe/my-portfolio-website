@@ -11,8 +11,6 @@ export type View = {
   word?: string;
   /** across the whole width, instead of beside the words */
   full?: boolean;
-  /** letters that keep losing cells */
-  drip?: boolean;
   sat?: number;
   /** how far the field steps back behind the words, 0 to 1 */
   veil?: number;

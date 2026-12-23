@@ -10,6 +10,7 @@ import { Field, SCENES } from "./engine.js";
 const LOOK = {
   hole: { veil: 0.82, clear: -0.06, fx: 0.715, fy: 0.45, fyNarrow: 0.36 },
   cells: { veil: 0 },
+  passage: { veil: 0.62, clear: -0.22, fx: 0.5, fy: 0.5, fyNarrow: 0.42 },
   core: { veil: 0.9, clear: 0.05, fx: 0.76, fy: 0.5 },
   signal: { veil: 0.6, fx: 0.5, fy: 0.46, fyNarrow: 0.3 },
   loom: { veil: 1, clear: 0.14, narrow: [0.68, 0.86] },
@@ -59,7 +60,6 @@ export function createRunner(canvas, ready) {
     field.edge = look.veil > 0.5 ? 0.85 : 0.4;
     if (now.word) field.word = now.word;
     field.full = now.full ? 1 : 0;
-    field.drip = now.drip;
     field.resize(size.w, size.h, level ? 1 : size.dpr);
   }
   function begin(v, instant) {

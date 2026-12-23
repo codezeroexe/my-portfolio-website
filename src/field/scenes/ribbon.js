@@ -1,4 +1,9 @@
-/** Slot 3: an endless loop of silk, ink on one side and the accent on the other. */
+/**
+ * Slot 3: an endless loop of silk, ink on one side and the accent on the other.
+ * A click combs it into strands, and the next one closes it.
+ */
+import { glide } from "../glide.js";
+
 export default {
   title: "Ribbon",
   threshold: 0.9,
@@ -6,23 +11,27 @@ export default {
   base: 0.55,
   enter: 1000,
   make() {
-    let turn = 0, push = 0;
+    const comb = glide(0, 3.4);
+    let turn = 0;
     return {
-      prep: () => (push = 3),
-      press: () => (push = 6),
-      step(dt, t, F) { push *= Math.exp(-F.real * 1.6); turn += dt * 0.34 + F.real * push; },
-      uniforms: () => ({ TURN: turn }),
+      press: () => (comb.to = 1 - comb.to),
+      step(dt, t, F) {
+        turn += dt * 0.34;
+        comb.step(F.real);
+      },
+      uniforms: () => ({ TURN: turn, COMB: comb.v }),
     };
   },
   frag: `
-uniform float TURN;
+uniform float TURN,COMB;
 float SD;
 // a strip carried round a bent circle, turning over itself as it goes; g is where on the strip
 float strip(vec3 p,out vec2 g){
  float a=atan(p.z,p.x);float Rr=.86+.13*sin(a*2.+T*.31);float yy=.24*sin(a*3.-T*.27)+.1*sin(a+T*.4);
  vec2 q=vec2(length(p.xz)-Rr,p.y-yy);float tw=a+TURN+.32*sin(a*2.-T*.5);q=rot(tw)*q;
  float w=.46+.07*sin(a*3.+T*.6);float fo=.055*sin(q.x*13.)*cos(a*4.+T*1.1)+.018*sin(q.x*29.)*cos(a*7.-T*.6);
- SD=q.y+fo;vec2 e=abs(vec2(q.x,q.y+fo))-vec2(w,.01);g=vec2(a,q.x/w);return (length(max(e,0.))+min(max(e.x,e.y),0.)-.004)*.34;}
+ SD=q.y+fo;float cw=w*.4,lo=mod(q.x+w,cw)-cw*.5;
+ vec2 e=vec2(max(abs(q.x)-w,COMB>.01?abs(lo)-cw*.5*(1.-.62*COMB):-1.),abs(q.y+fo)-.01);g=vec2(a,q.x/w);return (length(max(e,0.))+min(max(e.x,e.y),0.)-.004)*.34;}
 vec4 scene(vec2 p){
  bool mid=abs(SIDE)<.5;float s=min(R.x*(mid?1.:.62),R.y)*(mid?.3:.35);vec2 q=vec2(p.x-FX,FY-p.y)/s;vec2 m=vec2(0.);
  vec3 c=stars(p,58.,.12,.3)*.4;

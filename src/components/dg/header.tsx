@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAME } from "@/lib/site";
+import { Wordmark } from "@/components/dg/wordmark";
 
 const NAV: [string, string][] = [
   ["Work", "/work"],
@@ -11,15 +11,16 @@ const NAV: [string, string][] = [
   ["Contact", "/contact"],
 ];
 
-/** one bar of square cells on frosted glass; the page you are on has its cell filled */
+/** one bar of square cells on frosted glass; grain runs up to the page names, and the page you are on is filled */
 export function SiteHeader() {
   const path = usePathname();
   if (path.startsWith("/studio")) return null;
   return (
     <header className="dg-header dg-pane">
       <Link href="/" className="dg-wordmark" aria-current={path === "/" ? "page" : undefined}>
-        {NAME}
+        <Wordmark />
       </Link>
+      <span className="dg-grain" aria-hidden />
       <nav aria-label="Main">
         <ul className="dg-tabs">
           {NAV.map(([label, href]) => (

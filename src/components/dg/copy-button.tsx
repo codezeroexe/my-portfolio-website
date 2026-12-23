@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { press } from "@/components/field/client";
 import { copy } from "@/lib/copy";
 
 /** an address and the word Copy: pressing either copies it, and the word says so */
@@ -15,9 +14,7 @@ export function CopyButton({ value, className = "" }: { value: string; className
       className={`dg-nav dg-copy-btn ${className}`}
       aria-label={`Copy ${value}`}
       data-done={done ? "" : undefined}
-      onClick={async (e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        press(r.left + r.width / 2, r.top + r.height / 2);
+      onClick={async () => {
         if (!(await copy(value))) return;
         setDone(true);
         clearTimeout(timer.current);

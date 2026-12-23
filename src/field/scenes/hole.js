@@ -1,15 +1,29 @@
 /**
  * The site's own black hole: a measured grid, bent. Behind it hangs a flat
  * lattice of dots, and the hole pulls its light out of line. Around it runs a
- * thin disc of separate orbits. A press sends one ripple through the lattice.
+ * thin disc of separate orbits. A click turns the disc, from its edge
+ * to its face and on to its underside.
  */
+import { glide } from "../glide.js";
+
 export default {
   title: "Hole",
   threshold: 0.8,
   glow: 0.5,
   base: 0.35,
   enter: 1100,
+  make() {
+    const tilts = [0.2, 1.02, -0.42];
+    const tilt = glide(tilts[0], 2.4);
+    let at = 0;
+    return {
+      press: () => (tilt.to = tilts[++at % tilts.length]),
+      step: (dt, t, F) => tilt.step(F.real),
+      uniforms: () => ({ TILT: tilt.v }),
+    };
+  },
   frag: `
+uniform float TILT;
 const float RI=2.75,RO=7.4,GAP=.31;
 // each orbit is one line, bright along part of its length, turning at its own speed
 vec4 orbits(vec3 h,vec3 v,float r){
@@ -21,10 +35,9 @@ vec4 orbits(vec3 h,vec3 v,float r){
  return vec4(mix(INK,ACC,i<2.?1.:0.)*l*(i<2.?1.35:1.),line*.85*in1);}
 vec4 scene(vec2 p){
  bool mid=abs(SIDE)<.5;float s=min(R.x*(mid?1.12:.62),R.y)*.074;vec2 q=vec2(p.x-FX,FY-p.y)/s;
- for(int i=0;i<6;i++)if(PR[i].z>=0.&&PR[i].z<3.){vec2 z=q-vec2(PR[i].x-FX,FY-PR[i].y)/s;float l=length(z)+.01,x=l-PR[i].z*7.;q-=z/l*.42*sin(x*2.2)*exp(-x*x*.6)*exp(-PR[i].z*1.3);}
  q=rot(-.16)*q;
  const float D=22.;vec3 x=vec3(0.,0.,D),v=normalize(vec3(q,-D));
- float t=.2;mat2 A=rot(-t);x.yz=A*x.yz;v.yz=A*v.yz;
+ mat2 A=rot(-TILT);x.yz=A*x.yz;v.yz=A*v.yz;
  vec3 L=cross(x,v);float h2=dot(L,L);vec3 c=vec3(0.);float a=1.,mn=1e3;
  float b=dot(x,v),ds=b*b-dot(x,x)+196.;if(ds>0.)x+=v*max(0.,-b-sqrt(ds));
  float r=length(x);bool gone=false;

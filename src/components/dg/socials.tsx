@@ -19,13 +19,15 @@ const ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
+/** square tiles that share their edges, each with its mark large and its name */
 export function Socials() {
   return (
     <ul className="dg-social">
       {LINKS.map(([label, href]) => (
         <li key={label}>
-          <a href={href} target="_blank" rel="me noopener noreferrer" aria-label={label} title={label}>
+          <a href={href} target="_blank" rel="me noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>{ICONS[label]}</svg>
+            <span>{label}</span>
           </a>
         </li>
       ))}

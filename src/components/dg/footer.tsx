@@ -5,14 +5,14 @@ import { CopyButton } from "@/components/dg/copy-button";
 import { Socials } from "@/components/dg/socials";
 import { EMAIL } from "@/lib/site";
 
-/** small, on every page but the main one, which ends in its own */
+/** small, on every page but the two that end in the same things, larger */
 export function SiteFooter() {
   const path = usePathname();
-  if (path === "/" || path.startsWith("/studio")) return null;
+  if (path === "/" || path === "/contact" || path.startsWith("/studio")) return null;
   return (
-    <footer className="dg-footer dg-wrap">
+    <footer className="dg-wrap dg-footer">
       <Socials />
-      {path !== "/contact" && <CopyButton value={EMAIL} />}
+      <CopyButton value={EMAIL} />
     </footer>
   );
 }

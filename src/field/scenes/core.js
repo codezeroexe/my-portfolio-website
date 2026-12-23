@@ -1,12 +1,25 @@
-/** A closed block, and the structure inside it through one square opening. */
+/**
+ * A closed block, and the structure inside it through one square opening. A
+ * click takes the shell off, and the next one puts it back.
+ */
+import { glide } from "../glide.js";
+
 export default {
   title: "Core",
   threshold: 0.9,
   glow: 0.7,
   base: 0.5,
   enter: 1000,
+  make() {
+    const open = glide(0, 3);
+    return {
+      press: () => (open.to = 1 - open.to),
+      step: (dt, t, F) => open.step(F.real),
+      uniforms: () => ({ OPEN: open.v }),
+    };
+  },
   frag: `
-float WIN;vec2 AT;
+uniform float OPEN;float WIN;vec2 AT;
 float skin(vec3 p){vec3 q=abs(p)-vec3(.82);return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-.03;}
 // beams on a lattice, with a joint wherever they meet
 vec2 frameOf(vec3 p){vec3 q=mod(p+.2,.4)-.2;
@@ -15,8 +28,7 @@ vec2 frameOf(vec3 p){vec3 q=mod(p+.2,.4)-.2;
 vec4 scene(vec2 p){
  bool mid=abs(SIDE)<.5;float s=min(R.x*(mid?1.15:.62),R.y*.98)*.4;vec2 q=vec2(p.x-FX,FY-p.y)/s;
  vec2 au=vec2(.5*sin(T*.37),.42*sin(T*.53+1.));AT=au;
- float open=.5*eo(.35,1.);
- for(int i=0;i<6;i++)if(PR[i].z>=0.)open+=.9*exp(-PR[i].z*1.4)*(1.-exp(-PR[i].z*9.));
+ float open=mix(.5,2.3,OPEN)*eo(.35,1.);
  vec2 z=q-AT;WIN=max(abs(z.x),abs(z.y))-open;
  const float D=4.6;vec3 ro=vec3(0.,0.,D),rd=normalize(vec3(q*1.08,0.)-ro);
  float a1=.35+T*.14,a2=.42+.12*sin(T*.23);mat2 A=rot(a2),B=rot(a1);ro.yz=A*ro.yz;rd.yz=A*rd.yz;ro.xz=B*ro.xz;rd.xz=B*rd.xz;
@@ -32,13 +44,13 @@ vec4 scene(vec2 p){
     c=INK*(.03+.75*l*l*(.55+.5*sat(.5-.45*vx.x+.35*vx.y))+.5*exp(-ed*70.));
     c+=ACC*exp(-WIN*60.)*.8;
    }else{
-    float edge=exp(WIN*24.);c=ACC*edge*.3;float u=t+.02;float gl=0.;vec2 m=vec2(0.);bool got=false;
+    float edge=exp(WIN*24.);c=ACC*edge*.12;float u=t+.02;float gl=0.;vec2 m=vec2(0.);bool got=false;
     for(int i=0;i<60;i++){vec3 y=ro+rd*u;float o=skin(y);if(o>.02&&i>3)break;m=frameOf(y);if(m.x<.0025){got=true;break;}gl+=.0009/(.004+m.x*m.x*3.);u+=max(.004,m.x*.8);}
     vec3 y=ro+rd*u;float dp=u-t;vec3 h=ACC;
-    c+=h*gl*.05;
+    c+=h*gl*.02;
     if(got){vec2 k=vec2(.003,-.003);vec3 n2=normalize(k.xyy*frameOf(y+k.xyy).x+k.yyx*frameOf(y+k.yyx).x+k.yxy*frameOf(y+k.yxy).x+k.xxx*frameOf(y+k.xxx).x);
      float li=.35+.9*max(0.,-dot(n2,rd));float pulse=pw(.5+.5*sin((y.x+y.y+y.z)*5.-T*3.2),8.);
-     c+=h*li*exp(-dp*.42)*(m.y>.5?1.9:.95)+INK*pulse*1.3*exp(-dp*.5);}
+     c+=h*li*exp(-dp*.42)*(m.y>.5?1.1:.5)+ACC*pulse*.9*exp(-dp*.5);}
    }}
  }
  return vec4(c*seg(0.,.2),0.);

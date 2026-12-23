@@ -8,7 +8,7 @@ uniform sampler3D NT;
 #define sat(x) clamp(x,0.,1.)
 const float PI=3.14159265;
 // the whole palette: one ink and one accent
-const vec3 INK=vec3(.93),ACC=vec3(1.,.27,.07);
+const vec3 INK=vec3(.93),ACC=vec3(1.,.035,.06);
 // GLSL leaves pow of a negative and a falling smoothstep undefined, and GPUs differ: these do not
 float sq(float x){return x*x;}
 float pw(float a,float b){return pow(max(a,0.),b);}

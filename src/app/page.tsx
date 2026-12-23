@@ -27,10 +27,12 @@ export default function Home() {
       </Room>
       <HomeEnd>
         <h2 className="dg-section">Let’s build it.</h2>
-        <footer className="dg-pane dg-bar">
-          <p>I’m open to work.</p>
-          <WriteButtons />
-          <CopyButton value={EMAIL} />
+        <footer className="dg-pane dg-end-bar">
+          <div className="dg-bar">
+            <p>I’m open to work.</p>
+            <WriteButtons />
+            <CopyButton value={EMAIL} />
+          </div>
           <Socials />
         </footer>
       </HomeEnd>

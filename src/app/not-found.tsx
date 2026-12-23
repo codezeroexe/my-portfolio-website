@@ -5,7 +5,7 @@ import { Scene } from "@/components/field/scene";
 export default function NotFound() {
   return (
     <Room className="justify-end">
-      <Scene scene="cells" word="404" full drip fx={0.5} fy={0.42} fyNarrow={0.42} />
+      <Scene scene="cells" word="404" full fx={0.5} fy={0.42} fyNarrow={0.42} />
       <h1 className="sr-only">404</h1>
       <Set className="dg-pane dg-bar">
         <p>This page isn’t here.</p>

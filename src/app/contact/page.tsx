@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CopyButton } from "@/components/dg/copy-button";
 import { Room, Set } from "@/components/dg/blocks";
+import { Socials } from "@/components/dg/socials";
 import { WriteButtons } from "@/components/dg/write-buttons";
 import { Scene } from "@/components/field/scene";
 import { EMAIL } from "@/lib/site";
@@ -18,6 +19,7 @@ export default function Contact() {
         <p className="dg-lead">I’m open to work.</p>
         <CopyButton value={EMAIL} />
         <WriteButtons />
+        <Socials />
       </Set>
     </Room>
   );

@@ -4,6 +4,7 @@ import core from "./scenes/core.js";
 import hole from "./scenes/hole.js";
 import loom from "./scenes/loom.js";
 import magnet from "./scenes/magnet.js";
+import passage from "./scenes/passage.js";
 import prism from "./scenes/prism.js";
 import ribbon from "./scenes/ribbon.js";
 import signal from "./scenes/signal.js";
@@ -14,7 +15,7 @@ import skyline from "./scenes/skyline.js";
  * A scene is a shader that returns light; the passes here turn that light into
  * ordered dots, with a glow, and take it apart again on the way out.
  */
-export var SCENES = { cells, core, hole, loom, magnet, prism, ribbon, signal, skyline };
+export var SCENES = { cells, core, hole, loom, magnet, passage, prism, ribbon, signal, skyline };
 var sceneKey = (s) => s in SCENES ? s : "hole";
 var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var TOP = `#version 300 es
@@ -49,9 +50,9 @@ uniform float MONO,GLOW,LIFT,SAT,BASE;uniform vec3 TINT;uniform vec4 DZ;
 vec3 grade(vec3 c){if(MONO<.5){float m=mix(dot(c,vec3(.3,.59,.11)),max(c.r,max(c.g,c.b)),.5);return mix(vec3(m),c,SAT);}float l=dot(c,vec3(.3,.59,.11));l=mix(l,max(c.r,max(c.g,c.b)),.35);
  return MONO<1.5?vec3(l):TINT*l*1.25+vec3(.5)*max(0.,l-1.1);}
 // bright light keeps its colour, then burns toward white
-vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b))+1e-5;float t=pow(1.-exp(-1.45*m),.74);return mix(c/m,vec3(1.),smoothstep(1.4,7.,m)*.75)*t;}
-// leaving: cells go out in no order, soonest around the point that was pressed
-float gone(vec2 c,float fd){float r=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);float d=length((c+.5)*fd-DZ.xy)/length(RES);return step(DZ.z*2.1,.001+r*.8+min(1.,d*1.5)*1.2);}
+vec3 tone(vec3 c){float m=max(c.r,max(c.g,c.b))+1e-5;float t=pow(1.-exp(-1.45*m),.74);return mix(c/m,vec3(1.),smoothstep(1.4,7.,m)*.75*(min(c.r,min(c.g,c.b))/m*.85+.15))*t;}
+// leaving: cells go out in no order
+float gone(vec2 c,float fd){float r=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453);return step(DZ.z*1.05,.001+r);}
 float nz(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))))-.5;}
 `;
 var GRAIN = `${TOP}

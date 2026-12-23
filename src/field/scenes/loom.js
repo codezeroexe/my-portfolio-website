@@ -1,4 +1,4 @@
-/** One thread for each skill. Pointing at a skill pulls its thread tight and lights it; a press plucks them all. */
+/** One thread for each skill. Pointing at a skill pulls its thread tight and lights it; a click does the same to the nearest one. */
 export default {
   title: "Loom",
   threshold: 0.85,
@@ -7,9 +7,19 @@ export default {
   enter: 1000,
   make() {
     const v4 = new Float32Array(24);
+    let near = -1, held = 0;
     return {
+      press(x, y, F) {
+        const mid = F.opt.align === "center", n = F.threads || 24;
+        const u = x / F.H - F.W / F.H / 2, v = y / F.H - 0.5;
+        const across = mid ? v / 0.86 : (u * Math.sin(-0.42) + v * Math.cos(0.42)) / 1.5;
+        near = Math.max(0, Math.min(n - 1, Math.round((across + 0.5) * (n - 1))));
+        held = 2.2;
+      },
       step(dt, t, F) {
-        for (let i = 0; i < 24; i++) v4[i] += ((F.pin === i ? 1 : 0) - v4[i]) * Math.min(1, F.real * 7);
+        held -= F.real;
+        const lit = held > 0 ? near : F.pin;
+        for (let i = 0; i < 24; i++) v4[i] += ((lit === i ? 1 : 0) - v4[i]) * Math.min(1, F.real * 7);
       },
       uniforms: (F) => ({ TI: { v4 }, PINNED: Math.max(...v4), COUNT: F.threads || 24 }),
     };
@@ -28,7 +38,6 @@ vec4 scene(vec2 p){
   float draw=ss(0.,.16,eo(.02+.25*h,.6+.4*h)*(asp+1.)-(x+asp*.5+.5));if(draw<=0.)continue;
   float ph=x*(2.2+1.9*h)+T*(.22+.3*g)*(i%2==0?1.:-1.)+h*6.28;
   float y=y0+pull*(.1*sin(ph)+.055*sin(ph*2.3+g*5.)+.02*sin(ph*5.1));
-  for(int j=0;j<6;j++)if(PR[j].z>=0.&&PR[j].z<3.){vec2 z=PR[j].xy/R.y-vec2(asp*.5,.5);if(!mid)z=rot(-.42)*z;y+=.05*pull*exp(-PR[j].z*1.7)*sin(PR[j].z*24.)*exp(-sq((x-z.x)*2.2));}
   if(mid)y=mix(y,-.27,t); // above the words, where a phone has room for it
   float sl=pull*(.1*(2.2+1.9*h)*cos(ph)+.055*2.3*(2.2+1.9*h)*cos(ph*2.3+g*5.));
   float d=(q.y-y)/sqrt(1.+sl*sl);float w=(.0125+.009*g)*(1.+.7*t);
