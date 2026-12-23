@@ -8,15 +8,9 @@ import { Field, SCENES } from "./engine.js";
 
 // how each scene likes to be shown; a page can override any of it
 const LOOK = {
-  hole: { sat: 0.36, veil: 0.3, knob: 0.25 },
-  legion: { sat: 0.4, veil: 0.2 },
-  burrow: { sat: 0.6, veil: 0.85 },
-  terraces: { sat: 0.6, veil: 0.97, fine: true },
-  horizon: { sat: 0.5, veil: 0.96, fine: true },
-  lantern: { sat: 0.5, veil: 0.85, fine: true },
-  name: { sat: 0.6, veil: 0.96, fine: true, fx: 0.72, fy: 0.45 },
-  record: { sat: 0.6, veil: 0.97, fine: true, clear: 0.12, fx: 0.735 },
-  rain: { sat: 0.5, veil: 0.97, clear: 0.16, palette: "Ink", glow: 0.35, density: 0.6 },
+  storm: { veil: 0.7, fx: 0.68 },
+  swarm: { veil: 0.5, fx: 0.68 },
+  sun: { veil: 0.35, fx: 0.68 },
 };
 const LEAVE = 360;
 const FRAME = 1000 / 30;
@@ -40,15 +34,15 @@ export function createRunner(canvas) {
   let knobTo = 0.5;
   let warmed = false;
 
-  const scene = (v) => (v && v.scene in SCENES ? v.scene : "name");
+  const scene = (v) => (v && v.scene in SCENES ? v.scene : "storm");
 
   function lay() {
     if (!now) return;
     const look = { ...LOOK[scene(now)], ...now };
     const narrow = size.w < 760 || size.w / size.h < 0.9;
-    const cell = (look.fine ? 9 : narrow ? 10 : 12) + [0, 3, 6, 6][level];
+    const cell = 9 + [0, 3, 6, 6][level];
     Object.assign(field.opt, {
-      style: scene(now), sat: look.sat, cell, align: narrow ? "center" : "left",
+      style: scene(now), sat: look.sat ?? 1, cell, align: narrow ? "center" : "left",
       palette: look.palette || "", glow: look.glow ?? 0.5, density: look.density ?? 0.5, speed: 5,
     });
     field.fx = narrow ? 0.5 : (look.fx ?? 0.7);
@@ -69,7 +63,7 @@ export function createRunner(canvas) {
     lay();
     slow = count = 0;
     if (still || instant) field.ent = 1;
-    else field.intro(performance.now(), v.quick ? 1.9 : 1.15);
+    else field.intro(performance.now(), v.quick ? 1.5 : 1);
   }
   function once() {
     // one held picture, past the entrance, with whatever moves already in place

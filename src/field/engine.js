@@ -1,22 +1,16 @@
 import { atlas, GLYPHS } from "./glyphs.js";
-import { HEAD, MAIN } from "./glsl.js";
-import burrow from "./scenes/burrow.js";
-import hole from "./scenes/hole.js";
-import horizon from "./scenes/horizon.js";
-import lantern from "./scenes/lantern.js";
-import legion from "./scenes/legion.js";
-import name from "./scenes/name.js";
-import rain from "./scenes/rain.js";
-import record from "./scenes/record.js";
-import terraces from "./scenes/terraces.js";
+import { HEAD, MAIN, SPARK, SPARKS } from "./glsl.js";
+import storm from "./scenes/storm.js";
+import sun from "./scenes/sun.js";
+import swarm from "./scenes/swarm.js";
 
 /**
  * The living field, drawing one scene at a time.
  * A scene is a shader that returns light; the passes here turn that light into
  * characters or ordered dots, with a glow, and take it apart again on the way out.
  */
-export var SCENES = { burrow, hole, horizon, lantern, legion, name, rain, record, terraces };
-var sceneKey = (s) => s in SCENES ? s : "name";
+export var SCENES = { storm, sun, swarm };
+var sceneKey = (s) => s in SCENES ? s : "storm";
 var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var TOP = `#version 300 es
 precision highp float;precision highp int;
@@ -62,7 +56,7 @@ void main(){vec2 u=gl_FragCoord.xy/N,d=1./ND;vec3 s=vec3(0.);
  for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++)s+=UN(texture(S,u+d*vec2(i,j)).rgb)*float((2-abs(i))*(2-abs(j)));
  o=vec4(PK(UN(texture(B,u).rgb)+s/16.*W),1.);}`;
 var GRADE = `
-uniform float MONO,GLOW,LIFT,SAT;uniform vec3 TINT;uniform vec4 DZ;
+uniform float MONO,GLOW,LIFT,SAT,BASE;uniform vec3 TINT;uniform vec4 DZ;
 // near ink, with only a breath of the scene's own colour
 vec3 grade(vec3 c){if(MONO<.5){float m=mix(dot(c,vec3(.3,.59,.11)),max(c.r,max(c.g,c.b)),.5);return mix(vec3(m),c,SAT);}float l=dot(c,vec3(.3,.59,.11));l=mix(l,max(c.r,max(c.g,c.b)),.35);
  return MONO<1.5?vec3(l):TINT*l*1.25+vec3(.5)*max(0.,l-1.1);}
@@ -96,9 +90,9 @@ void main(){vec2 p=vec2(gl_FragCoord.x,RES.y-gl_FragCoord.y);vec2 q=p/FD;ivec2 c
  float on=step(bayer(c),v)*step(f.x,FD-e+.01)*step(f.y,FD-e+.01);
  vec3 hue=UN(texelFetch(S,c,0).rgb);hue/=max(hue.r,max(hue.g,hue.b))+1e-4;vec3 ink=.96*mix(vec3(1.),hue,SAT);
  vec3 b=tone(grade(UN(texture(B,q/N).rgb))*GLOW)*(1.-DZ.z)*(1.-DZ.z);
- vec3 o3=ink*on*gone(floor(q),FD);o3=1.-(1.-o3)*(1.-b);o=vec4(o3+nz(gl_FragCoord.xy)/255.,1.);}`;
+ vec3 o3=mix(ink*on,max(ink*on,tone(l)*BASE),step(.001,BASE))*gone(floor(q),FD);o3=1.-(1.-o3)*(1.-b);o=vec4(o3+nz(gl_FragCoord.xy)/255.,1.);}`;
 var DEFAULTS = {
-  style: "hole",
+  style: "storm",
   cell: 12,
   speed: 5,
   density: 0.5,
@@ -151,13 +145,13 @@ export var Field = class {
     this.atl = /* @__PURE__ */ new Map();
   }
   // ---- gl odds and ends ---------------------------------------------------------
-  program(key, frag) {
+  program(key, frag, vert = VERT) {
     let p = this.programs.get(key);
     if (p) return p;
     const { gl } = this;
     if (!this.half) frag = frag.replace("#version 300 es", "#version 300 es\n#define PACK");
     const pr = gl.createProgram();
-    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, frag]]) {
+    for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
       const s = gl.createShader(type);
       gl.shaderSource(s, src);
       gl.compileShader(s);
@@ -177,7 +171,9 @@ export var Field = class {
   }
   /** build a scene's program ahead of time */
   compile(key) {
-    this.program("scene-" + key, HEAD + SCENES[key].frag + MAIN);
+    const S = SCENES[key];
+    this.program("scene-" + key, HEAD + S.frag + MAIN);
+    if (S.points) this.program("points-" + key, HEAD + SPARK, HEAD + S.points + SPARKS);
   }
   texture(filter, wrap, target) {
     const { gl } = this;
@@ -239,7 +235,7 @@ export var Field = class {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.t, 0);
     return t;
   }
-  pass(prog, to, tex, set) {
+  pass(prog, to, tex, set, points) {
     const { gl } = this;
     gl.useProgram(prog.p);
     let unit = 0;
@@ -259,7 +255,11 @@ export var Field = class {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, to ? to.f : null);
     gl.viewport(0, 0, to ? to.w : this.pw, to ? to.h : this.ph);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!points) return gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.drawArrays(gl.POINTS, 0, points);
+    gl.disable(gl.BLEND);
   }
   // ---- settings and events --------------------------------------------------------
   resize(w, h, dpr) {
@@ -351,6 +351,7 @@ export var Field = class {
       ...st?.uniforms?.(this)
     };
     this.pass(this.program("scene-" + key, HEAD + S2.frag + MAIN), light, tex, set);
+    if (S2.points) this.pass(this.program("points-" + key, HEAD + SPARK, HEAD + S2.points + SPARKS), light, tex, set, Math.round(S2.count * Math.min(1, (nx * ny) / 6e4)));
     const glow = opt.glow * 2 * (S2.glow ?? 1);
     const N2 = [];
     let w = light.w, h = light.h;
@@ -383,6 +384,7 @@ export var Field = class {
       FD: cell * this.dpr,
       GLOW: glow * 0.2,
       LIFT: S2.lift ?? 1,
+      BASE: S2.base ?? 0,
       MONO: 0,
         SAT: opt.sat,
         DZ: this.leave,
