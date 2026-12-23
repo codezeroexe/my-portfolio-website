@@ -3,17 +3,17 @@
     {
       "name": "Ultron",
       "repo": "ultron",
-      "description": "A voice assistant that lives on your Mac and sends a legion of AI units to do the work. Local voice, Claude units, asks before anything risky.",
+      "description": "A voice assistant for Mac that listens, thinks and speaks on your own machine. For bigger jobs it sends out Claude units, and it asks before anything risky.",
       "topics": [
         "Swift",
         "Python",
         "MLX",
         "Claude Code"
       ],
-      "pushed_at": "2026-10-25",
+      "pushed_at": "2026-12-11",
       "note": "J.A.R.V.I.S., but on a Mac",
       "shown": true,
-      "line": "A voice assistant that sends out units to do the work.",
+      "line": "Talk to your Mac, and it sends out units to do the work.",
       "image": {
         "src": "/work/ultron.webp",
         "alt": "Ultron's full view: the orb, the conversation, and panels for units, approvals and changes made to the Mac"
@@ -31,7 +31,107 @@
           "It asks first",
           "Every step passes a gate called Strings. Looking is free. Changing, sending or deleting needs your yes."
         ]
+      ],
+      "keepDescription": true
+    },
+    {
+      "name": "Dithergrain",
+      "repo": "dithergrain",
+      "description": "A new tab page drawn live in dither and characters. 19 backgrounds, a clock, search and glass widgets, for Chromium browsers and Firefox.",
+      "topics": [
+        "JavaScript",
+        "WebGL",
+        "Browser extension"
+      ],
+      "pushed_at": "2026-12-23",
+      "shown": true,
+      "line": "A new tab page drawn entirely in grain.",
+      "image": {
+        "src": "/work/dithergrain.webp",
+        "alt": "Dithergrain Tab opening on its black hole background, drawn in characters"
+      },
+      "points": [
+        [
+          "Every tab arrives",
+          "Each of the 19 backgrounds builds itself when a tab opens, then the clock, search and widgets dither in."
+        ],
+        [
+          "Type from anywhere",
+          "Start typing to search, or use shortcuts such as !yt and !gh. Bookmarks sit below."
+        ],
+        [
+          "Drawn off to the side",
+          "A worker draws the background on the graphics chip, so the page itself stays free."
+        ]
+      ],
+      "keepDescription": true
+    },
+    {
+      "name": "Interlude",
+      "repo": "interlude",
+      "description": "Turns an idle Mac into a calm, glanceable display. Apple's aerials with eight glass widgets for the time, weather, your day and your music.",
+      "keepDescription": true,
+      "topics": [
+        "Swift",
+        "SwiftUI",
+        "macOS",
+        "Menu bar app"
+      ],
+      "pushed_at": "2026-10-30",
+      "note": "album art becomes the wallpaper",
+      "shown": true,
+      "line": "A calm, glanceable display for an idle Mac.",
+      "image": {
+        "src": "/work/interlude.webp",
+        "alt": "Interlude on a MacBook: glass widgets for music, calendar, battery and time over a coastline"
+      },
+      "points": [
+        [
+          "Leave your Mac",
+          "After a few idle minutes the aerials start. Move the mouse and you are back."
+        ],
+        [
+          "Glance at it",
+          "Eight glass widgets show the time, weather, your day and what is playing, readable from across the room."
+        ],
+        [
+          "Barely there",
+          "It lives in the menu bar and redraws only when what it shows changes."
+        ]
       ]
+    },
+    {
+      "name": "Ostra",
+      "repo": "ostra",
+      "description": "Personal double-entry accounting for Windows. Reports, budgets, bills and backups, with the books kept on your own computer.",
+      "topics": [
+        "C#",
+        ".NET",
+        "Avalonia",
+        "SQLite"
+      ],
+      "pushed_at": "2026-12-12",
+      "shown": true,
+      "line": "Double-entry accounting that stays on your computer.",
+      "image": {
+        "src": "/work/ostra.webp",
+        "alt": "Ostra's dashboard in the dark theme: balances, income, expenses and what needs attention"
+      },
+      "points": [
+        [
+          "Real books",
+          "Every entry balances. A cancelled entry is kept, and a closed year is locked."
+        ],
+        [
+          "Reports that leave",
+          "Trial balance, ledger, income and expenditure, each exported to Excel or PDF."
+        ],
+        [
+          "Yours alone",
+          "The books, the backups and an optional PIN lock all live on the computer."
+        ]
+      ],
+      "keepDescription": true
     },
     {
       "name": "Rabbithole",
@@ -45,7 +145,7 @@
       ],
       "pushed_at": "2026-10-19",
       "note": "API keys stay in the system keychain",
-      "shown": true,
+      "shown": false,
       "line": "A graph explorer for deep dives.",
       "image": {
         "src": "/work/rabbithole.webp",
@@ -77,7 +177,7 @@
       ],
       "pushed_at": "2026-10-14",
       "note": "nothing builds until you say so",
-      "shown": true,
+      "shown": false,
       "line": "Seventeen skills that rate a project from 1 to 5.",
       "image": {
         "src": "/work/levels.webp",
@@ -95,40 +195,6 @@
         [
           "Hand it out",
           "The work is split into small plans for cheaper models, after it shows you the plan and asks."
-        ]
-      ]
-    },
-    {
-      "name": "Interlude",
-      "repo": "interlude",
-      "description": "A calm, glanceable screen for your Mac while you step away. Apple's aerial videos behind glass cards: clock, weather, reminders, world clock, focus timer and now playing.",
-      "keepDescription": true,
-      "topics": [
-        "Swift",
-        "SwiftUI",
-        "macOS",
-        "Menu bar app"
-      ],
-      "pushed_at": "2026-10-29",
-      "note": "album art becomes the wallpaper",
-      "shown": true,
-      "line": "The screensaver Apple never made.",
-      "image": {
-        "src": "/work/interlude.webp",
-        "alt": "Interlude on a MacBook: glass widgets for music, calendar, battery and time over a coastline"
-      },
-      "points": [
-        [
-          "Leave your Mac",
-          "After a few idle minutes the aerials start. Move the mouse and you are back."
-        ],
-        [
-          "Glance at it",
-          "Eight glass widgets show the time, weather, your day and what is playing, readable from across the room."
-        ],
-        [
-          "Barely there",
-          "It lives in the menu bar and redraws only when what it shows changes."
         ]
       ]
     }

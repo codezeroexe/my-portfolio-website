@@ -3,7 +3,7 @@ import { GH_USER, projects, type Project } from "@/lib/projects";
 type GhRepo = { name: string; description: string | null; pushed_at: string };
 
 /**
- * The four projects with live descriptions and push dates from GitHub,
+ * The shown projects with live descriptions and push dates from GitHub,
  * refreshed hourly. Merged per repo: a rate limit or a missing repo costs that
  * project its live date, never the page.
  */
