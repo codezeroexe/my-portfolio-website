@@ -3,7 +3,6 @@ import { CopyButton } from "@/components/dg/copy-button";
 import { DitherText } from "@/components/dg/dither-text";
 import { Room, Set } from "@/components/dg/blocks";
 import { Socials } from "@/components/dg/socials";
-import { WriteButtons } from "@/components/dg/write-buttons";
 import { Scene } from "@/components/field/scene";
 import { EMAIL } from "@/lib/site";
 
@@ -21,10 +20,12 @@ export default function Contact() {
       </Set>
       <Set at={1} className="dg-contact-mail">
         <CopyButton value={EMAIL} className="dg-mail" />
-        <WriteButtons />
+        <a href={`mailto:${EMAIL}`} className="dg-btn" data-main>
+          <span>Email me</span>
+        </a>
       </Set>
       <Set at={2} className="dg-contact-links dg-pane">
-        <Socials />
+        <Socials mail />
       </Set>
     </Room>
   );

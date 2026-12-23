@@ -4,7 +4,6 @@ import { CopyButton } from "@/components/dg/copy-button";
 import { DitherText } from "@/components/dg/dither-text";
 import { HomeEnd } from "@/components/dg/home-field";
 import { Socials } from "@/components/dg/socials";
-import { WriteButtons } from "@/components/dg/write-buttons";
 import { EMAIL, NAME, TAGLINE } from "@/lib/site";
 
 export default function Home() {
@@ -35,10 +34,12 @@ export default function Home() {
         <footer className="dg-pane dg-end-bar">
           <div className="dg-bar">
             <p>I’m open to work.</p>
-            <WriteButtons />
+            <a href={`mailto:${EMAIL}`} className="dg-btn" data-main>
+              <span>Email me</span>
+            </a>
             <CopyButton value={EMAIL} />
           </div>
-          <Socials />
+          <Socials mail />
         </footer>
       </HomeEnd>
     </>

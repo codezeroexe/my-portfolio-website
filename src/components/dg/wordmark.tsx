@@ -3,16 +3,15 @@
 import { useEffect, useRef } from "react";
 import { NAME } from "@/lib/site";
 import { calm, INK, RED, threshold, ticker } from "./grain";
-import { drawSign, signFont } from "./sign";
+import { drawSign } from "./sign";
 
 // in heights of the mark
-const TYPE = 0.94, TRACK = -0.035, GAP = 0.3, WIDTH = 3.14;
+const TYPE = 0.84, TRACK = -0.045, GAP = 0.2, WIDTH = 2.9;
 
 /**
- * The sign and the name in Geist Serif, thinning into grain at the foot like
- * the one on the main page. Under the pointer the letter in the sign unwinds
- * and is wound up again, and red grain passes through the name. Once started
- * it always finishes.
+ * The slashed zero and the name, both thinning into grain. Under the pointer
+ * the stroke makes one turn and red grain passes through the name. Once
+ * started it always finishes.
  */
 export function Wordmark() {
   const box = useRef<HTMLCanvasElement>(null);
@@ -26,7 +25,7 @@ export function Wordmark() {
       if (!h) return false;
       p = Math.min(1, p + dt / 1.3);
       ctx.clearRect(0, 0, w, h);
-      drawSign(ctx, 0, 0, h, 1 - Math.sin(Math.PI * p) ** 1.5 * 1.15, 0, h > 80 ? 2 : 3);
+      drawSign(ctx, 0, 0, h, 2 * Math.PI * p * p * (3 - 2 * p), cell);
       const size = h * TYPE, foot = h * 0.81, left = h * (1 + GAP);
       layer.width = w;
       layer.height = h;
@@ -44,7 +43,7 @@ export function Wordmark() {
       word.width = w;
       word.height = h;
       const k = word.getContext("2d")!;
-      k.font = `${size}px "Geist Serif", Georgia, serif`;
+      k.font = `600 ${size}px Geist, system-ui, sans-serif`;
       let x = left;
       for (const l of NAME) {
         k.fillText(l, x, foot);
@@ -70,7 +69,7 @@ export function Wordmark() {
       run.start();
     };
     let gone = false;
-    signFont().then(() => gone || fit(), () => {});
+    document.fonts.load("600 20px Geist").then(() => gone || fit(), () => {});
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     link.addEventListener("pointerenter", play);

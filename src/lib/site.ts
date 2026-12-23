@@ -7,6 +7,14 @@ export const NAME = "Hari";
 export const TAGLINE = "Intelligent software, from the model to the last pixel.";
 export const EMAIL = "srhxri06@gmail.com";
 
+/** opens a new message in the browser, for computers with no mail app */
+export const GMAIL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}`;
+
+export const PHILOSOPHY = [
+  "I care about what people see, and about everything they don’t. A screen can look finished while the thing behind it is fragile, so I start with the structure: the model, the data, and the parts that have to keep working.",
+  "From there I work outward, to the last pixel. Good software is quick, quiet and clear, and nobody using it should have to think about how it was made.",
+];
+
 export const FACTS: [string, string][] = [
   ["From", "Kerala"],
   ["Based in", "Pune"],

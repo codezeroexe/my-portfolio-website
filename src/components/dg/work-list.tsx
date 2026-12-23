@@ -68,7 +68,7 @@ export function WorkList({ projects }: { projects: Project[] }) {
         <div className="dg-turn dg-pane" role="group" aria-label="Choose a project">
           <Link className="dg-step dg-step-name" href={`/work/${p.repo}`}>
             <Rise />
-            <span className="dg-roll" key={p.repo}>
+            <span>
               Open {p.name}
             </span>
           </Link>

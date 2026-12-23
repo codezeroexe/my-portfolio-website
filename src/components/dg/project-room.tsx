@@ -112,7 +112,7 @@ function Turn({ prev, next }: { prev?: Project; next: Project }) {
     <nav aria-label="Projects" className="dg-turn dg-pane" onPointerLeave={() => setBack(false)}>
       <Link href={`/work/${to.repo}`} className="dg-step dg-step-name" tabIndex={-1} aria-hidden>
         <Rise />
-        <span className="dg-roll" key={to.repo}>
+        <span>
           {to.name}
         </span>
       </Link>

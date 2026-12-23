@@ -2,8 +2,8 @@
 
 /*
  * Dithergrain: ink on black, square cells, hairlines, and one accent. A thing is
- * chosen by filling it. Nothing is rounded. Geist Serif for the large
- * words, Geist for the rest.
+ * chosen by filling it. Nothing is rounded. Geist Serif for the name
+ * on the main page, Geist for the rest.
  */
 @font-face {
   font-family: "Geist";
@@ -29,7 +29,7 @@
   --quiet: #a1a1a1;
   --ink: #ededed;
   --accent: #f5141d;
-  --focus: oklch(71.7% 0.1648 250.794);
+  --focus: #ededed;
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
   color-scheme: dark;
 }
@@ -179,7 +179,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-title { font-size: clamp(56px, min(10.5vw, 18dvh), 176px); line-height: 1; margin-left: -0.04em; }
 .dg-say {
   max-width: 12.5em;
-  font-size: clamp(31px, min(4.2vw, 7.8dvh), 72px);
+  font-size: clamp(31px, min(4.2vw, 7.2dvh), 70px);
   line-height: 1.12;
   font-weight: 450;
   letter-spacing: -0.05em;
@@ -193,12 +193,11 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-dither { position: relative; display: inline-block; pointer-events: auto; }
 .dg-dither > canvas { position: absolute; inset: -0.1em; width: calc(100% + 0.2em); height: calc(100% + 0.2em); pointer-events: none; }
 
-/* the large words, all in the one weight the serif has */
-.dg-giant, .dg-title, .dg-names, .dg-section, .dg-say { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.045em; }
+/* the serif belongs to the name on the main page and to nothing else */
+.dg-giant { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.045em; }
 .dg-title, .dg-names { text-shadow: 0 0 5px #000, 0 0 18px #000; }
-.dg-say { line-height: 1.08; letter-spacing: -0.035em; }
-.dg-section { font-size: clamp(42px, 5.4vw, 84px); }
 .dg-reading > .dg-title { font-size: clamp(56px, min(9vw, 13dvh), 150px); }
+.dg-thoughts { display: grid; gap: 14px; max-width: 33rem; margin-top: min(28px, 3dvh); font-size: 17px; line-height: 26px; letter-spacing: -0.01em; color: #b8b8b8; text-wrap: pretty; }
 
 /* ── controls ───────────────────────────────────────────── */
 .dg-btn, .dg-nav, .dg-tabs a, .dg-social a, .dg-tools button, .dg-switch button { cursor: pointer; touch-action: manipulation; }
@@ -297,13 +296,12 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-switch button + button { border-left: 1px solid var(--line); }
 .dg-switch button:hover { color: var(--ink); }
 .dg-switch button[aria-pressed="true"] { color: #fff; }
-.dg-turn { display: flex; margin-top: 14px; background: rgb(8 8 8 / 0.8); }
-.dg-step { display: grid; place-items: center; width: 88px; height: 72px; cursor: pointer; touch-action: manipulation; }
+.dg-turn { display: flex; width: fit-content; margin-top: 14px; }
+.dg-step { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; touch-action: manipulation; color: #c4c4c4; }
+.dg-step:hover { color: #fff; }
 .dg-step + .dg-step { border-left: 1px solid var(--line); }
-.dg-step-name { flex: 1; width: auto; min-width: 0; justify-items: start; padding: 0 24px; overflow: hidden; font: 400 30px/1 var(--font-serif); letter-spacing: -0.03em; white-space: nowrap; }
-.dg-arrow { width: 44px; height: 24px; }
-.dg-roll { animation: dg-roll 240ms var(--ease); }
-@keyframes dg-roll { from { transform: translateY(110%); } }
+.dg-step-name { width: auto; padding: 0 16px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
+.dg-arrow { width: 16px; height: 16px; }
 .dg-picture {
   position: relative;
   width: 100%;
@@ -315,14 +313,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-picture[data-state="wait"] { aspect-ratio: 16 / 10; }
 .dg-picture[data-state="wait"] img { visibility: hidden; }
 .dg-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-@media (max-width: 759px) {
-  .dg-step { width: 76px; height: 60px; }
-  .dg-step-name { width: auto; padding: 0 18px; font-size: 25px; }
-  .dg-arrow { width: 37px; height: 20px; }
-}
 @media (min-width: 760px) {
   .dg-turn { position: absolute; right: 40px; bottom: 20px; margin: 0; }
-  .dg-step-name { flex: none; min-width: 230px; }
   /* the picture takes the scene's place */
   .dg-project[data-view="screen"] .dg-title { font-size: clamp(44px, 5vw, 80px); }
   .dg-picture { position: absolute; right: 40px; top: calc(50% + 24px); width: min(60vw, 108dvh); translate: 0 -54%; }
@@ -350,8 +342,8 @@ main { flex: 1; display: flex; flex-direction: column; }
   .dg-contact-links { grid-area: links; display: flex; }
   .dg-contact-links .dg-social { flex: 1; flex-direction: column; }
   .dg-contact-links .dg-social li + li { border-left: 0; border-top: 1px solid var(--line); }
-  .dg-contact-links .dg-social a { flex-direction: column; align-items: flex-start; justify-content: space-between; font-size: 22px; }
-  .dg-contact-links .dg-social .icon { width: 84px; height: 84px; }
+  .dg-contact-links .dg-social a { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px; padding-block: min(26px, 2.4dvh); font-size: 22px; }
+  .dg-contact-links .dg-social .icon { width: min(84px, 8.4dvh); height: min(84px, 8.4dvh); }
 }
 
 /* ── skills and about ───────────────────────────────────── */
@@ -386,7 +378,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 ::view-transition-new(.dg-page) { animation: none; }
 @keyframes dg-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .dg-roll { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 

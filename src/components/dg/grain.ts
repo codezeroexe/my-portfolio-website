@@ -56,3 +56,32 @@ export function ticker(draw: (dt: number) => boolean) {
 }
 
 export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * The pool of red under the pointer: whole in the middle, grain at the rim. It
+ * eases after the pointer, opens when it is aimed and closes when it is let go.
+ * Everything that the pointer colours in place uses this one, in cells.
+ */
+export function pool() {
+  const at = { x: 0, y: 0, r: 0 }, to = { x: 0, y: 0, r: 0 };
+  let rim = 1;
+  return {
+    aim(x: number, y: number, r: number) {
+      if (at.r < 0.5) [at.x, at.y] = [x, y];
+      [to.x, to.y, to.r] = [x, y, r];
+    },
+    /** how far the grain runs in from the edge */
+    soft: (v: number) => void (rim = v),
+    close: () => void (to.r = 0),
+    /** moves on; false once it is still */
+    step(dt: number) {
+      const k = 1 - Math.exp(-dt * 16), g = 1 - Math.exp(-dt * (to.r > at.r ? 9 : 7));
+      at.x += (to.x - at.x) * k;
+      at.y += (to.y - at.y) * k;
+      at.r += (to.r - at.r) * g;
+      if (to.r === 0 && at.r < 0.5) at.r = 0;
+      return Math.abs(to.r - at.r) > 0.05 || (at.r > 0 && Math.hypot(to.x - at.x, to.y - at.y) > 0.05);
+    },
+    light: (x: number, y: number) => (at.r ? (at.r - Math.hypot(x + 0.5 - at.x, y + 0.5 - at.y)) / rim : 0),
+  };
+}
