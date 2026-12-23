@@ -4,6 +4,8 @@
  */
 export const NAME = "Hari";
 export const ROLE = "AI developer and web designer";
+/** the words that go by behind the black hole */
+export const BEHIND = "AI developer / Web designer / Digital artist";
 export const EMAIL = "srhxri06@gmail.com";
 
 export const FACTS: [string, string][] = [
@@ -14,24 +16,63 @@ export const FACTS: [string, string][] = [
   ["Also", "Digital art"],
 ];
 
-export const TOOLS = [
-  "Python",
-  "TensorFlow",
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Java",
-  "Kotlin",
-  "Swift",
+/**
+ * What he works with, by kind. Each tool names the public repos that use it,
+ * by their GitHub names; one that is on the work page links there instead.
+ */
+export const SKILLS: { name: string; line: string; tools: [tool: string, repos: string[]][] }[] = [
+  {
+    name: "AI",
+    line: "Voice assistants, agents, language analysis and fraud models.",
+    tools: [
+      ["Python", ["ultron", "zetavote", "reviewlens", "neural-fraud-detector"]],
+      ["TensorFlow", ["neural-fraud-detector"]],
+      ["scikit-learn", ["reviewlens", "neural-fraud-detector"]],
+      ["MLX", ["ultron"]],
+      ["Claude Code", ["levels", "ultron"]],
+    ],
+  },
+  {
+    name: "Web",
+    line: "Front ends where the experience is the point.",
+    tools: [
+      ["TypeScript", ["rabbithole", "zetavote", "TimeAuction", "symbiPath"]],
+      ["React", ["rabbithole", "zetavote", "reviewlens", "TimeAuction"]],
+      ["Next.js", ["symbiPath", "my-portfolio-website"]],
+      ["Tailwind", ["TimeAuction", "symbiPath", "my-portfolio-website"]],
+    ],
+  },
+  {
+    name: "Apps",
+    line: "Menu bar tools, quiet screens and desktop explorers.",
+    tools: [
+      ["Swift", ["interlude", "ultron"]],
+      ["SwiftUI", ["interlude"]],
+      ["Electron", ["rabbithole"]],
+      ["Kotlin", []],
+    ],
+  },
+  {
+    name: "Graphics",
+    line: "Shaders, 3D spaces, motion and digital art.",
+    tools: [
+      ["WebGL", ["my-portfolio-website"]],
+      ["Three.js", ["virtual-art-museum"]],
+    ],
+  },
+  {
+    name: "Back end",
+    line: "Local-first services and the data under them.",
+    tools: [
+      ["FastAPI", ["zetavote", "ultron"]],
+      ["SQLite", ["zetavote"]],
+      ["Java", ["java-practice"]],
+    ],
+  },
 ];
 
-/** what the projects and the stack show he does, one line each */
-export const ABILITIES: { name: string; line: string }[] = [
-  { name: "AI systems", line: "Assistants and agents that do real work, and ask before anything risky." },
-  { name: "Interfaces", line: "Web and native front ends where the experience is the point." },
-  { name: "Native apps", line: "Swift and SwiftUI for the Mac: menu bar tools and quiet screens." },
-  { name: "Graphics", line: "WebGL shaders, motion and digital art." },
-];
+/** every tool once, in page order: also what falls in the rain behind that page */
+export const TOOLS = SKILLS.flatMap((s) => s.tools.map(([t]) => t));
 
 export const BIO =
   "Big on music, F1, tech, Marvel, and travelling to places I’ve never been. Most of my free time goes into discovering something new or getting unnecessarily invested in something I like.";

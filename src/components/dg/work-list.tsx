@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { sceneFor, show } from "@/components/field/client";
+import { projectView, show } from "@/components/field/client";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -18,7 +18,7 @@ export function WorkList({ projects }: { projects: Project[] }) {
   const n = projects.length;
 
   useEffect(() => {
-    if (p) show({ scene: sceneFor(p.scene, on), quick: true });
+    if (p) show({ ...projectView(p), quick: true });
   }, [p, on]);
 
   useEffect(() => {

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Facts, Room, Set } from "@/components/dg/blocks";
 import { Scene } from "@/components/field/scene";
-import { BIO, FACTS, METHOD } from "@/lib/site";
+import { BIO, FACTS, METHOD, NAME } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
 export default function About() {
   return (
     <Room className="justify-center">
-      <Scene scene="drift" />
+      <Scene scene="record" word={NAME} />
       <Set as="h1" className="dg-title">
         About
       </Set>

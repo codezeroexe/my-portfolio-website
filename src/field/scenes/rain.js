@@ -1,5 +1,7 @@
 import { G, MX } from "../glyphs.js";
-import { WORDS } from "../words.js";
+import { TOOLS } from "../../lib/site";
+
+const WORDS = TOOLS.map((t) => t.toUpperCase());
 
 /** the words as flat arrays the shader can index: characters, offsets, lengths */
 function words() {

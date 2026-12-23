@@ -1,26 +1,22 @@
 import { atlas, GLYPHS } from "./glyphs.js";
 import { HEAD, MAIN } from "./glsl.js";
-import { LAND } from "./land.js";
-import aurora from "./scenes/aurora.js";
 import burrow from "./scenes/burrow.js";
-import drift from "./scenes/drift.js";
 import hole from "./scenes/hole.js";
 import horizon from "./scenes/horizon.js";
-import koi from "./scenes/koi.js";
 import lantern from "./scenes/lantern.js";
 import legion from "./scenes/legion.js";
-import orbit from "./scenes/orbit.js";
+import name from "./scenes/name.js";
 import rain from "./scenes/rain.js";
+import record from "./scenes/record.js";
 import terraces from "./scenes/terraces.js";
-import tide from "./scenes/tide.js";
 
 /**
- * The living field: the engine of Dithergrain Tab, drawing one scene at a time.
+ * The living field, drawing one scene at a time.
  * A scene is a shader that returns light; the passes here turn that light into
  * characters or ordered dots, with a glow, and take it apart again on the way out.
  */
-export var SCENES = { aurora, burrow, drift, hole, horizon, koi, lantern, legion, orbit, rain, terraces, tide };
-var sceneKey = (s) => s in SCENES ? s : "drift";
+export var SCENES = { burrow, hole, horizon, lantern, legion, name, rain, record, terraces };
+var sceneKey = (s) => s in SCENES ? s : "name";
 var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var TOP = `#version 300 es
 precision highp float;precision highp int;
@@ -205,16 +201,6 @@ export var Field = class {
     gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, n, n, n, 0, gl.RED, gl.UNSIGNED_BYTE, d);
     return t;
   }
-  land() {
-    if (this.landTex) return this.landTex;
-    const { gl } = this;
-    const bits = Uint8Array.from(atob(LAND), (c) => c.charCodeAt(0));
-    const px = new Uint8Array(512 * 256);
-    for (let i = 0; i < px.length; i++) px[i] = bits[i >> 3] >> (i & 7) & 1 ? 255 : 0;
-    this.landTex = this.texture(gl.LINEAR, gl.REPEAT);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 512, 256, 0, gl.RED, gl.UNSIGNED_BYTE, px);
-    return this.landTex;
-  }
   picture(key, w, h, draw) {
     const { gl } = this;
     if (this.pic?.key === key) return this.pic.t;
@@ -345,7 +331,6 @@ export var Field = class {
     this.press.forEach((p, i) => pr.set([p.x, p.y, p.t, p.r], i * 4));
     const side = opt.align === "right" ? -1 : opt.align === "center" ? 0 : 1;
     const tex = [["NT", this.noise, gl.TEXTURE_3D]];
-    if (S2.land) tex.push(["LD", this.land()]);
     if (S2.picture) tex.push(["PIC", S2.picture(this)]);
     const set = {
       R: [this.W, this.H],

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Room, Set } from "@/components/dg/blocks";
-import { Sky } from "@/components/dg/sky";
-import { NAME, ROLE } from "@/lib/site";
+import { Scene } from "@/components/field/scene";
+import { BEHIND, NAME, ROLE } from "@/lib/site";
 
 export default function Home() {
   return (
     <Room className="justify-end">
+      <Scene scene="hole" word={BEHIND} />
       <Set as="h1" className="dg-giant">
         {NAME}
       </Set>
@@ -19,7 +20,6 @@ export default function Home() {
         <Link href="/work" className="dg-bracket">
           See the work
         </Link>
-        <Sky />
       </Set>
     </Room>
   );

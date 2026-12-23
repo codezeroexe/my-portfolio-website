@@ -13,7 +13,23 @@ export default {
     Quasar: [[0.95, 1, 0.95], [0.25, 0.92, 0.72], [0.04, 0.32, 0.36], [0.2, 0.45, 0.45]],
     Gold: [[1, 0.97, 0.86], [1, 0.76, 0.32], [0.5, 0.25, 0.06], [0.45, 0.35, 0.2]]
   },
+  picture(F) {
+    return F.picture("behind:" + F.word, 4096, 256, (g, w, h) => {
+      const text = F.word.toUpperCase() + " / ";
+      g.font = '900 300px "Geist Mono", ui-monospace, monospace';
+      const wide = g.measureText(text).width;
+      F.behind = wide / 256;
+      g.fillStyle = "#fff";
+      g.scale(w / wide, 1);
+      g.fillText(text, 0, h * 0.92);
+    });
+  },
+  make: () => ({ uniforms: (F) => ({ ASP: F.behind || 20 }) }),
   frag: `
+uniform float ASP;uniform sampler2D PIC;
+// lines of type on a wall behind the hole, each going the other way from the last; the light that brings them here is bent on the way
+float wall(vec2 w){const float H=2.5,G=3.1;float n=floor(w.y/G);float y=w.y/G-n;y*=G/H;if(y>1.||abs(n+.5)>5.)return 0.;
+ float x=w.x/(H*ASP)+(mod(n,2.)<.5?1.:-1.)*T*.011+n*.29;return textureLod(PIC,vec2(fract(x),1.-y),0.).a;}
 const float RI=2.6,RO=11.;
 vec3 disk(vec3 h,vec3 v,float r){
  float a=atan(h.z,h.x),w=2.6*pw(r,-1.5);
@@ -41,11 +57,11 @@ n+=exp(-sq((r-rr)*2.4)-da*da*5.)*(3.+5.*sat(g/9.))*(1.-ss(8.6,9.6,g));}
 vec4 scene(vec2 p){
  float s=min(R.x,R.y);bool mid=abs(SIDE)<.5;
  vec2 c=mid?vec2(R.x*.5,FY):vec2(FX+SIDE*.03*R.x,FY);
- vec2 q=(p-c)/(s*(mid?.15:.205))*2.6;
+ vec2 q=(p-c)/(s*(mid?.15:.19))*2.6;
  // a star swells, falls in on itself, and the hole opens out of the point it leaves
  float g=E<1.?max(.012,bk(.2,.78)):1.;q/=g;
  q=rot(-SIDE*.2-.02*sin(T*.05))*q;q.y=-q.y;
- float inc=.045+.62*K*K+.05*K+.012*sin(T*.07);
+ vec2 mv=M.z*(M.xy/R-.5);q=rot(mv.x*.16)*q;float inc=.045+.62*K*K+.05*K+.012*sin(T*.07)+max(-.05,mv.y*.22);
  float ci=cos(inc),si=sin(inc);
  const float D=30.;
  vec3 ro=vec3(0.,0.,-D),rd=normalize(vec3(q,D));
@@ -84,6 +100,11 @@ vec3 st=stars(sk,26.,.25+.5*A,.25)*1.1;
 float mw=fb(vec3(sk/s*1.5,3.),4);float bd=exp(-sq((sk.y/s+sk.x/s*.35+.1)*1.6));
 st+=P3*max(0.,mw*1.4+.25)*bd*.16;
 col+=st*tr*seg(0.,.07);
+// the wall stands 5 radii behind the hole
+const float ZW=5.;vec2 w;
+if(b2<170.){vec3 e=vec3(pos.x,pos.y*ci+pos.z*si,-pos.y*si+pos.z*ci);w=d.z>.05?e.xy+d.xy*(ZW-e.z)/d.z:vec2(1e4);}
+else w=q*(1.+ZW/D)-q/b2*2.*ZW;
+if(abs(w.x)<400.){float wd=wall(w-vec2(mv.x*2.,0.));col+=mix(P0,vec3(1.),.5)*wd*tr*.5*seg(.55,1.)*(mid?1.-ss(.36,.5,p.y/R.y):ss(.34,.6,p.x/R.x));}
  }
  if(E<1.){float dl=length(p-c)/s,r=(.006+.02*ss(0.,.14,E))*(1.-ss(.15,.22,E))+.0015;
 col+=mix(P1,P0,ss(0.,.16,E))*(5.*exp(-sq(dl/r))+.05*r/(dl*dl+.004))*(1.-ss(.2,.27,E))*ss(0.,.03,E);

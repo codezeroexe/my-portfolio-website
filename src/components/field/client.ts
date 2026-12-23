@@ -3,11 +3,11 @@
  * site; pages say which scene they want and the field does the rest.
  */
 export type View = {
-  /** a scene name; anything unknown falls back to drift */
+  /** a scene name; anything unknown falls back to the name scene */
   scene: string;
   /** a shorter entrance, for previews */
   quick?: boolean;
-  /** the word the lantern lights */
+  /** what the lantern lights, the rings spell or the label says */
   word?: string;
   palette?: string;
   sat?: number;
@@ -50,8 +50,8 @@ export const scrolledTo = (share: number) => {
 };
 export const pin = (i: number) => send?.({ type: "pin", i });
 export const press = (x: number, y: number) => send?.({ type: "press", x, y });
+export const point = (on: boolean, x = 0, y = 0) => send?.({ type: "point", on, x, y });
 export const drag = (dy: number) => send?.({ type: "drag", dy });
 
-/** scenes handed out by position to projects that name none */
-const POOL = ["legion", "burrow", "terraces", "horizon", "orbit", "tide", "koi", "aurora", "hole", "drift"];
-export const sceneFor = (scene: string | undefined, i: number) => scene || POOL[i % POOL.length];
+/** a project's own scene if it has one; any other is drawn from its name */
+export const projectView = (p: { name: string; scene?: string }): View => ({ scene: p.scene || "name", word: p.name });

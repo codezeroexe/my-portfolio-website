@@ -232,7 +232,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 /* ── work ───────────────────────────────────────────────── */
 .dg-work { display: flex; flex-direction: column; gap: 40px; }
 .dg-names {
-  --size: clamp(40px, min(9vw, calc(52dvh / var(--n))), 132px);
+  --size: clamp(40px, min(9vw, calc(49dvh / var(--n))), 132px);
   font-size: var(--size);
   line-height: 1.04;
   margin-left: -0.03em;
@@ -241,9 +241,12 @@ main { flex: 1; display: flex; flex-direction: column; }
   display: inline-block;
   padding-right: 0.3em;
   color: #6f6f6f;
-  transition: color 220ms var(--ease-standard);
+  transition: color 220ms var(--ease-standard), transform 420ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 .dg-names a[data-on] { color: var(--gray-1000); }
+@media (prefers-reduced-motion: no-preference) {
+  .dg-names a[data-on] { transform: translateX(0.18em); }
+}
 .dg-about { max-width: 26rem; min-height: 116px; }
 
 .dg-project { max-width: 100%; }
@@ -273,20 +276,21 @@ main { flex: 1; display: flex; flex-direction: column; }
 }
 
 /* ── skills and about ───────────────────────────────────── */
-.dg-abilities { margin-top: min(36px, 4dvh); max-width: 34rem; display: grid; gap: 10px; }
-.dg-abilities li { display: grid; gap: 0 24px; }
-.dg-abilities h2 { font-size: 20px; line-height: 28px; letter-spacing: -0.025em; font-weight: 450; }
-.dg-abilities p { font-size: 16px; line-height: 24px; color: #b4b4b4; letter-spacing: -0.01em; }
+.dg-skills { margin-top: min(32px, 3.5dvh); max-width: 40rem; display: grid; gap: min(16px, 1.5dvh); }
+.dg-skills li { display: grid; }
+.dg-skills h2 { font-size: 20px; line-height: 28px; letter-spacing: -0.025em; font-weight: 450; }
+.dg-skills p { font-size: 16px; line-height: 24px; color: #b4b4b4; letter-spacing: -0.01em; }
+.dg-used { margin-top: min(20px, 2dvh); min-height: 26px; }
 @media (min-width: 760px) {
-  .dg-abilities li { grid-template-columns: 9rem 1fr; }
-  .dg-abilities p { padding-top: 3px; }
+  .dg-skills li { grid-template-columns: 7rem 1fr; }
+  .dg-skills p { padding-top: 3px; }
 }
 .dg-tools { margin-left: -8px; max-width: 40rem; }
 .dg-tools button {
   font-family: var(--font-pixel);
-  font-size: 22px;
-  line-height: 28px;
-  padding: 6px 8px;
+  font-size: 20px;
+  line-height: 24px;
+  padding: 5px 8px;
 }
 .dg-tools button:not([aria-pressed="true"]):hover { color: var(--ember); }
 .dg-facts { display: flex; flex-wrap: wrap; gap: 16px 40px; }

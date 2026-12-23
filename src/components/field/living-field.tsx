@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { connect, drag, press, scrolledTo, touched } from "./client";
+import { connect, drag, point, press, scrolledTo, touched } from "./client";
 
 const CONTROL = "a, button, input, textarea, select, label, [data-ui]";
 
@@ -60,13 +60,19 @@ export function LivingField() {
       if (e.button || (e.target as Element).closest?.(CONTROL)) return;
       if (e.pointerType === "mouse") held = { y: e.clientY, moved: false };
     };
+    let moved = 0;
     const move = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.timeStamp - moved > 30) {
+        moved = e.timeStamp;
+        point(true, e.clientX, e.clientY);
+      }
       if (!held || !e.buttons) return;
       const dy = e.clientY - held.y;
       if (Math.abs(dy) < 4 && !held.moved) return;
       held = { y: e.clientY, moved: true };
       drag(dy / innerHeight);
     };
+    const left = () => point(false);
     const click = (e: MouseEvent) => {
       const moved = held?.moved;
       held = null;
@@ -79,6 +85,7 @@ export function LivingField() {
     ro.observe(el);
     addEventListener("pointerdown", down);
     addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", left);
     addEventListener("click", click);
     addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("visibilitychange", seen);
@@ -88,6 +95,7 @@ export function LivingField() {
       ro.disconnect();
       removeEventListener("pointerdown", down);
       removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", left);
       removeEventListener("click", click);
       removeEventListener("scroll", scroll);
       document.removeEventListener("visibilitychange", seen);

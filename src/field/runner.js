@@ -14,11 +14,8 @@ const LOOK = {
   terraces: { sat: 0.6, veil: 0.97, fine: true },
   horizon: { sat: 0.5, veil: 0.96, fine: true },
   lantern: { sat: 0.5, veil: 0.85, fine: true },
-  orbit: { sat: 0.4, veil: 0.4 },
-  tide: { sat: 0.3, veil: 0.8 },
-  aurora: { sat: 0.13, veil: 0.7 },
-  koi: { sat: 0.42, veil: 0.8, clear: 0.05 },
-  drift: { sat: 0.16, veil: 0.96, clear: 0.16 },
+  name: { sat: 0.6, veil: 0.96, fine: true, fx: 0.72, fy: 0.45 },
+  record: { sat: 0.6, veil: 0.97, fine: true, clear: 0.12, fx: 0.735 },
   rain: { sat: 0.5, veil: 0.97, clear: 0.16, palette: "Ink", glow: 0.35, density: 0.6 },
 };
 const LEAVE = 360;
@@ -43,7 +40,7 @@ export function createRunner(canvas) {
   let knobTo = 0.5;
   let warmed = false;
 
-  const scene = (v) => (v && v.scene in SCENES ? v.scene : "drift");
+  const scene = (v) => (v && v.scene in SCENES ? v.scene : "name");
 
   function lay() {
     if (!now) return;
@@ -56,7 +53,8 @@ export function createRunner(canvas) {
     });
     field.fx = narrow ? 0.5 : (look.fx ?? 0.7);
     field.fy = narrow ? (look.fyNarrow ?? 0.27) : (look.fy ?? 0.48);
-    field.veil = narrow ? [1, 0.48, 0.68, look.veil] : [0, 0.22 + (look.clear ?? 0), 0.6 + (look.clear ?? 0), look.veil];
+    const clear = (look.clear ?? 0) + (size.w < 1200 ? 0.12 : 0);
+    field.veil = narrow ? [1, 0.48, 0.68, look.veil] : [0, 0.22 + clear, 0.6 + clear, look.veil];
     field.edge = look.veil > 0.5 ? 0.85 : 0.4;
     if (now.word) field.word = now.word;
     field.resize(size.w, size.h, level ? 1 : size.dpr);
@@ -151,7 +149,7 @@ export function createRunner(canvas) {
     },
     show(m) {
       const v = m.view;
-      if (now && scene(now) === scene(v) && !next) {
+      if (now && scene(now) === scene(v) && now.word === v.word && !next) {
         now = v;
         lay();
         if (still) once();
@@ -170,6 +168,11 @@ export function createRunner(canvas) {
       next = v;
     },
     press: (m) => !still && !next && field.click(m.x, m.y),
+    /** where the pointer is; without one the scene faces front */
+    point(m) {
+      field.ptarget = m.on ? 1 : 0;
+      if (m.on) [field.px, field.py] = [m.x, m.y];
+    },
     drag(m) {
       knobTo = Math.min(1, Math.max(0, knobTo + m.dy));
     },

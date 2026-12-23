@@ -17,11 +17,8 @@ type Item = StoredProject & { id: number; tags: string; pointLines: string };
 
 const KEY = "studio-key";
 
-// backgrounds the redesigned pages can draw; empty lets the page choose
-const SCENES = [
-  "hole", "legion", "burrow", "terraces", "horizon", "orbit",
-  "tide", "aurora", "koi", "drift", "rain",
-];
+// hand-made backgrounds; empty draws the project's name
+const SCENES = ["legion", "burrow", "terraces", "horizon", "record", "hole", "rain"];
 
 const title = (slug: string) =>
   slug.replace(/[-_]+/g, " ").replace(/^./, (c) => c.toUpperCase());
@@ -251,7 +248,7 @@ export function Studio({ needsKey }: { needsKey: boolean }) {
                 <label>
                   Background scene
                   <select value={p.scene ?? ""} onChange={(e) => patch(p.id, { scene: e.target.value })}>
-                    <option value="">Automatic</option>
+                    <option value="">The project's name</option>
                     {SCENES.map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
