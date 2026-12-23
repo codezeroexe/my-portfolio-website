@@ -18,10 +18,10 @@ const ICONS: Record<string, string> = {
 };
 
 /** a mark with its true edges, filled with grain that keeps drifting through it and closes up while its link is pointed at */
-function Mark({ label }: { label: string }) {
+export function Mark({ label }: { label: string }) {
   const box = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const cv = box.current, a = cv?.closest("a");
+    const cv = box.current, a = cv?.closest<HTMLElement>("a, button");
     if (!cv || !a) return;
     const ctx = cv.getContext("2d")!, shape = new Path2D(ICONS[label]);
     let g: Grid | null = null;

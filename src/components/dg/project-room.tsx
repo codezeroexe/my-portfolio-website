@@ -8,12 +8,13 @@ import { Arrow } from "@/components/dg/arrow";
 import { DitherText } from "@/components/dg/dither-text";
 import { GrainPicture } from "@/components/dg/grain-picture";
 import { Rise } from "@/components/dg/rise";
+import { Steps } from "@/components/dg/steps";
 import { repoUrl, type Project } from "@/lib/projects";
 
 type View = "idea" | "how" | "screen";
 
 /** one project, one screen. Views it has no content for are not offered. */
-export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; next?: Project }) {
+export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: number; count: number; prev?: Project; next?: Project }) {
   const [view, setView] = useState<View>("idea");
   const router = useRouter();
   const views: [View, string][] = [["idea", "The idea"]];
@@ -99,22 +100,21 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
         </div>
       </div>
 
-      {next && <Turn prev={prev && prev.repo !== next.repo ? prev : undefined} next={next} />}
+      {next && <Turn prev={prev && prev.repo !== next.repo ? prev : undefined} next={next} at={at} count={count} />}
     </>
   );
 }
 
 /** where to go from here: the name of the project the pointer is on the way to, and two arrows */
-function Turn({ prev, next }: { prev?: Project; next: Project }) {
+function Turn({ prev, next, at, count }: { prev?: Project; next: Project; at: number; count: number }) {
   const [back, setBack] = useState(false);
   const to = back && prev ? prev : next;
   return (
     <nav aria-label="Projects" className="dg-turn dg-pane" onPointerLeave={() => setBack(false)}>
       <Link href={`/work/${to.repo}`} className="dg-step dg-step-name" tabIndex={-1} aria-hidden>
         <Rise />
-        <span>
-          {to.name}
-        </span>
+        <Steps count={count} at={(at + (to === prev ? -1 : 1) + count) % count} />
+        <span>{to.name}</span>
       </Link>
       {prev && (
         <Link

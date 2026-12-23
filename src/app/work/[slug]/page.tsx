@@ -34,6 +34,8 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
       <ProjectRoom
         key={slug}
         p={all[i]}
+        at={i}
+        count={n}
         prev={n > 1 ? all[(i - 1 + n) % n] : undefined}
         next={n > 1 ? all[(i + 1) % n] : undefined}
       />

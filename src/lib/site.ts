@@ -18,7 +18,7 @@ export const PHILOSOPHY = [
 export const FACTS: [string, string][] = [
   ["From", "Kerala"],
   ["Based in", "Pune"],
-  ["Studying", "AI, Symbiosis"],
+  ["Studying", "AI and cybersecurity at Symbiosis"],
   ["Builds", "AI, web and apps"],
   ["Status", "Open to work"],
 ];

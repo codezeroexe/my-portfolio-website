@@ -12,7 +12,7 @@ export function SiteFooter() {
   return (
     <footer className="dg-wrap dg-footer">
       <Socials />
-      <CopyButton value={EMAIL} />
+      <CopyButton value={EMAIL} tile />
     </footer>
   );
 }

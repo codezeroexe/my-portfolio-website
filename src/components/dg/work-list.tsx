@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, ViewTransition } from "react";
 import { Arrow } from "@/components/dg/arrow";
 import { DitherText } from "@/components/dg/dither-text";
 import { Rise } from "@/components/dg/rise";
+import { Steps } from "@/components/dg/steps";
 import { slotView, show } from "@/components/field/client";
 import type { Project } from "@/lib/projects";
 
@@ -68,9 +69,8 @@ export function WorkList({ projects }: { projects: Project[] }) {
         <div className="dg-turn dg-pane" role="group" aria-label="Choose a project">
           <Link className="dg-step dg-step-name" href={`/work/${p.repo}`}>
             <Rise />
-            <span>
-              Open {p.name}
-            </span>
+            <Steps count={n} at={on} />
+            <span>Open {p.name}</span>
           </Link>
           <button type="button" className="dg-step" aria-label="Previous project" onClick={() => look((on - 1 + n) % n)}>
             <Rise />
