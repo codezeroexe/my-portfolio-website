@@ -2,68 +2,66 @@
 
 import { useEffect, useRef } from "react";
 import { NAME } from "@/lib/site";
-import { calm, grid, INK, RED, threshold, ticker, type Grid } from "./grain";
+import { calm, INK, RED, threshold, ticker } from "./grain";
+import { drawSign } from "./sign";
 
-// the letters, cell by cell; o is the dot of the i, in red
-const WORD = [
-  "XXX..XXX.....................ooo",
-  "XXX..XXX.....................ooo",
-  "XXX..XXX........................",
-  "XXX..XXX..XXXXXX...XXX.XXX...XXX",
-  "XXXXXXXX..X..XXXX..XXXXXXX...XXX",
-  "XXXXXXXX.....XXXX..XXXX......XXX",
-  "XXX..XXX..XXXXXXX..XXX.......XXX",
-  "XXX..XXX.XXX..XXX..XXX.......XXX",
-  "XXX..XXX.XXX..XXX..XXX.......XXX",
-  "XXX..XXX..XXXX.XX..XXX.......XXX",
-];
-const SIGN = 17; // the hole in front of them is this many cells across
-const COLS = SIGN + 4 + WORD[0].length;
+// in heights of the mark
+const TYPE = 0.86, TRACK = -0.045, GAP = 0.3, WIDTH = 3.02;
 
 /**
- * A small black hole and the name, both in the site's grain. Under the pointer
- * the hole turns faster, the letters come apart from left to right and set
- * again behind a red edge. Once started it always finishes.
+ * The black hole and the name, set in the site's own type and thinning into
+ * grain at the foot like the one on the main page. Under the pointer the hole
+ * turns and red grain passes through the letters. Once started it always finishes.
  */
 export function Wordmark() {
   const box = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const el = box.current;
-    const link = el?.closest("a");
+    const el = box.current, link = el?.closest("a");
     if (!el || !link) return;
-    let g: Grid | null = null;
-    let turn = 0.6, p = 1;
+    const ctx = el.getContext("2d")!, layer = document.createElement("canvas"), c = layer.getContext("2d")!;
+    let turn = 0.5, p = 1, cell = 2;
     const draw = (dt: number) => {
-      if (!g) return false;
-      p = Math.min(1, p + dt / 1.2);
-      turn += dt * 9 * Math.sin(Math.PI * p);
-      g.clear();
-      const mid = (SIGN - 1) / 2;
-      for (let y = 0; y < SIGN; y++)
-        for (let x = 0; x < SIGN; x++) {
-          const dx = x - mid, dy = y - mid, r = Math.hypot(dx, dy) / (SIGN / 2);
-          if (r < 0.4 || r > 1) continue;
-          if (r < 0.56) g.cell(x, y, RED);
-          else if ((1.25 - r) * (0.75 + 0.75 * Math.sin(2 * Math.atan2(dy, dx) + 5 * r - turn)) > threshold(x, y)) g.cell(x, y, INK);
+      const w = el.width, h = el.height;
+      if (!h) return false;
+      p = Math.min(1, p + dt / 1.1);
+      turn += dt * 7 * Math.sin(Math.PI * p);
+      ctx.clearRect(0, 0, w, h);
+      drawSign(ctx, 0, 0, h / 2, turn, cell);
+      const size = h * TYPE, foot = h * 0.81, left = h * (1 + GAP);
+      layer.width = w;
+      layer.height = h;
+      const front = -0.35 + p * 1.7;
+      for (let y = 0; y * cell < h; y++)
+        for (let x = Math.floor(left / cell) - 2; x * cell < w; x++) {
+          const v = (foot - y * cell) / (size * 0.71), d = Math.abs((x * cell - left) / (w - left) - front) / 0.3, t = threshold(x, y);
+          const red = p < 1 && 1.25 - d * 1.25 > t;
+          if (!red && 0.36 + 1.5 * v < t) continue;
+          c.fillStyle = red ? RED : INK;
+          c.fillRect(x * cell, y * cell, cell, cell);
         }
-      const top = Math.floor((SIGN - WORD.length) / 2);
-      const front = p * 1.5 - 0.1;
-      WORD.forEach((row, y) => {
-        for (let x = 0; x < row.length; x++) {
-          if (row[x] === ".") continue;
-          // whole at the head, thinning towards the foot
-          let l = row[x] === "o" ? 1 : 1.2 - 0.065 * y;
-          const behind = front - x / row.length;
-          const loose = p < 1 && behind > 0 && behind < 0.4;
-          if (loose) l = Math.abs(behind / 0.4 - 0.5) * 1.5;
-          if (l > threshold(x, y)) g!.cell(x + SIGN + 4, y + top, row[x] === "o" || (loose && behind < 0.12) ? RED : INK);
-        }
-      });
+      // cut to the letters
+      const word = document.createElement("canvas");
+      word.width = w;
+      word.height = h;
+      const k = word.getContext("2d")!;
+      k.font = `600 ${size}px Geist, system-ui, sans-serif`;
+      let x = left;
+      for (const l of NAME) {
+        k.fillText(l, x, foot);
+        x += k.measureText(l).width + size * TRACK;
+      }
+      c.globalCompositeOperation = "destination-in";
+      c.drawImage(word, 0, 0);
+      c.globalCompositeOperation = "source-over";
+      ctx.drawImage(layer, 0, 0);
       return p < 1;
     };
     const run = ticker(draw);
     const fit = () => {
-      g = grid(el, el.clientWidth / COLS, false);
+      const dpr = Math.min(3, devicePixelRatio || 1);
+      el.width = Math.round(el.clientWidth * dpr);
+      el.height = Math.round(el.clientHeight * dpr);
+      cell = Math.max(1, Math.round(1.1 * dpr));
       draw(0);
     };
     const play = () => {
@@ -71,11 +69,14 @@ export function Wordmark() {
       p = 0;
       run.start();
     };
+    let gone = false;
+    document.fonts.load("600 20px Geist").then(() => gone || fit(), () => {});
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     link.addEventListener("pointerenter", play);
     link.addEventListener("focus", play);
     return () => {
+      gone = true;
       ro.disconnect();
       run.stop();
       link.removeEventListener("pointerenter", play);
@@ -85,7 +86,7 @@ export function Wordmark() {
   return (
     <>
       <span className="sr-only">{NAME}</span>
-      <canvas ref={box} className="dg-mark" style={{ aspectRatio: `${COLS} / ${SIGN}` }} aria-hidden />
+      <canvas ref={box} className="dg-mark" style={{ aspectRatio: WIDTH }} aria-hidden />
     </>
   );
 }

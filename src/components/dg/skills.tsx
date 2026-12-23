@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Rise } from "@/components/dg/rise";
 import { pin } from "@/components/field/client";
 import { SKILLS, TOOLS } from "@/lib/site";
 
@@ -32,7 +33,8 @@ export function Skills() {
                 onPointerLeave={() => clearTimeout(rest.current)}
                 onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOn(t)}
               >
-                {t}
+                <Rise on={t === on} />
+                <span>{t}</span>
               </button>
             ))}
           </div>

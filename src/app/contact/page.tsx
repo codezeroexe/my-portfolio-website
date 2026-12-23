@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CopyButton } from "@/components/dg/copy-button";
+import { DitherText } from "@/components/dg/dither-text";
 import { Room, Set } from "@/components/dg/blocks";
 import { Socials } from "@/components/dg/socials";
 import { WriteButtons } from "@/components/dg/write-buttons";
@@ -13,7 +14,9 @@ export default function Contact() {
     <Room className="dg-contact">
       <Scene scene="pulsar" />
       <Set className="dg-contact-words">
-        <h1 className="dg-title">Let’s talk</h1>
+        <h1 className="dg-title dg-serif">
+          <DitherText>Let’s talk</DitherText>
+        </h1>
         <p className="dg-lead">I’m open to work.</p>
       </Set>
       <Set at={1} className="dg-contact-mail">

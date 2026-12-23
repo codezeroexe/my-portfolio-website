@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, ViewTransition } from "react";
 import { Arrow } from "@/components/dg/arrow";
+import { DitherText } from "@/components/dg/dither-text";
+import { Rise } from "@/components/dg/rise";
 import { slotView, show } from "@/components/field/client";
 import type { Project } from "@/lib/projects";
 
@@ -52,7 +54,7 @@ export function WorkList({ projects }: { projects: Project[] }) {
             >
               <ViewTransition name={`name-${x.repo}`} share="dg-name" default="none">
                 <span className="inline-block">
-                  {x.name}
+                  <DitherText>{x.name}</DitherText>
                 </span>
               </ViewTransition>
             </Link>
@@ -65,13 +67,16 @@ export function WorkList({ projects }: { projects: Project[] }) {
       {n > 1 && (
         <div className="dg-turn dg-pane" role="group" aria-label="Choose a project">
           <button type="button" className="dg-step" aria-label="Previous project" onClick={() => look((on - 1 + n) % n)}>
+            <Rise />
             <Arrow back />
           </button>
           <button type="button" className="dg-step" aria-label="Next project" onClick={() => look((on + 1) % n)}>
+            <Rise />
             <Arrow />
           </button>
           <Link className="dg-step" href={`/work/${p.repo}`}>
-            Open {p.name}
+            <Rise />
+            <span>Open {p.name}</span>
           </Link>
         </div>
       )}

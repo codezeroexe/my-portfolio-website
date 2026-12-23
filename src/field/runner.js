@@ -10,7 +10,7 @@ import { Field, SCENES } from "./engine.js";
 const LOOK = {
   hole: { veil: 0.82, clear: -0.06, fx: 0.715, fy: 0.45, fyNarrow: 0.36 },
   cells: { veil: 0 },
-  passage: { veil: 0.62, clear: -0.22, fx: 0.5, fy: 0.5, fyNarrow: 0.42 },
+  dawn: { veil: 0.3, clear: -0.22, fx: 0.62, fy: 0.5, fyNarrow: 0.36 },
   core: { veil: 0.9, clear: 0.05, fx: 0.76, fy: 0.5 },
   pulsar: { veil: 0.5, fx: 0.56, fy: 0.47, fyNarrow: 0.3 },
   web: { veil: 1, clear: 0.1, fx: 0.74, fy: 0.5, fyNarrow: 0.21, narrow: [0.66, 0.82] },

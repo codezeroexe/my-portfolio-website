@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, ViewTransition } from "react";
 import { dim } from "@/components/field/client";
 import { Arrow } from "@/components/dg/arrow";
+import { DitherText } from "@/components/dg/dither-text";
 import { GrainPicture } from "@/components/dg/grain-picture";
+import { Rise } from "@/components/dg/rise";
 import { repoUrl, type Project } from "@/lib/projects";
 
 type View = "idea" | "how" | "screen";
@@ -53,7 +55,7 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
         <h1 className="dg-title" style={{ "--n": p.name.length } as React.CSSProperties}>
           <ViewTransition name={`name-${p.repo}`} share="dg-name" default="none">
             <span className="inline-block">
-              {p.name}
+              <DitherText>{p.name}</DitherText>
             </span>
           </ViewTransition>
         </h1>
@@ -85,7 +87,8 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
             <div role="group" aria-label="What to show" className="dg-switch">
               {views.map(([v, label]) => (
                 <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)}>
-                  {label}
+                  <Rise on={v === view} />
+                  <span>{label}</span>
                 </button>
               ))}
             </div>
@@ -100,12 +103,14 @@ export function ProjectRoom({ p, prev, next }: { p: Project; prev?: Project; nex
         <nav aria-label="Projects" className="dg-turn dg-pane">
           {prev && prev.repo !== next.repo && (
             <Link href={`/work/${prev.repo}`} className="dg-step" rel="prev">
+              <Rise />
               <Arrow back />
-              {prev.name}
+              <span>{prev.name}</span>
             </Link>
           )}
           <Link href={`/work/${next.repo}`} className="dg-step" rel="next">
-            {next.name}
+            <Rise />
+            <span>{next.name}</span>
             <Arrow />
           </Link>
         </nav>

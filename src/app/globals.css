@@ -2,7 +2,8 @@
 
 /*
  * Dithergrain: ink on black, square cells, hairlines, and one accent. A thing is
- * chosen by filling it. Nothing is rounded and nothing follows the pointer.
+ * chosen by filling it. Nothing is rounded. Geist for names and controls, a serif
+ * for sentences and page titles.
  */
 @font-face {
   font-family: "Geist";
@@ -14,6 +15,12 @@
   font-family: "Geist Mono";
   src: url("/fonts/GeistMono.woff2") format("woff2");
   font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/Newsreader.woff2") format("woff2");
+  font-weight: 300 600;
   font-display: swap;
 }
 :root {
@@ -35,6 +42,7 @@
   --color-quiet: var(--quiet);
   --color-ink: var(--ink);
   --font-sans: "Geist", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
   --font-mono: "Geist Mono", ui-monospace, Menlo, monospace;
 }
 
@@ -149,7 +157,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* ── type ───────────────────────────────────────────────── */
 .dg-wordmark { display: flex; align-items: center; padding: 0 24px; border-right: 1px solid var(--line); }
-.dg-mark { display: block; height: 34px; image-rendering: pixelated; }
+.dg-mark { display: block; height: 34px; }
 .dg-giant, .dg-title, .dg-names { font-weight: 550; letter-spacing: -0.055em; }
 .dg-giant { font-size: clamp(132px, min(27vw, 52dvh), 500px); line-height: 0.84; margin-left: -0.06em; }
 /* the letters thin out into the field's own dots, and their light goes with them */
@@ -181,6 +189,18 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-lead { font-size: 21px; line-height: 28px; letter-spacing: -0.02em; font-weight: 500; text-wrap: pretty; }
 .dg-copy { font-size: 17px; line-height: 25px; letter-spacing: -0.01em; color: var(--quiet); text-wrap: pretty; }
 
+/* grain drawn over the letters, with room for what hangs below the line */
+.dg-dither { position: relative; display: inline-block; pointer-events: auto; }
+.dg-dither > canvas { position: absolute; inset: -0.1em; width: calc(100% + 0.2em); height: calc(100% + 0.2em); pointer-events: none; }
+
+/* sentences and page titles; names stay in Geist */
+.dg-serif, .dg-section, .dg-tag, .dg-say, .dg-title.dg-serif, .dg-skills h2 { font-family: var(--font-serif); font-weight: 400; letter-spacing: -0.03em; }
+.dg-tag { font-size: clamp(24px, 2.3vw, 35px); line-height: 1.18; letter-spacing: -0.02em; }
+.dg-section { font-size: clamp(42px, 5.4vw, 84px); }
+.dg-say { font-size: clamp(35px, min(4.8vw, 8.8dvh), 82px); line-height: 1.06; }
+.dg-skills h2 { font-size: 26px; letter-spacing: -0.02em; }
+.dg-reading > .dg-title { font-size: clamp(56px, min(9vw, 13dvh), 150px); }
+
 /* ── controls ───────────────────────────────────────────── */
 .dg-btn, .dg-nav, .dg-tabs a, .dg-social a, .dg-tools button, .dg-switch button { cursor: pointer; touch-action: manipulation; }
 /* an action is words in brackets, filled when it is the main one */
@@ -195,12 +215,16 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-nav:is(:hover, :focus-visible) { color: var(--ink); }
 .dg-nav:active { color: var(--accent); }
 
+/* red frosted glass behind the words, see rise.tsx */
+:has(> .dg-rise) { position: relative; }
+.dg-rise { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dg-rise ~ * { position: relative; }
+
 .dg-grain { flex: 1; width: 0; min-width: 0; height: 48px; margin: 4px; cursor: pointer; }
 .dg-tabs { display: flex; height: 100%; }
 .dg-tabs li { border-left: 1px solid var(--line); }
 .dg-tabs a { display: flex; align-items: center; height: 100%; padding: 0 24px; font: 500 15px/24px var(--font-mono); color: #c4c4c4; }
-.dg-tabs a:hover { color: #000; background: var(--ink); }
-.dg-tabs a[aria-current] { background: var(--accent); color: #000; font-weight: 650; }
+.dg-tabs a:is(:hover, [aria-current]) { color: #fff; }
 @media (max-width: 480px) {
   .dg-header { height: 52px; }
   .dg-wordmark { padding: 0 9px; }
@@ -237,9 +261,6 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-social li + li { border-left: 1px solid var(--line); }
 .dg-social a { position: relative; display: flex; align-items: center; gap: 16px; height: 100%; font-weight: 500; letter-spacing: -0.02em; }
 .dg-social .icon { flex: none; }
-.dg-social .ground { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dg-social a > :not(.ground) { position: relative; }
-.dg-social a:active span { color: #000; }
 /* on the contact page and at the end of the main one they are the largest thing in the pane */
 .dg-pane > .dg-social { padding: 0; border-top: 1px solid var(--line); }
 .dg-pane > .dg-social a { padding: 26px 24px; font-size: 21px; }
@@ -276,12 +297,10 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-switch button { padding: 9px 16px; font-size: 15px; line-height: 24px; color: var(--quiet); }
 .dg-switch button + button { border-left: 1px solid var(--line); }
 .dg-switch button:hover { color: var(--ink); }
-.dg-switch button[aria-pressed="true"] { background: var(--ink); color: #000; }
+.dg-switch button[aria-pressed="true"] { color: #fff; }
 .dg-turn { display: flex; width: fit-content; margin-top: 14px; background: rgb(8 8 8 / 0.8); }
 .dg-step { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 18px; font: 500 15px/24px var(--font-mono); cursor: pointer; touch-action: manipulation; }
 .dg-step + .dg-step { border-left: 1px solid var(--line); }
-.dg-step:hover { background: var(--ink); color: #000; }
-.dg-step:active { background: var(--accent); color: #000; }
 .dg-arrow { width: 18px; height: 18px; }
 .dg-picture {
   position: relative;
@@ -333,7 +352,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-skills p { color: var(--quiet); }
 .dg-tools { display: flex; flex-wrap: wrap; margin: 6px 0 0 -8px; }
 .dg-tools button { padding: 3px 8px; font: 400 15px/24px var(--font-mono); color: var(--ink); }
-.dg-tools button[aria-pressed="true"] { background: var(--accent); color: #000; }
+.dg-tools button[aria-pressed="true"] { color: #fff; }
 .dg-facts { display: flex; flex-wrap: wrap; gap: 14px 44px; }
 .dg-facts dt { font-size: 14px; line-height: 20px; color: var(--quiet); }
 .dg-facts dd { font-size: 18px; line-height: 25px; font-weight: 550; letter-spacing: -0.015em; }

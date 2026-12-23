@@ -10,7 +10,7 @@ export function HomeEnd({ children }: { children: React.ReactNode }) {
     const el = box.current;
     if (!el) return;
     const see = new IntersectionObserver(
-      ([e]) => show(e.isIntersecting ? { scene: "passage", full: true } : { scene: "hole" }),
+      ([e]) => show(e.isIntersecting ? { scene: "dawn", full: true } : { scene: "hole" }),
       { rootMargin: "-55% 0px -45% 0px" },
     );
     see.observe(el);

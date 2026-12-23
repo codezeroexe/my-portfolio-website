@@ -4,7 +4,7 @@ import core from "./scenes/core.js";
 import hole from "./scenes/hole.js";
 import web from "./scenes/web.js";
 import gimbal from "./scenes/gimbal.js";
-import passage from "./scenes/passage.js";
+import dawn from "./scenes/dawn.js";
 import prism from "./scenes/prism.js";
 import ribbon from "./scenes/ribbon.js";
 import pulsar from "./scenes/pulsar.js";
@@ -15,7 +15,7 @@ import slices from "./scenes/slices.js";
  * A scene is a shader that returns light; the passes here turn that light into
  * ordered dots, with a glow, and take it apart again on the way out.
  */
-export var SCENES = { cells, core, gimbal, hole, passage, prism, pulsar, ribbon, slices, web };
+export var SCENES = { cells, core, dawn, gimbal, hole, prism, pulsar, ribbon, slices, web };
 var sceneKey = (s) => s in SCENES ? s : "hole";
 var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var TOP = `#version 300 es

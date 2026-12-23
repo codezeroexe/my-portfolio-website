@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Room, Set } from "@/components/dg/blocks";
 import { CopyButton } from "@/components/dg/copy-button";
+import { DitherText } from "@/components/dg/dither-text";
 import { HomeEnd } from "@/components/dg/home-field";
 import { Socials } from "@/components/dg/socials";
 import { WriteButtons } from "@/components/dg/write-buttons";
@@ -11,7 +12,9 @@ export default function Home() {
     <>
       <Room className="dg-hero justify-end">
         <Set as="h1" className="dg-giant">
-          <span>{NAME}</span>
+          <span>
+            <DitherText>{NAME}</DitherText>
+          </span>
         </Set>
         <Set at={2} as="p" className="dg-lead dg-tag mt-6">
           {TAGLINE}
@@ -26,7 +29,9 @@ export default function Home() {
         </Set>
       </Room>
       <HomeEnd>
-        <h2 className="dg-section">Let’s build it.</h2>
+        <h2 className="dg-section">
+          <DitherText>Let’s build it.</DitherText>
+        </h2>
         <footer className="dg-pane dg-end-bar">
           <div className="dg-bar">
             <p>I’m open to work.</p>
