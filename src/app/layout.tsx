@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { SiteFooter } from "@/components/dg/footer";
 import { SiteHeader } from "@/components/dg/header";
-import { Passages } from "@/components/dg/passages";
 import { LivingField } from "@/components/field/living-field";
 import { NAME } from "@/lib/site";
 
@@ -53,7 +52,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <main id="main-content">{children}</main>
         <SiteFooter />
-        <Passages />
       </body>
     </html>
   );

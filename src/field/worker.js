@@ -16,7 +16,7 @@ async function start(m) {
     }),
   ).catch(() => {});
   try {
-    runner = createRunner(m.canvas, () => self.postMessage("on"), () => self.postMessage("shown"));
+    runner = createRunner(m.canvas, () => self.postMessage("on"));
   } catch {
     queue = null;
     return self.postMessage("no-webgl");
