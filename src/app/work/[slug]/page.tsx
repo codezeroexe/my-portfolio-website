@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Room } from "@/components/dg/blocks";
 import { ProjectRoom } from "@/components/dg/project-room";
-import { slotView } from "@/components/field/client";
+import { projectView } from "@/components/field/client";
 import { Scene } from "@/components/field/scene";
 import { projects } from "@/lib/projects";
 import { getProjects } from "@/lib/projects-live";
@@ -30,7 +30,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <Room className="justify-end">
-      <Scene {...slotView(i)} />
+      <Scene {...projectView(all[i], i)} />
       <ProjectRoom
         key={slug}
         p={all[i]}

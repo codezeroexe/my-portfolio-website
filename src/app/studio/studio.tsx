@@ -237,6 +237,10 @@ export function Studio({ needsKey }: { needsKey: boolean }) {
                   <input value={p.line ?? ""} maxLength={200} onChange={(e) => patch(p.id, { line: e.target.value })} />
                 </label>
                 <label>
+                  About, on the project&apos;s own page
+                  <textarea rows={5} maxLength={700} value={p.about ?? ""} onChange={(e) => patch(p.id, { about: e.target.value })} />
+                </label>
+                <label>
                   Points, one per line as Title: text (up to 4)
                   <textarea rows={4} value={p.pointLines} onChange={(e) => patch(p.id, { pointLines: e.target.value })} />
                 </label>

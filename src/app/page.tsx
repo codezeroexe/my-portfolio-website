@@ -4,7 +4,7 @@ import { CopyButton } from "@/components/dg/copy-button";
 import { DitherText } from "@/components/dg/dither-text";
 import { HomeEnd } from "@/components/dg/home-field";
 import { Socials } from "@/components/dg/socials";
-import { EMAIL, NAME, TAGLINE } from "@/lib/site";
+import { EMAIL, HIRE, NAME, TAGLINE } from "@/lib/site";
 
 export default function Home() {
   return (
@@ -28,9 +28,12 @@ export default function Home() {
         </Set>
       </Room>
       <HomeEnd>
-        <h2 className="dg-section">
-          <DitherText>Let’s build it.</DitherText>
-        </h2>
+        <div>
+          <h2 className="dg-section">
+            <DitherText>Let’s build it.</DitherText>
+          </h2>
+          <p className="dg-lead mt-5 max-w-lg">{HIRE}</p>
+        </div>
         <footer className="dg-pane dg-end-bar">
           <div className="dg-bar">
             <p>I’m open to work.</p>

@@ -60,7 +60,12 @@ export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: numb
           {view === "idea" && (
             <>
               <p className="dg-lead dg-set max-w-md">{p.line || p.description}</p>
-              <p className="dg-copy dg-set mt-2" style={{ "--at": 1 } as React.CSSProperties}>
+              {p.about && (
+                <p className="dg-copy dg-story dg-set" style={{ "--at": 1 } as React.CSSProperties}>
+                  {p.about}
+                </p>
+              )}
+              <p className="dg-copy dg-made dg-set" style={{ "--at": 2 } as React.CSSProperties}>
                 {p.topics.join(", ")}
               </p>
             </>

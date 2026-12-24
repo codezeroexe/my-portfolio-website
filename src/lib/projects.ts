@@ -17,6 +17,9 @@ export type Project = {
   note?: string;
   /** optional extras for the redesigned pages */
   line?: string;
+  /** what it is and how it works, in a few sentences, on its own page */
+  about?: string;
+  /** the visual drawn for it, if it has one: see OWN in components/field/client.ts */
   scene?: string;
   points?: [string, string][];
   image?: { src: string; alt: string };

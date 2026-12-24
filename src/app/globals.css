@@ -294,6 +294,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 .dg-project { max-width: 100%; }
 .dg-project .dg-title { font-size: clamp(38px, min(calc(90vw / var(--n) / 0.56), 13vw, 22dvh), 210px); }
 .dg-view { margin-top: 22px; }
+.dg-story { max-width: 480px; margin-top: 10px; }
+.dg-made { margin-top: 10px; color: var(--ink); }
 .dg-points { display: grid; gap: 16px; max-width: 30rem; }
 .dg-points h2 { font-size: 19px; line-height: 26px; letter-spacing: -0.02em; font-weight: 600; }
 .dg-points p { font-size: 16px; line-height: 23px; color: var(--quiet); }
@@ -317,6 +319,8 @@ main { flex: 1; display: flex; flex-direction: column; }
 @media (min-width: 760px) {
   .dg-turn { position: absolute; right: 40px; bottom: 20px; margin: 0; }
 }
+
+.dg-roles { margin-top: min(40px, 4dvh); font-size: clamp(24px, 2.7vw, 44px); line-height: 1.28; font-weight: 550; letter-spacing: -0.035em; }
 
 /* ── contact: the words, the address across the foot, and the links up the side ── */
 .dg-mail { padding: 0; align-items: baseline; font-size: clamp(27px, 4.6vw, 76px); line-height: 1.15; font-weight: 500; letter-spacing: -0.05em; }
@@ -500,6 +504,8 @@ main { flex: 1; display: flex; flex-direction: column; }
   .dg-end-bar .dg-btn { margin: 8px 14px; }
   .dg-end-bar > * { padding-block: 8px; font-size: 14px; }
 
+  .dg-story { font-size: 14px; line-height: 21px; }
+  .dg-made { font-size: 13px; line-height: 19px; }
   .dg-view + div { gap: 6px; margin-top: 18px; }
   .dg-switch button { min-height: 34px; padding-block: 5px; font-size: 13px; line-height: 20px; }
   .dg-turn .dg-step { height: 36px; width: 44px; }

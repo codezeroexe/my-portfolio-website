@@ -59,6 +59,10 @@ export const scrolledTo = (share: number) => {
 export const pin = (i: number) => send?.({ type: "pin", i });
 export const press = (x: number, y: number) => send?.({ type: "press", x, y });
 
-/** the visual belongs to the place in the list, not to the project; a fifth starts again */
+/** scenes drawn for one project; it asks for its own by name in projects.json */
+const OWN = ["orb", "tabs", "dial", "cube"];
+/** any other project gets the visual of its place in the list; a fifth starts again */
 const SLOTS = ["prism", "gimbal", "ribbon", "cube"];
-export const slotView = (i: number): View => ({ scene: SLOTS[i % SLOTS.length] });
+export const projectView = (p: { scene?: string }, i: number): View => ({
+  scene: p.scene && OWN.includes(p.scene) ? p.scene : SLOTS[i % SLOTS.length],
+});

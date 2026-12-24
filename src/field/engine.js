@@ -2,7 +2,10 @@ import { HEAD, MAIN } from "./glsl.js";
 import cells from "./scenes/cells.js";
 import cube from "./scenes/cube.js";
 import core from "./scenes/core.js";
+import dial from "./scenes/dial.js";
 import hole from "./scenes/hole.js";
+import orb from "./scenes/orb.js";
+import tabs from "./scenes/tabs.js";
 import web from "./scenes/web.js";
 import gimbal from "./scenes/gimbal.js";
 import dawn from "./scenes/dawn.js";
@@ -15,7 +18,7 @@ import pulsar from "./scenes/pulsar.js";
  * A scene is a shader that returns light; the passes here turn that light into
  * ordered dots, with a glow, and take it apart again on the way out.
  */
-export var SCENES = { cells, core, cube, dawn, gimbal, hole, prism, pulsar, ribbon, web };
+export var SCENES = { cells, core, cube, dawn, dial, gimbal, hole, orb, prism, pulsar, ribbon, tabs, web };
 var sceneKey = (s) => s in SCENES ? s : "hole";
 var VERT = "#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
 var TOP = `#version 300 es

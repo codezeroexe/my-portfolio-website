@@ -6,7 +6,7 @@ import { Arrow } from "@/components/dg/arrow";
 import { DitherText } from "@/components/dg/dither-text";
 import { Rise } from "@/components/dg/rise";
 import { Steps } from "@/components/dg/steps";
-import { slotView, show } from "@/components/field/client";
+import { projectView, show } from "@/components/field/client";
 import type { Project } from "@/lib/projects";
 
 /**
@@ -21,8 +21,8 @@ export function WorkList({ projects }: { projects: Project[] }) {
   const n = projects.length;
 
   useEffect(() => {
-    if (n) show({ ...slotView(on), quick: true });
-  }, [n, on]);
+    if (p) show({ ...projectView(p, on), quick: true });
+  }, [p, on]);
 
   // only once the pointer rests on a name, so crossing the list changes nothing
   const look = (i: number, wait = 0) => {

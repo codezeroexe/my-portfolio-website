@@ -15,12 +15,16 @@ export const PHILOSOPHY = [
   "From there I work outward, to the last pixel. Good software is quick, quiet and clear, and nobody using it should have to think about how it was made.",
 ];
 
+/** the work Hari takes on */
+export const ROLES = ["Web design", "Full stack development", "AI development"];
+export const HIRE = "Freelance web designer, full stack developer and AI developer. Open to leadership roles too.";
+
 export const FACTS: [string, string][] = [
   ["From", "Kerala"],
   ["Based in", "Pune"],
   ["Studying", "AI and cybersecurity at Symbiosis"],
   ["Builds", "AI, web and apps"],
-  ["Status", "Open to work"],
+  ["Open to", "Freelance and leadership roles"],
 ];
 
 export const SKILLS: { name: string; line: string; tools: string[] }[] = [

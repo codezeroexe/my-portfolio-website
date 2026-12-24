@@ -32,7 +32,9 @@
           "Every step passes a gate called Strings. Looking is free. Changing, sending or deleting needs your yes."
         ]
       ],
-      "keepDescription": true
+      "keepDescription": true,
+      "scene": "orb",
+      "about": "Press a key and an orb appears. Talk to it, and it usually answers out loud in about a second. Listening, thinking and the voice all run on the Mac, with no internet. Bigger jobs go to separate Claude workers that report back when they are done. Anything that changes, sends or deletes something waits for your yes."
     },
     {
       "name": "Dithergrain",
@@ -64,7 +66,9 @@
           "A worker draws the background on the graphics chip, so the page itself stays free."
         ]
       ],
-      "keepDescription": true
+      "keepDescription": true,
+      "scene": "tabs",
+      "about": "It replaces the browser’s new tab page with a living picture. There are 19 to choose from, each drawn live in characters on the graphics chip. On top sit a clock, a search you can type into from anywhere, bookmarks and widgets for weather, tasks and focus. It is built on my own design system."
     },
     {
       "name": "Interlude",
@@ -98,7 +102,9 @@
           "Barely there",
           "It lives in the menu bar and redraws only when what it shows changes."
         ]
-      ]
+      ],
+      "scene": "dial",
+      "about": "When a Mac sits idle, Interlude turns it into a display you can read from across the room. Eight glass widgets cover the time, weather, calendar, reminders and music, and you place and size them yourself. Music and night each get their own layout. Move the mouse and your Mac is back."
     },
     {
       "name": "Ostra",
@@ -131,7 +137,9 @@
           "The books, the backups and an optional PIN lock all live on the computer."
         ]
       ],
-      "keepDescription": true
+      "keepDescription": true,
+      "scene": "cube",
+      "about": "A full double-entry accounting app for one person’s money. Every entry has to balance, cancelled entries stay on record, and a closed year is locked. The ledger, trial balance and other reports export to Excel and PDF, and the books are backed up daily. The books never leave the computer."
     },
     {
       "name": "Rabbithole",
