@@ -37,7 +37,7 @@ export const SKILLS: { name: string; line: string; tools: string[] }[] = [
   {
     name: "Apps",
     line: "Beautiful apps for desktop and mobile.",
-    tools: ["Swift", "SwiftUI", "Kotlin", "Electron"],
+    tools: ["Swift", "SwiftUI", "Kotlin", "Flutter", "Dart", "Electron"],
   },
   {
     name: "Back end",
