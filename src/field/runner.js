@@ -8,16 +8,16 @@ import { Field, SCENES } from "./engine.js";
 
 // how each scene likes to be shown; a page can override any of it
 const LOOK = {
-  hole: { veil: 0.82, clear: -0.06, fx: 0.715, fy: 0.45, fyNarrow: 0.36 },
+  hole: { zoom: 0.92, veil: 0.82, clear: -0.06, fx: 0.715, fy: 0.45, fyNarrow: 0.36 },
   cells: { veil: 0 },
   dawn: { veil: 0.3, clear: -0.22, fx: 0.62, fy: 0.5, fyNarrow: 0.36 },
-  core: { veil: 0.9, clear: 0.05, fx: 0.76, fy: 0.5 },
-  pulsar: { veil: 0.5, fx: 0.56, fy: 0.47, fyNarrow: 0.3 },
-  web: { veil: 1, clear: 0.1, fx: 0.74, fy: 0.5, fyNarrow: 0.21, narrow: [0.66, 0.82] },
-  prism: { veil: 0.6, fx: 0.71, fy: 0.5 },
-  gimbal: { veil: 0.6, fx: 0.71, fy: 0.5 },
-  ribbon: { veil: 0.6, fx: 0.7, fy: 0.5 },
-  slices: { veil: 0.6, fx: 0.71, fy: 0.5 },
+  core: { zoom: 0.78, veil: 0.9, clear: 0.05, fx: 0.76, fy: 0.5 },
+  pulsar: { zoom: 0.72, veil: 0.5, fx: 0.56, fy: 0.47, fyNarrow: 0.22 },
+  web: { zoom: 0.8, veil: 1, clear: 0.1, fx: 0.74, fy: 0.5, fyNarrow: 0.18, narrow: [0.66, 0.82] },
+  prism: { zoom: 0.68, veil: 0.6, fx: 0.71, fy: 0.5 },
+  gimbal: { zoom: 0.72, veil: 0.6, fx: 0.71, fy: 0.5 },
+  ribbon: { zoom: 0.72, veil: 0.6, fx: 0.7, fy: 0.5 },
+  slices: { zoom: 0.72, veil: 0.6, fx: 0.71, fy: 0.5 },
 };
 const LEAVE = 260;
 const FRAME = 1000 / 30;
@@ -57,6 +57,8 @@ export function createRunner(canvas, ready) {
     field.fy = narrow ? (look.fyNarrow ?? 0.27) : (look.fy ?? 0.48);
     const clear = (look.clear ?? 0) + (size.w < 1200 ? 0.12 : 0);
     field.veil = narrow ? [1, ...(look.narrow ?? [0.48, 0.68]), look.veil] : [0, 0.22 + clear, 0.6 + clear, look.veil];
+    // on a phone a whole scene has to fit across the screen
+    field.zoom = size.w < 760 ? (look.zoom ?? 1) : 1;
     field.edge = look.veil > 0.5 ? 0.85 : 0.4;
     if (now.word) field.word = now.word;
     field.full = now.full ? 1 : 0;

@@ -239,6 +239,9 @@ export var Field = class {
     this.state()?.prep?.(this);
   }
   click(x, y) {
+    // a zoomed scene is pressed in its own coordinates
+    const z = this.zoom || 1, cx = this.focusX() * this.W, cy = this.focusY() * this.H;
+    if (z !== 1) [x, y] = [cx + (x - cx) / z, cy + (y - cy) / z];
     this.press.push({ x, y, t: 0, r: Math.random() });
     if (this.press.length > 6) this.press.shift();
     this.state()?.press?.(x, y, this);
@@ -290,6 +293,7 @@ export var Field = class {
       FY: this.focusY() * this.H,
       VL: this.veil,
       VE: this.edge,
+      ZM: this.zoom || 1,
       SIDE: side,
       C: opt.cell,
       PX: cell,

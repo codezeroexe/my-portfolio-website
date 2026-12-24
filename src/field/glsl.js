@@ -42,10 +42,10 @@ float k=h1(c+53);s+=f*INK*(.7+.3*k);}
 float bayer(ivec2 p){int x=p.x&7,y=p.y&7,v=0;x^=y;v=((x&1)<<5)|((y&1)<<4)|((x&2)<<2)|((y&2)<<1)|((x&4)>>1)|((y&4)>>2);return (float(v)+.5)/64.;}
 `;
 export var MAIN = `
-uniform vec4 VL;uniform float VE;out vec4 o;
+uniform vec4 VL;uniform float VE,ZM;out vec4 o;
 // the field steps back where the page's words are: VL is (0 across | 1 down, from, to, how much); VE is the same for the bars at the top and bottom
 float veil(vec2 p){float u=VL.x<.5?(SIDE<0.?1.-p.x/R.x:p.x/R.x):1.-p.y/R.y;return (1.-VL.w*(1.-ss(VL.y,VL.z,u)))*(1.-VE*(1.-ss(24.,120.,min(p.y,R.y-p.y))));}
-void main(){vec2 p=vec2(gl_FragCoord.x,gl_FragCoord.y)*PX;o=scene(p);if(!(o.r+o.g+o.b<1e6))o=vec4(0.);o.rgb=clamp(o.rgb,0.,60.);o.rgb*=veil(p);o.a/=255.;
+void main(){vec2 p=vec2(gl_FragCoord.x,gl_FragCoord.y)*PX;o=scene(ZM==1.?p:vec2(FX,FY)+(p-vec2(FX,FY))/ZM);if(!(o.r+o.g+o.b<1e6))o=vec4(0.);o.rgb=clamp(o.rgb,0.,60.);o.rgb*=veil(p);o.a/=255.;
 #ifdef PACK
  o.rgb=sqrt(o.rgb/16.);
 #endif

@@ -58,6 +58,11 @@ export function WorkList({ projects }: { projects: Project[] }) {
                   <DitherText>{x.name}</DitherText>
                 </span>
               </ViewTransition>
+              {/* a phone has no pointer to rest on a name, so each row says what it is */}
+              <span className="dg-row-line">{x.line ?? x.description}</span>
+              <span className="dg-row-arrow">
+                <Arrow />
+              </span>
             </Link>
           </li>
         ))}
