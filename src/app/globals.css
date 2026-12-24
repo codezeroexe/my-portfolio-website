@@ -322,6 +322,38 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 .dg-roles { margin-top: min(40px, 4dvh); font-size: clamp(24px, 2.7vw, 44px); line-height: 1.28; font-weight: 550; letter-spacing: -0.035em; }
 
+.dg-roles li { width: fit-content; }
+
+/* ── what Hari can be hired for ─────────────────────────── */
+.dg-hire { display: grid; gap: 26px; padding-top: 110px; padding-bottom: 8px; scroll-margin-top: 0; }
+.dg-hire > .dg-section:not(:first-child) { margin-top: 44px; }
+.dg-offer, .dg-open { display: grid; background: rgb(8 8 8 / 0.72); }
+.dg-offer h3, .dg-open dt { font-size: 24px; line-height: 30px; font-weight: 550; letter-spacing: -0.03em; }
+.dg-offer p, .dg-open dd { margin-top: 8px; font-size: 17px; line-height: 25px; letter-spacing: -0.01em; color: var(--quiet); text-wrap: pretty; }
+.dg-offer ul { margin-top: 22px; }
+.dg-offer li { padding-block: 11px; border-top: 1px solid var(--line); font-size: 17px; line-height: 24px; letter-spacing: -0.01em; }
+.dg-offer > *, .dg-open > * { padding: 26px 24px; }
+.dg-offer > *, .dg-open > * { min-width: 0; }
+.dg-offer li:last-child { padding-bottom: 0; }
+@media (max-width: 759px) {
+  .dg-contact-mail .dg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .dg-hire { gap: 14px; padding-top: 72px; }
+  .dg-hire > .dg-section:not(:first-child) { margin-top: 26px; }
+  .dg-offer > * + *, .dg-open > * + * { border-top: 1px solid var(--line); }
+  .dg-offer > *, .dg-open > * { padding: 16px; }
+  .dg-offer h3, .dg-open dt { font-size: 18px; line-height: 24px; }
+  .dg-offer p, .dg-open dd { margin-top: 4px; font-size: 14px; line-height: 21px; }
+  .dg-offer ul { margin-top: 12px; }
+  .dg-offer li { padding-block: 7px; font-size: 14px; line-height: 20px; }
+}
+@media (min-width: 760px) {
+  .dg-offer { grid-template-columns: repeat(3, 1fr); }
+  .dg-offer > * { display: grid; grid-template-rows: subgrid; grid-row: span 3; }
+  .dg-offer { row-gap: 0; }
+  .dg-open { grid-template-columns: repeat(4, 1fr); }
+  .dg-offer > * + *, .dg-open > * + * { border-left: 1px solid var(--line); }
+}
+
 /* ── contact: the words, the address across the foot, and the links up the side ── */
 .dg-mail { padding: 0; align-items: baseline; font-size: clamp(27px, 4.6vw, 76px); line-height: 1.15; font-weight: 500; letter-spacing: -0.05em; }
 .dg-mail .dg-swap { margin: 0; font-size: 16px; letter-spacing: 0; }

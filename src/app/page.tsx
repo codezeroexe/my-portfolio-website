@@ -33,6 +33,9 @@ export default function Home() {
             <DitherText>Let’s build it.</DitherText>
           </h2>
           <p className="dg-lead mt-5 max-w-lg">{HIRE}</p>
+          <Link href="/contact#hire" className="dg-btn mt-5">
+            <span>What I can do</span>
+          </Link>
         </div>
         <footer className="dg-pane dg-end-bar">
           <div className="dg-bar">
