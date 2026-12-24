@@ -18,7 +18,7 @@ export default function Home() {
         <Set at={2} as="p" className="dg-lead dg-tag mt-6">
           {TAGLINE}
         </Set>
-        <Set at={3} className="mt-7 flex flex-wrap gap-x-6 gap-y-1">
+        <Set at={3} className="dg-cta mt-7 flex flex-wrap gap-x-6 gap-y-1">
           <Link href="/work" className="dg-btn" data-main>
             <span>See the work</span>
           </Link>
