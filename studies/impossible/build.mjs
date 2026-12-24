@@ -1,30 +1,19 @@
-// npx -p esbuild node build.mjs is not enough: run `npm i --no-save esbuild`, then `node studies/impossible/build.mjs`
+// `npm i --no-save esbuild && node studies/impossible/build.mjs` writes study.html
 import { build } from "esbuild";
 import { writeFileSync } from "node:fs";
-const out = await build({ entryPoints: [new URL("main.js", import.meta.url).pathname], bundle: true, write: false, format: "iife", minify: true });
-const cards = [
-  ["triangle", "Penrose triangle", "Each corner is a right angle. Click to turn it and see the gap."],
-  ["stairs", "Penrose stairs", "The red step only ever climbs. Click to see where it breaks."],
-  ["cube", "Impossible cube", "Two far edges pass in front. Click to turn it."],
-  ["trident", "Blivet", "Three prongs, two arms. Click to cover one end."],
-  ["mobius", "Möbius strip", "One side, one edge. Click to cut it down the middle."],
-  ["klein", "Klein bottle", "No inside. Click to split it into two Möbius halves."],
-  ["tesseract", "Tesseract", "A cube in four dimensions. Click for a second rotation."],
-  ["lorenz", "Lorenz attractor", "Two starts 0.001 apart drift away. Click to jump ahead."],
-  ["trefoil", "Trefoil knot", "A loop that cannot be untied. Click to thin it."],
-  ["hopf", "Hopf fibration", "Every circle links every other once. Click to make them breathe."],
-  ["menger", "Menger sponge", "Endless surface, no volume. Click to carve deeper."],
-  ["gyroid", "Gyroid", "A surface splitting space into two mazes. Click to thicken it."],
-  ["horn", "Gabriel’s horn", "Finite volume, infinite surface. Click to narrow it."],
-  ["tiling", "Penrose tiling", "Two tiles that never repeat. Click to swap the red."],
-  ["pendulum", "Double pendulum", "Two near-identical starts part ways. Click to restart."],
-];
-writeFileSync(new URL("study.html", import.meta.url), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Impossible shapes study</title><meta name="claude:search" content="Fifteen animated impossible shapes and scientific objects drawn in white, red and black ordered dots. Click a shape to change it. Includes the Penrose triangle, Mobius strip, Klein bottle and tesseract."><style>
-body{margin:0;background:#000;color:#ededed;font:15px/1.5 system-ui,sans-serif;padding:24px}
-h1{font-size:20px;font-weight:600;margin:0 0 20px}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:24px}
-figure{margin:0}canvas{display:block;width:100%;aspect-ratio:1;background:#000;border:1px solid #222;cursor:pointer}
-h2{font-size:15px;margin:10px 0 0;font-weight:600}p{margin:0;color:#999}
-</style></head><body><h1>Impossible shapes study</h1><main>
-${cards.map(([k, n, d]) => `<figure data-scene="${k}"><canvas aria-label="${n}"></canvas><h2>${n}</h2><p>${d}</p></figure>`).join("\n")}
-</main><script>${out.outputFiles[0].text}</script></body></html>`);
+const out = await build({ entryPoints: [new URL("main.js", import.meta.url).pathname], bundle: true, write: false, format: "iife" });
+writeFileSync(new URL("study.html", import.meta.url), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Impossible shapes study</title>
+<meta name="claude:search" content="Full-screen website hero visuals in white, red and black dots, built from science: a hydrogen orbital, bent spacetime, a Mobius strip, a Penrose triangle and a tesseract. Move, drag and click to change them.">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#ededed;font:14px system-ui,sans-serif;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header{position:fixed;left:6vw;top:50%;transform:translateY(-50%);max-width:30vw;pointer-events:none}
+h1{font:400 clamp(72px,11vw,170px)/1 Georgia,serif;margin:0 0 16px}header p{margin:0;font-size:clamp(16px,1.6vw,22px);line-height:1.4}
+#note{position:fixed;left:16px;right:16px;bottom:62px;text-align:center;color:#999;margin:0;pointer-events:none}
+nav{position:fixed;left:0;right:0;bottom:16px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px}
+button{font:12px ui-monospace,monospace;color:#999;background:#000;border:1px solid #2a2a2a;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{color:#fff;border-color:#f5141d}
+@media(max-aspect-ratio:9/10){header{top:24px;transform:none;max-width:none;right:6vw}#note{bottom:100px}}
+</style></head><body><canvas aria-label="Visual"></canvas>
+<header><h1>Hari</h1><p>Intelligent software, from the model to the last pixel.</p></header><p id="note"></p><nav></nav>
+<script>${out.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script></body></html>`);
