@@ -50,5 +50,5 @@ export const pin = (i: number) => send?.({ type: "pin", i });
 export const press = (x: number, y: number) => send?.({ type: "press", x, y });
 
 /** the visual belongs to the place in the list, not to the project; a fifth starts again */
-const SLOTS = ["prism", "gimbal", "ribbon", "slices"];
+const SLOTS = ["prism", "gimbal", "ribbon", "cube"];
 export const slotView = (i: number): View => ({ scene: SLOTS[i % SLOTS.length] });

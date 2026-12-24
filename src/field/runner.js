@@ -17,7 +17,7 @@ const LOOK = {
   prism: { zoom: 0.68, veil: 0.6, fx: 0.71, fy: 0.5 },
   gimbal: { zoom: 0.72, veil: 0.6, fx: 0.71, fy: 0.5 },
   ribbon: { zoom: 0.72, veil: 0.6, fx: 0.7, fy: 0.5 },
-  slices: { zoom: 0.72, veil: 0.6, fx: 0.71, fy: 0.5 },
+  cube: { zoom: 0.72, veil: 0.6, fx: 0.71, fy: 0.5 },
 };
 const LEAVE = 260;
 const FRAME = 1000 / 30;
