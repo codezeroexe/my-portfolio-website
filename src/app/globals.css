@@ -373,11 +373,15 @@ main { flex: 1; display: flex; flex-direction: column; }
 
 /* ── from page to page: the field runs on, a project's name travels ── */
 ::view-transition { pointer-events: none; }
-::view-transition-old(field), ::view-transition-old(header) { display: none; }
-::view-transition-new(field), ::view-transition-new(header) { animation: none; }
+::view-transition-old(field), ::view-transition-old(header), ::view-transition-old(passage) { display: none; }
+::view-transition-new(field), ::view-transition-new(header), ::view-transition-new(passage) { animation: none; }
+::view-transition-group(passage) { animation: none; }
+.dg-passage { position: fixed; top: 0; left: 0; z-index: 15; pointer-events: none; image-rendering: pixelated; view-transition-name: passage; }
+.dg-passage[hidden] { display: none; }
 ::view-transition-group(.dg-name) { animation-duration: 320ms; animation-timing-function: var(--ease); }
 ::view-transition-old(.dg-page) { animation: 110ms ease-out both dg-out; }
 ::view-transition-new(.dg-page) { animation: none; }
+[data-covered]::view-transition-old(.dg-page) { display: none; }
 @keyframes dg-out { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
