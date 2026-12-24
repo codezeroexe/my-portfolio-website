@@ -60,7 +60,14 @@ export const pin = (i: number) => send?.({ type: "pin", i });
 export const press = (x: number, y: number) => send?.({ type: "press", x, y });
 
 /** scenes drawn for one project; it asks for its own by name in projects.json */
-const OWN = ["orb", "tabs", "dial", "cube"];
+const OWN = ["shells", "split", "loop", "maze", "plates", "strands", "halves", "pair", "cube"];
+/** prototype only: the directions to choose from, by repo. Goes away with the choice. */
+export const LOOKS: Record<string, string[]> = {
+  ultron: ["shells", "split"],
+  dithergrain: ["loop", "maze"],
+  interlude: ["plates", "strands"],
+  ostra: ["halves", "pair", "cube"],
+};
 /** any other project gets the visual of its place in the list; a fifth starts again */
 const SLOTS = ["prism", "gimbal", "ribbon", "cube"];
 export const projectView = (p: { scene?: string }, i: number): View => ({

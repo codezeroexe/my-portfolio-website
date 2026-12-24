@@ -7,6 +7,7 @@ import { Arrow } from "@/components/dg/arrow";
 import { DitherText } from "@/components/dg/dither-text";
 import { Rise } from "@/components/dg/rise";
 import { Steps } from "@/components/dg/steps";
+import { LOOKS, show } from "@/components/field/client";
 import { repoUrl, type Project } from "@/lib/projects";
 
 type View = "idea" | "how";
@@ -14,6 +15,7 @@ type View = "idea" | "how";
 /** one project, one screen. Views it has no content for are not offered. */
 export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: number; count: number; prev?: Project; next?: Project }) {
   const [view, setView] = useState<View>("idea");
+  const [look, setLook] = useState(p.scene);
   const router = useRouter();
   const views: [View, string][] = [["idea", "The idea"]];
   if (p.points?.length) views.push(["how", "How it works"]);
@@ -89,6 +91,24 @@ export function ProjectRoom({ p, at, count, prev, next }: { p: Project; at: numb
                 <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)}>
                   <Rise on={v === view} />
                   <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {LOOKS[p.repo] && (
+            <div role="group" aria-label="Visual to compare" className="dg-switch">
+              {LOOKS[p.repo].map((scene, i) => (
+                <button
+                  key={scene}
+                  type="button"
+                  aria-pressed={scene === look}
+                  onClick={() => {
+                    setLook(scene);
+                    show({ scene });
+                  }}
+                >
+                  <Rise on={scene === look} />
+                  <span>Visual {i + 1}</span>
                 </button>
               ))}
             </div>
