@@ -2,20 +2,22 @@
 
 import { useEffect, useRef } from "react";
 import { NAME } from "@/lib/site";
-import { calm, INK, pool, RED, threshold, ticker } from "./grain";
+import { calm, INK, RED, threshold, ticker } from "./grain";
 import { drawSign } from "./sign";
 
 // in heights of the mark
-const TYPE = 0.84, TRACK = -0.045, GAP = 0.24, WIDTH = 2.94;
-const FULL = Math.PI * 2, HOP = 4.4; // how hard a letter is thrown, in heights a second
+const TYPE = 0.84, TRACK = -0.045, GAP = 0.24, WIDTH = 2.94, FOOT = 0.81, MIDDLE = 0.51, HALF = 0.35;
+const LAG = 0.075; // seconds from one part to the next
+
+/** something that turns in quarters: it is pushed to a new goal, and lands on it without a bounce */
+type Turn = { at: number; speed: number; goal: number; wait: number; due: number };
+const still = (): Turn => ({ at: 0, speed: 0, goal: 0, wait: 0, due: 0 });
 
 /**
- * The slashed zero and the name, both thinning into grain. The pointer whips
- * the stroke round, which overshoots and swings back. The gust from it runs
- * through the name: each letter is thrown up, blown to red grain and lands
- * again. While the pointer stays, red follows it over the letters, the grain
- * at their foot laps like water, and a quick move throws them once more. The
- * sign itself stays white.
+ * The slashed zero and the name, both thinning into grain. Under the pointer
+ * the ring spins about its own stroke, like a coin, and the letters roll over
+ * one after another as blocks do, with every other face red. A letter that the
+ * pointer crosses rolls again. All of it comes to rest white.
  */
 export function Wordmark() {
   const box = useRef<HTMLCanvasElement>(null);
@@ -23,136 +25,123 @@ export function Wordmark() {
     const el = box.current, link = el?.closest("a");
     if (!el || !link) return;
     const ctx = el.getContext("2d")!;
-    const layer = document.createElement("canvas"), c = layer.getContext("2d")!;
     const word = document.createElement("canvas"), k = word.getContext("2d")!;
-    const spot = pool();
-    const letters = [...NAME].map(() => ({ x: 0, w: 0, y: 0, v: 0 }));
-    let cell = 2, time = 0, over = false;
-    let turn = 0, spin = 0, goal = 0; // of the stroke
-    let gust = 9, way = 1, swell = 0; // where the gust is (0 to 1 is the name), its direction, how much the grain laps
+    const layer = document.createElement("canvas"), c = layer.getContext("2d")!;
+    const cut = document.createElement("canvas"), g = cut.getContext("2d")!;
+    const rows: [number, number, number, number][] = []; // on the canvas, in the type, its width, its height
+    const ring = still(), letters = [...NAME].map(() => ({ ...still(), x: 0, w: 0 }));
+    const parts: Turn[] = [ring, ...letters];
+    let cell = 2;
 
-    const throwLetter = (l: (typeof letters)[number], by: number) => {
-      if (l.y > -0.05) l.v = Math.min(l.v, -by);
-    };
     const step = (dt: number) => {
-      time += dt;
-      spin += ((goal - turn) * 62 - spin * 8.5) * dt;
-      turn += spin * dt;
-      const before = gust;
-      gust = Math.min(9, gust + dt * 1.9);
-      let busy = Math.abs(goal - turn) > 0.004 || Math.abs(spin) > 0.02 || gust < 1.6;
+      let busy = false;
+      for (const t of parts) {
+        if (t.due) {
+          t.wait -= dt;
+          if (t.wait <= 0) {
+            t.goal += t.due;
+            t.due = 0;
+          }
+        }
+        t.speed += ((t.goal - t.at) * 62 - t.speed * 15.2) * dt;
+        t.at += t.speed * dt;
+        if (!t.due && Math.abs(t.goal - t.at) < 0.002 && Math.abs(t.speed) < 0.02) t.at = t.goal = t.speed = 0;
+        else busy = true;
+      }
+      return busy;
+    };
+
+    /** the type, once: the rolling letters are cut from it row by row */
+    const set = () => {
+      const h = el.height, size = h * TYPE;
+      word.width = layer.width = el.width;
+      word.height = layer.height = h;
+      k.font = `600 ${size}px Geist, system-ui, sans-serif`;
+      let x = h * (1 + GAP);
       letters.forEach((l, i) => {
-        const at = (i + 0.5) / letters.length, meets = way > 0 ? at : 1 - at;
-        if (before < meets && gust >= meets) throwLetter(l, HOP);
-        l.v += (-l.y * 420 - l.v * 15) * dt;
-        l.y += l.v * dt;
-        busy ||= Math.abs(l.y) > 0.004 || Math.abs(l.v) > 0.05;
+        l.x = x;
+        l.w = k.measureText(NAME[i]).width;
+        k.fillText(NAME[i], x, h * FOOT);
+        x += l.w + size * TRACK;
       });
-      swell += ((over ? 1 : 0) - swell) * (1 - Math.exp(-dt * 5));
-      const moved = spot.step(dt);
-      return busy || moved || over || swell > 0.01;
     };
 
     const draw = (dt: number) => {
       const w = el.width, h = el.height;
-      if (!h) return false;
+      if (!h || !word.height) return false;
       // short steps, so that the springs hold on a slow screen
       let busy = false;
       for (let left = dt; left > 0; left -= 1 / 120) busy = step(Math.min(left, 1 / 120));
-      if (!busy) {
-        turn = goal = spin = swell = 0;
-        letters.forEach((l) => (l.y = l.v = 0));
-      }
       ctx.clearRect(0, 0, w, h);
-      drawSign(ctx, 0, 0, h, turn, cell);
+      drawSign(ctx, 0, 0, h, 0, cell, INK, Math.cos((ring.at * Math.PI) / 2));
 
-      const size = h * TYPE, foot = h * 0.81, left = h * (1 + GAP);
-      layer.width = word.width = w;
-      layer.height = word.height = h;
-      k.font = `600 ${size}px Geist, system-ui, sans-serif`;
-      let x0 = left;
-      letters.forEach((l, i) => {
-        l.x = x0;
-        l.w = k.measureText(NAME[i]).width;
-        k.fillText(NAME[i], x0, foot + l.y * h);
-        x0 += l.w + size * TRACK;
-      });
-
-      const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell), from = Math.floor(left / cell) - 2;
-      const wide = w - left;
-      for (let x = from; x < cols; x++) {
-        const u = (x * cell - left) / wide, s = way > 0 ? u : 1 - u;
-        // behind its front the gust leaves red, then nothing much, then the letter again
-        const d = gust - s, blown = d > 0 && d < 0.75 ? Math.sin((d / 0.75) * Math.PI) : 0;
-        const lap = swell * (0.2 * Math.sin(u * 7 - time * 4.6) + 0.12 * Math.sin(u * 15 + time * 3.1));
-        for (let y = 0; y < rows; y++) {
-          const t = threshold(x, y), v = (foot - y * cell) / (size * 0.71);
-          if (0.36 + 1.5 * v + lap - blown * 1.05 * (1.15 - 0.5 * v) < t) continue;
-          c.fillStyle = blown * 1.5 > t || spot.light(x, y) > t ? RED : INK;
-          c.fillRect(x * cell, y * cell, cell, cell);
+      const mid = h * MIDDLE, half = h * HALF, size = h * TYPE;
+      for (const l of letters) {
+        const q = Math.floor(l.at), a = ((l.at - q) * Math.PI) / 2, cos = Math.cos(a), sin = Math.sin(a);
+        c.clearRect(0, 0, w, h);
+        c.globalCompositeOperation = "source-over";
+        // a block seen from the front: the face that leaves goes up, the next one follows from below
+        for (let j = 0; j * cell < h; j++) {
+          const y = (j * cell + cell / 2 - mid) / half, next = y > cos - sin;
+          const v = next ? (y - cos) / Math.max(sin, 1e-4) : (y + sin) / Math.max(cos, 1e-4);
+          if (sin && Math.abs(v) > 1) continue;
+          const near = next ? sin - v * cos : v * sin + cos, lit = next ? sin : cos;
+          const red = ((next ? q + 1 : q) & 1) !== 0;
+          const rise = (h * FOOT - (mid + v * half)) / (size * 0.71); // up the letter, 0 at its foot
+          const tone = 0.36 + 1.5 * rise - (1 - lit) * 0.9;
+          c.fillStyle = red ? RED : INK;
+          const from = Math.floor((l.x - size * 0.1) / cell), to = Math.ceil((l.x + l.w + size * 0.1) / cell);
+          for (let i = from; i < to; i++) if (tone > threshold(i, j)) c.fillRect(i * cell, j * cell, cell, cell);
+          rows.push([j * cell, mid + v * half, 1 / (1 + (1 - near) * 0.16), next ? sin : cos]);
         }
+        // cut the grain to the letter, each row where the block has carried it
+        g.clearRect(0, 0, w, h);
+        for (const [y, src, wide, tall] of rows) {
+          const cx = l.x + l.w / 2;
+          for (let o = 0; o < cell; o++) {
+            const s = sin ? src + (o - (cell - 1) / 2) / Math.max(tall, 0.05) : y + o;
+            if (s < 0 || s >= h - 1) continue;
+            g.drawImage(word, l.x, s, l.w, 1, cx - (l.w * wide) / 2, y + o, l.w * wide, 1);
+          }
+        }
+        rows.length = 0;
+        c.globalCompositeOperation = "destination-in";
+        c.drawImage(cut, 0, 0);
+        ctx.drawImage(layer, 0, 0);
       }
-      // cut to the letters
-      c.globalCompositeOperation = "destination-in";
-      c.drawImage(word, 0, 0);
-      c.globalCompositeOperation = "source-over";
-      ctx.drawImage(layer, 0, 0);
       return busy;
     };
 
     const run = ticker(draw);
     const fit = () => {
       const dpr = Math.min(3, devicePixelRatio || 1);
-      el.width = Math.round(el.clientWidth * dpr);
-      el.height = Math.round(el.clientHeight * dpr);
+      el.width = cut.width = Math.round(el.clientWidth * dpr);
+      el.height = cut.height = Math.round(el.clientHeight * dpr);
       cell = Math.max(1, Math.round(1.1 * dpr));
-      spot.soft((el.height / cell) * 0.35);
+      set();
       draw(0);
     };
-    const play = (dir = 1) => {
+    /** asks a part for some more quarters, unless it is already on its way */
+    const push = (t: Turn, quarters: number, wait = 0) => {
+      if (t.due || Math.abs(t.goal - t.at) > 0.25) return;
+      t.due = quarters;
+      t.wait = wait;
+    };
+    const play = () => {
       if (calm()) return;
-      if (gust > 1) {
-        way = dir;
-        gust = -0.12;
-        goal += FULL * dir;
-      }
+      parts.forEach((t, i) => push(t, 4, i * LAG));
       run.start();
     };
-
-    let lastX = 0, lastAt = 0;
-    const cellOf = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect();
-      return [((e.clientX - r.left) / r.width) * (el.width / cell), ((e.clientY - r.top) / r.height) * (el.height / cell)] as const;
-    };
-    const enter = (e: PointerEvent) => {
-      if (calm()) return;
-      const r = el.getBoundingClientRect();
-      over = e.pointerType === "mouse";
-      lastX = e.clientX;
-      lastAt = e.timeStamp;
-      play(e.clientX > r.left + r.width / 2 ? -1 : 1);
-    };
+    let last = -1;
     const move = (e: PointerEvent) => {
       if (calm() || e.pointerType !== "mouse") return;
-      const [x, y] = cellOf(e);
-      spot.aim(x, y, (el.height / cell) * 0.62);
-      const speed = (e.clientX - lastX) / Math.max(8, e.timeStamp - lastAt); // css px a millisecond
-      lastX = e.clientX;
-      lastAt = e.timeStamp;
-      spin += Math.max(-3, Math.min(3, speed * 2.4));
-      if (gust > 1 && Math.abs(speed) > 0.35)
-        for (const l of letters) if (x * cell > l.x && x * cell < l.x + l.w) throwLetter(l, Math.min(HOP, Math.abs(speed) * 2.6));
-      run.start();
-    };
-    const leave = () => {
-      over = false;
-      spot.close();
-    };
-    const press = () => {
-      if (calm()) return;
-      spin += 14 * way;
-      letters.forEach((l) => throwLetter(l, HOP * 0.8));
-      run.start();
+      const r = el.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * el.width;
+      const on = x < el.height ? 0 : letters.findIndex((l) => x >= l.x && x < l.x + l.w) + 1 || -1;
+      if (on !== last && on >= 0) {
+        push(parts[on], on ? 2 : 4);
+        run.start();
+      }
+      last = on;
     };
     const focus = () => link.matches(":focus-visible") && play();
 
@@ -164,19 +153,15 @@ export function Wordmark() {
     }, () => {});
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    link.addEventListener("pointerenter", enter);
+    link.addEventListener("pointerenter", play);
     link.addEventListener("pointermove", move);
-    link.addEventListener("pointerleave", leave);
-    link.addEventListener("pointerdown", press);
     link.addEventListener("focus", focus);
     return () => {
       gone = true;
       ro.disconnect();
       run.stop();
-      link.removeEventListener("pointerenter", enter);
+      link.removeEventListener("pointerenter", play);
       link.removeEventListener("pointermove", move);
-      link.removeEventListener("pointerleave", leave);
-      link.removeEventListener("pointerdown", press);
       link.removeEventListener("focus", focus);
     };
   }, []);

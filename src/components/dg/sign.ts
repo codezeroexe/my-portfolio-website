@@ -8,7 +8,7 @@ const TILT = Math.PI / 4; // of the stroke, from upright
  * grain. `turn` is the stroke's own, in radians; `cell` is the size of the
  * grain in pixels, 0 for none.
  */
-export function drawSign(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, turn = 0, cell = 0, ink = INK) {
+export function drawSign(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, turn = 0, cell = 0, ink = INK, open = 1) {
   const n = Math.ceil(size), h = size / 2;
   const layer = document.createElement("canvas");
   layer.width = layer.height = n;
@@ -20,16 +20,22 @@ export function drawSign(ctx: CanvasRenderingContext2D, x: number, y: number, si
     for (let j = 0; j * cell < n; j++)
       for (let i = 0; i * cell < n; i++) {
         const s = (((i + 0.5) * cell) / h - 1) * nx + (((j + 0.5) * cell) / h - 1) * ny;
-        if (s < 0 || 1.25 - s * 1.3 > threshold(i, j)) c.fillRect(i * cell, j * cell, cell, cell);
+        const f = open < 0 ? -s : s, dim = (1 - Math.abs(open)) * 0.55;
+        if ((f < 0 ? 1.02 : 1.25 - f * 1.3) - dim > threshold(i, j)) c.fillRect(i * cell, j * cell, cell, cell);
       }
   c.translate(h, h);
   c.scale(h, h);
+  // turned about the stroke, the ring narrows across it
+  c.save();
+  c.rotate(a);
+  c.scale(Math.max(0.001, Math.abs(open)), 1);
   const ring = new Path2D();
   ring.arc(0, 0, 0.76, 0, Math.PI * 2);
   ring.moveTo(0.54, 0);
   ring.arc(0, 0, 0.54, 0, Math.PI * 2);
   c.globalCompositeOperation = "destination-in";
   c.fill(ring, "evenodd");
+  c.restore();
   c.rotate(a);
   c.globalCompositeOperation = "destination-out";
   c.fillRect(-0.2, -1.5, 0.4, 3);
