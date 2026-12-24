@@ -22,7 +22,7 @@ const LOOK = {
 const LEAVE = 260;
 const FRAME = 1000 / 30;
 
-export function createRunner(canvas, ready) {
+export function createRunner(canvas, ready, shown) {
   const field = new Field(canvas);
   const raf = globalThis.requestAnimationFrame ?? ((f) => setTimeout(() => f(performance.now()), 16));
   let size = { w: 1, h: 1, dpr: 1 };
@@ -40,6 +40,7 @@ export function createRunner(canvas, ready) {
   let dimTo = 0;
   let knobTo = 0.5;
   let warmed = false;
+  let tell = false; // somebody waits for the new scene to be seen
 
   const scene = (v) => (v && v.scene in SCENES ? v.scene : "hole");
 
@@ -94,6 +95,8 @@ export function createRunner(canvas, ready) {
     field.veil = v;
     ready?.();
     ready = null;
+    if (tell) shown?.();
+    tell = false;
   }
   function warm() {
     // compile the other scenes one by one while nothing else is going on
@@ -156,13 +159,14 @@ export function createRunner(canvas, ready) {
     },
     show(m) {
       const v = m.view;
+      tell ||= !!m.cut;
       if (now && scene(now) === scene(v) && now.word === v.word && !next) {
         now = v;
         lay();
         if (still) once();
         return;
       }
-      if (!now || still) {
+      if (!now || still || m.cut) {
         begin(v);
         return wake();
       }

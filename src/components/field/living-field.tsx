@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { connect, press, scrolledTo, touched } from "./client";
+import { connect, press, scrolledTo, shown, touched } from "./client";
 
 const CONTROL = "a, button, input, textarea, select, label, [data-ui]";
 
@@ -50,7 +50,9 @@ export function LivingField() {
       if (data === "no-webgl") {
         canvas.remove();
         el.dataset.off = "";
-      } else el.dataset.on = "";
+        connect(null);
+      } else if (data === "shown") shown();
+      else el.dataset.on = "";
     };
 
     // a press on the open field reaches the scene; nothing follows the pointer

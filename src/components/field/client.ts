@@ -23,6 +23,8 @@ let send: ((m: Record<string, unknown>) => void) | null = null;
 let wanted: View | null = null;
 let scrolled = 0;
 let from: [number, number] | null = null;
+let cut = false;
+let waiting = false;
 
 export function connect(fn: typeof send) {
   send = fn;
@@ -33,9 +35,17 @@ export function connect(fn: typeof send) {
 export function touched(x: number, y: number) {
   from = [x, y];
 }
+/** while the screen is covered the next scene starts at once, with nobody to see the old one leave */
+export const covered = (on: boolean) => {
+  cut = on;
+  waiting = on && !!send;
+};
+/** the new scene has been drawn */
+export const shown = () => void (waiting = false);
+export const settled = () => !waiting;
 export function show(view: View) {
   wanted = view;
-  send?.({ type: "show", view, from });
+  send?.({ type: "show", view, from, cut });
   from = null;
   tellDim();
 }
