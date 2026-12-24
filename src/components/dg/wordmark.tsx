@@ -9,13 +9,13 @@ import { drawSign } from "./sign";
 const TYPE = 0.84, TRACK = -0.045, GAP = 0.24, WIDTH = 2.94, FOOT = 0.81, MIDDLE = 0.51, HALF = 0.35;
 const LAG = 0.075; // seconds from one part to the next
 
-/** something that turns in quarters: it is pushed to a new goal, and lands on it without a bounce */
-type Turn = { at: number; speed: number; goal: number; wait: number; due: number };
-const still = (): Turn => ({ at: 0, speed: 0, goal: 0, wait: 0, due: 0 });
+/** something that turns in quarters: it is pushed to a new goal, and the less its drag, the more it swings past it */
+type Turn = { at: number; speed: number; goal: number; wait: number; due: number; drag: number };
+const still = (drag: number): Turn => ({ at: 0, speed: 0, goal: 0, wait: 0, due: 0, drag });
 
 /**
  * The slashed zero and the name, both thinning into grain. Under the pointer
- * the ring spins about its own stroke, like a coin, and the letters roll over
+ * the stroke whips round, overshoots and swings back, and the letters roll over
  * one after another as blocks do, with every other face red. A letter that the
  * pointer crosses rolls again. All of it comes to rest white.
  */
@@ -29,8 +29,8 @@ export function Wordmark() {
     const layer = document.createElement("canvas"), c = layer.getContext("2d")!;
     const cut = document.createElement("canvas"), g = cut.getContext("2d")!;
     const rows: [number, number, number, number][] = []; // on the canvas, in the type, its width, its height
-    const ring = still(), letters = [...NAME].map(() => ({ ...still(), x: 0, w: 0 }));
-    const parts: Turn[] = [ring, ...letters];
+    const stroke = still(8.5), letters = [...NAME].map(() => ({ ...still(15.2), x: 0, w: 0 }));
+    const parts: Turn[] = [stroke, ...letters];
     let cell = 2;
 
     const step = (dt: number) => {
@@ -43,7 +43,7 @@ export function Wordmark() {
             t.due = 0;
           }
         }
-        t.speed += ((t.goal - t.at) * 62 - t.speed * 15.2) * dt;
+        t.speed += ((t.goal - t.at) * 62 - t.speed * t.drag) * dt;
         t.at += t.speed * dt;
         if (!t.due && Math.abs(t.goal - t.at) < 0.002 && Math.abs(t.speed) < 0.02) t.at = t.goal = t.speed = 0;
         else busy = true;
@@ -73,7 +73,7 @@ export function Wordmark() {
       let busy = false;
       for (let left = dt; left > 0; left -= 1 / 120) busy = step(Math.min(left, 1 / 120));
       ctx.clearRect(0, 0, w, h);
-      drawSign(ctx, 0, 0, h, 0, cell, INK, Math.cos((ring.at * Math.PI) / 2));
+      drawSign(ctx, 0, 0, h, (stroke.at * Math.PI) / 2, cell);
 
       const mid = h * MIDDLE, half = h * HALF, size = h * TYPE;
       for (const l of letters) {
