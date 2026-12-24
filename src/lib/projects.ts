@@ -17,6 +17,8 @@ export type Project = {
   note?: string;
   /** optional extras for the redesigned pages */
   line?: string;
+  /** what it is and how it works, in a few sentences, on its own page */
+  about?: string;
   scene?: string;
   points?: [string, string][];
   image?: { src: string; alt: string };

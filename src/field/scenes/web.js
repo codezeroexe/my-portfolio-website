@@ -5,7 +5,7 @@
  */
 import { glide } from "../glide.js";
 
-const N = 24, LINKS = 44;
+const N = 27, LINKS = 48;
 const nodes = Array.from({ length: N }, (_, i) => {
   // spread evenly over a ball, a few of them pulled inward
   const y = 1 - (2 * i + 1) / N, a = i * 2.39996, r = Math.sqrt(1 - y * y), k = i % 4 === 1 ? 0.62 : 1;

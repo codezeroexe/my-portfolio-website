@@ -26,7 +26,7 @@ const isText = (v: unknown, max: number): v is string =>
 /** the optional fields: kept when valid, left out when empty */
 function extras(p: Record<string, unknown>): Partial<StoredProject> | string {
   const out: Partial<StoredProject> = {};
-  for (const [key, max] of [["line", 200], ["scene", 40], ["url", 300]] as const) {
+  for (const [key, max] of [["line", 200], ["about", 700], ["scene", 40], ["url", 300]] as const) {
     const v = p[key];
     if (v === undefined || v === "") continue;
     if (!isText(v, max)) return `${key} is too long`;

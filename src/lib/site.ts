@@ -15,12 +15,38 @@ export const PHILOSOPHY = [
   "From there I work outward, to the last pixel. Good software is quick, quiet and clear, and nobody using it should have to think about how it was made.",
 ];
 
+/** the work Hari takes on, and what each part of it covers */
+export const ROLES: { name: string; line: string; can: string[] }[] = [
+  {
+    name: "Web design",
+    line: "How a site looks, reads and moves, on a phone as much as on a desktop.",
+    can: ["Landing pages and portfolios", "Product and company sites", "Redesigns of a site you already have", "Design systems and components", "Motion, 3D and interactive visuals"],
+  },
+  {
+    name: "Full stack development",
+    line: "The whole product, from the interface to the data behind it.",
+    can: ["Web apps and dashboards", "Mac and Windows apps", "Mobile apps", "Browser extensions", "APIs and databases"],
+  },
+  {
+    name: "AI development",
+    line: "Software that listens, reads, decides and does the work.",
+    can: ["Voice assistants", "Agents that carry out tasks", "AI features in an existing product", "Language analysis", "Machine learning models"],
+  },
+];
+export const OPEN_TO: [string, string][] = [
+  ["Freelance projects", "One part of it, or all of it from the first sketch to launch."],
+  ["Developer roles", "Front end, back end, full stack, apps or AI."],
+  ["Leadership roles", "Setting the direction and leading the people who build it."],
+  ["Something else", "If it needs design, code or AI, ask me."],
+];
+export const HIRE = "I design websites, build full stack products and develop AI. Open to freelance projects, developer and leadership roles, and more.";
+
 export const FACTS: [string, string][] = [
   ["From", "Kerala"],
   ["Based in", "Pune"],
   ["Studying", "AI and cybersecurity at Symbiosis"],
   ["Builds", "AI, web and apps"],
-  ["Status", "Open to work"],
+  ["Open to", "Freelance work and roles"],
 ];
 
 export const SKILLS: { name: string; line: string; tools: string[] }[] = [
@@ -37,7 +63,7 @@ export const SKILLS: { name: string; line: string; tools: string[] }[] = [
   {
     name: "Apps",
     line: "Beautiful apps for desktop and mobile.",
-    tools: ["Swift", "SwiftUI", "Kotlin", "Electron"],
+    tools: ["Swift", "SwiftUI", "Kotlin", "Flutter", "Dart", "Electron", "Tauri"],
   },
   {
     name: "Back end",
