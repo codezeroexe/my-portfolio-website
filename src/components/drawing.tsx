@@ -4,10 +4,11 @@ import { useEffect, useRef } from "react";
 import type { Drawing as Kind, Pointer } from "@/lib/drawing-kit";
 import { VALUE_DRAWINGS } from "@/lib/drawings";
 import { OFFER_DRAWINGS } from "@/lib/offer-drawings";
+import { MORE_DRAWINGS, WORK_DRAWINGS } from "@/lib/work-drawings";
 
-const DRAWINGS = { ...VALUE_DRAWINGS, ...OFFER_DRAWINGS };
+const DRAWINGS = { ...VALUE_DRAWINGS, ...OFFER_DRAWINGS, ...WORK_DRAWINGS, ...MORE_DRAWINGS };
 
-/** One of the drawings of the front page. It runs only while it is on screen and stands still for people who turned motion off. */
+/** One of the live drawings. It runs only while it is on screen and stands still for people who turned motion off. */
 export function Drawing({ name }: { name: keyof typeof DRAWINGS }) {
   const ref = useRef<HTMLCanvasElement>(null);
 

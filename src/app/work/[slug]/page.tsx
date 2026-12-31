@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Button, Ripple } from "@/components/ui";
+import { Drawing } from "@/components/drawing";
+import { Button } from "@/components/ui";
 import { PROJECTS } from "@/lib/projects";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -23,10 +24,11 @@ export default async function Project({ params }: Props) {
 
   return (
     <>
-      <section className="stack">
-        <h1 className="n-display">{project.name}</h1>
-        <p className="n-body">{project.line}</p>
-        <Ripple className="picture" tone="ink" zoom={2} aria-hidden />
+      <section className="project-head">
+        <p className="kind">{project.kind}</p>
+        <h1 className="large">{project.name}</h1>
+        <p className="n-heading">{project.line}</p>
+        <Drawing name={project.slug} />
       </section>
 
       <section>

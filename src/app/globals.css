@@ -252,7 +252,7 @@ main:has(.opening) {
 }
 
 /* the words after the fade stand on the same lines as the pictures below them */
-main:has(.opening) {
+main:has(.opening, .works) {
   max-width: none;
 }
 
@@ -569,6 +569,166 @@ main:has(.opening) {
 @media (prefers-reduced-motion: reduce) {
   .offer {
     transition: none;
+  }
+}
+
+/* the work: the same steps as the values, one project each */
+.kind {
+  font: 500 clamp(13px, 0.95vw, 18px) / 1.4 "Geist Mono", ui-monospace, monospace;
+}
+
+.work-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 20em);
+  gap: var(--space-24) var(--space-48);
+  align-items: end;
+  justify-content: space-between;
+  width: 100vw;
+  margin: var(--space-64) calc(50% - 50vw) var(--space-48);
+  padding: 0 var(--edge);
+  font-size: clamp(18px, 1.7vw, 34px);
+}
+
+.works .value-words {
+  align-items: flex-start;
+}
+
+.works .value-words .more {
+  max-width: 32em;
+  margin-top: auto;
+  font-size: clamp(17px, 1.35vw, 27px);
+}
+
+.works .dithergrain,
+.works .ostra {
+  grid-template-columns: 60fr 40fr;
+}
+
+.works .dithergrain .drawing,
+.works .ostra .drawing {
+  order: -1;
+}
+
+.works .dithergrain .value-words,
+.works .ostra .value-words {
+  padding-inline: var(--space-32) var(--edge);
+}
+
+.works .interlude {
+  grid-template-columns: 40fr 60fr;
+}
+
+.works .ostra .value-words {
+  padding-bottom: 0;
+}
+
+.works .ostra .drawing {
+  position: relative;
+}
+
+/* four small ones, side by side; each is one link */
+.rest {
+  --high: clamp(300px, 26vw, 520px);
+}
+
+.rest .offer .drawing,
+.rest .drawing {
+  width: 32vw;
+}
+
+.rest .offer-words {
+  width: 22vw;
+  padding: var(--space-8) 0 var(--space-32) var(--space-24);
+}
+
+.rest .offer:first-child .offer-words {
+  padding-left: var(--space-24);
+}
+
+.rest .offer-words a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+}
+
+.rest .offer-words a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.rest .rabbithole {
+  color: var(--white);
+  background: var(--deep-blue);
+}
+
+.rest .zetavote {
+  color: var(--white);
+  background: var(--ink);
+}
+
+.rest .timeauction {
+  color: var(--white);
+  background: var(--red);
+}
+
+.rest .reviewlens {
+  background: var(--drafting-blue);
+}
+
+.project-head {
+  display: grid;
+  gap: var(--space-16);
+  margin-top: var(--space-64);
+}
+
+.project-head .drawing {
+  width: 100vw;
+  height: min(46vw, 80vh);
+  min-height: 0;
+  margin: var(--space-32) calc(50% - 50vw) 0;
+}
+
+@media (max-width: 900px) {
+  .work-head {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--space-48);
+  }
+
+  .works .value,
+  .works .value.dithergrain,
+  .works .value.ostra,
+  .works .value.interlude {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .works .value .drawing {
+    order: 1;
+  }
+
+  .works .dithergrain .drawing,
+  .works .ostra .drawing {
+    justify-self: start;
+  }
+
+  .works .value .value-words {
+    padding: 0 var(--edge) var(--space-24);
+  }
+
+  .works .value-words .more {
+    margin-top: 0;
+  }
+
+  .rest .offer .drawing {
+    width: 100%;
+  }
+
+  .rest .offer-words {
+    width: auto;
+    padding: var(--space-8) var(--edge) var(--space-32);
+  }
+
+  .project-head .drawing {
+    height: 82vw;
   }
 }
 
