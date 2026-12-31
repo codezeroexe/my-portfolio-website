@@ -202,8 +202,9 @@ export const SKILLS: { name: string; tools: [tool: string, used?: string][] }[] 
 
 export const EMAIL = "srhxri06@gmail.com";
 
-/** Passes the contact form on to that address. The first message has to be confirmed once, in that mailbox. */
-export const SEND_TO = `https://formsubmit.co/ajax/${EMAIL}`;
+/** The key from web3forms.com that lets the contact form send to that address by itself. It is meant to be public.
+    Without one, the form hands the finished message to the visitor's email app. */
+export const FORM_KEY: string = "";
 
 /** The links at the foot of every page, with each company's own logo as an outline (from Simple Icons, CC0). `box` is the part of the plane it fills. */
 export const SOCIALS = [
