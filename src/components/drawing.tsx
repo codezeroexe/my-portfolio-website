@@ -17,7 +17,7 @@ export function Drawing({ name }: { name: keyof typeof DRAWINGS }) {
     const g = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !g) return;
     const { make, still }: Kind = DRAWINGS[name];
-    const host = canvas.closest<HTMLElement>(".offer") ?? canvas; // an offer reacts as a whole
+    const host = canvas.closest<HTMLElement>(".offer, .rest li") ?? canvas; // an offer or a card reacts as a whole
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const p: Pointer = { x: 0, y: 0, on: 0 };
     let inside = false;

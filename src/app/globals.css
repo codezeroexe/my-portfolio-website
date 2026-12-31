@@ -626,53 +626,49 @@ main:has(.opening, .works) {
   position: relative;
 }
 
-/* four small ones, side by side; each is one link */
+/* the small ones: cards in one row, each is one link */
 .rest {
-  --high: clamp(300px, 26vw, 520px);
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-32) var(--space-24);
+  width: 100%;
+  font-size: clamp(14px, 0.95vw, 18px);
 }
 
-.rest .offer .drawing,
+.rest li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+}
+
 .rest .drawing {
-  width: 32vw;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 10;
+  margin-bottom: var(--space-8);
 }
 
-.rest .offer-words {
-  width: 22vw;
-  padding: var(--space-8) 0 var(--space-32) var(--space-24);
+.rest .kind {
+  font-size: 13px;
 }
 
-.rest .offer:first-child .offer-words {
-  padding-left: var(--space-24);
-}
-
-.rest .offer-words a {
+.rest a {
   color: inherit;
-  text-underline-offset: 0.25em;
+  text-decoration: none;
 }
 
-.rest .offer-words a::after {
+.rest a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.rest .rabbithole {
-  color: var(--white);
-  background: var(--deep-blue);
-}
-
-.rest .zetavote {
-  color: var(--white);
-  background: var(--ink);
-}
-
-.rest .timeauction {
-  color: var(--white);
-  background: var(--red);
-}
-
-.rest .reviewlens {
-  background: var(--drafting-blue);
+.rest li:hover a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .project-head {
@@ -718,13 +714,9 @@ main:has(.opening, .works) {
     margin-top: 0;
   }
 
-  .rest .offer .drawing {
-    width: 100%;
-  }
-
-  .rest .offer-words {
-    width: auto;
-    padding: var(--space-8) var(--edge) var(--space-32);
+  .rest {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-24) var(--space-16);
   }
 
   .project-head .drawing {

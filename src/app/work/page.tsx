@@ -32,18 +32,15 @@ export default function Work() {
       <section className="missing">
         <h2 className="large">And the rest</h2>
         <p>Research, security, a live game and a hundred thousand opinions. Nobody asked for a range. There is one.</p>
-        <ul className="offers rest">
+        <ul className="rest">
           {MORE_PROJECTS.map((p) => (
-            <li key={p.slug} className={`offer ${p.slug}`}>
+            <li key={p.slug}>
               <Drawing name={p.slug} />
-              <div className="offer-words">
-                <p className="kind">{p.kind}</p>
-                <h3 className="n-heading">{p.name}</h3>
-                <p>{p.line}</p>
-                <a href={p.code} aria-label={`${p.name}: read the code on GitHub`}>
-                  Read the code
-                </a>
-              </div>
+              <p className="kind">{p.kind}</p>
+              <h3 className="n-subheading">
+                <a href={p.code}>{p.name}</a>
+              </h3>
+              <p>{p.line}</p>
             </li>
           ))}
         </ul>
