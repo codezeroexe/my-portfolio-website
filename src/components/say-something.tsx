@@ -14,6 +14,13 @@ const LOOKS: Record<string, Parameters<NonNullable<ReturnType<typeof voice>>["lo
   other: { ink: INK, mark: RED, fresh: RED },
 };
 
+/** What is said when a field is not right yet: when it is empty, and when it is filled in wrongly. */
+const WRONG: Record<string, [string, string]> = {
+  message: ["Say something first.", "Say something first."],
+  name: ["Any name will do.", "Any name will do."],
+  email: ["We need somewhere to answer.", "That is not an email address yet."],
+};
+
 type State = "writing" | "sending" | "sent" | "failed";
 
 /** A letter with blanks. Its words are set along the ripple beside it; sending pulls them into the mark. */
@@ -27,6 +34,27 @@ export function SaySomething() {
   const [email, setEmail] = useState("");
   const [when, setWhen] = useState(1);
   const [state, setState] = useState<State>("writing");
+  const [wrong, setWrong] = useState<Record<string, string>>({});
+  const right = (field: string) => wrong[field] && setWrong(({ [field]: _, ...rest }) => rest);
+
+  /** Checks the fields with the browser's own rules, and says so in our own way. */
+  const check = (form: HTMLFormElement) => {
+    const bad = [...form.elements].filter(
+      (e): e is HTMLInputElement =>
+        "validity" in e && !!WRONG[(e as HTMLInputElement).name] && (!(e as HTMLInputElement).value.trim() || !(e as HTMLInputElement).validity.valid),
+    );
+    setWrong(Object.fromEntries(bad.map((e) => [e.name, WRONG[e.name][e.value.trim() ? 1 : 0]])));
+    bad[0]?.focus();
+    return !bad.length;
+  };
+  /** The same for each field: its name, and whether something is wrong with it. */
+  const field = (name: string) => ({ name, required: true, "aria-invalid": !!wrong[name], "aria-describedby": wrong[name] ? `wrong-${name}` : undefined });
+  const said = (name: string) =>
+    wrong[name] && (
+      <p className="wrong" id={`wrong-${name}`} role="alert">
+        {wrong[name]}
+      </p>
+    );
 
   useEffect(() => {
     live.current = voice(canvas.current!, letter.current!);
@@ -99,10 +127,11 @@ export function SaySomething() {
           </div>
         ) : (
           <form
+            noValidate
             aria-busy={state === "sending"}
             onSubmit={(e) => {
               e.preventDefault();
-              if (state !== "sending") send(String(new FormData(e.currentTarget).get("_honey") ?? ""));
+              if (state !== "sending" && check(e.currentTarget)) send(String(new FormData(e.currentTarget).get("_honey") ?? ""));
             }}
           >
             <fieldset disabled={state === "sending"}>
@@ -115,32 +144,73 @@ export function SaySomething() {
                   </label>
                 ))}
               </div>
-              <label className="long">
-                <span>It should</span>
-                <textarea
-                  required
-                  rows={2}
-                  maxLength={1500}
-                  value={text}
-                  placeholder="do the thing nothing else does"
-                  onChange={(e) => setText(e.target.value)}
-                />
-              </label>
+              <div className="ask">
+                <label className="long">
+                  <span>It should</span>
+                  <textarea
+                    {...field("message")}
+                    rows={2}
+                    maxLength={1500}
+                    value={text}
+                    placeholder="do the thing nothing else does"
+                    onChange={(e) => {
+                      setText(e.target.value);
+                      right("message");
+                    }}
+                  />
+                </label>
+                {said("message")}
+              </div>
               <div className="who">
-                <label>
-                  <span>I am</span>
-                  <input required autoComplete="name" maxLength={80} placeholder="your name" value={name} onChange={(e) => setName(e.target.value)} />
-                </label>
-                <label>
-                  <span>Answer me at</span>
-                  <input required type="email" autoComplete="email" maxLength={120} placeholder="your email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                </label>
+                <div className="ask">
+                  <label>
+                    <span>I am</span>
+                    <input
+                      {...field("name")}
+                      autoComplete="name"
+                      maxLength={80}
+                      placeholder="your name"
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value);
+                        right("name");
+                      }}
+                    />
+                  </label>
+                  {said("name")}
+                </div>
+                <div className="ask">
+                  <label>
+                    <span>Answer me at</span>
+                    <input
+                      {...field("email")}
+                      type="email"
+                      autoComplete="email"
+                      maxLength={120}
+                      placeholder="your email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        right("email");
+                      }}
+                    />
+                  </label>
+                  {said("email")}
+                </div>
               </div>
               <label className="when">
                 <span>
                   I need it <b>{WHEN[when]}</b>
                 </span>
-                <input type="range" min={0} max={WHEN.length - 1} step={1} value={when} aria-valuetext={WHEN[when]} onChange={(e) => setWhen(+e.target.value)} />
+                <input
+                  type="range"
+                  min={0}
+                  max={WHEN.length - 1}
+                  step={1}
+                  value={when}
+                  aria-valuetext={WHEN[when]}
+                  onChange={(e) => setWhen(+e.target.value)}
+                />
               </label>
               <input className="trap" name="_honey" tabIndex={-1} autoComplete="off" aria-hidden />
               <div className="actions">

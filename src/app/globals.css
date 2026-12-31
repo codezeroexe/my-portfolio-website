@@ -1689,6 +1689,55 @@ main:has(.opening, .works, .making, .about-head, .speak) {
   box-shadow: 0 3px 0 currentcolor;
 }
 
+/* what is missing, said on a small block that hangs from the line */
+.wrong {
+  display: flex;
+  width: fit-content;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px 9px 10px;
+  color: var(--white);
+  background: var(--ink);
+  font: 500 14px / 1.4 "Geist Mono", ui-monospace, monospace;
+  animation: wrong 260ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.wrong::before {
+  width: 10px;
+  height: 18px;
+  content: "";
+  background: var(--red);
+}
+
+:is([data-kind="app"], [data-kind="ai"]) .wrong {
+  color: var(--ink);
+  background: var(--white);
+}
+
+@keyframes wrong {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrong {
+    animation: none;
+  }
+}
+
+.letter [aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+[data-kind="ai"] .letter [aria-invalid="true"] {
+  border-color: var(--ink);
+}
+
 .when {
   display: grid;
   gap: 0.6em;
