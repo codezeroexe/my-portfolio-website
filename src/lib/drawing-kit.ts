@@ -59,6 +59,40 @@ export const curve = (k: number[]) => {
 export const DONE = NODES.map(() => 1);
 let whole: Path2D | undefined;
 
+/** The finished mark as a closed line of points. */
+export const outline = (): P[] => {
+  const all = [0, 1].flatMap((half) =>
+    NODES.map(([p, i, o]) => {
+      const s = half ? -1 : 1;
+      const q: P = half ? [204 - p[0], 204 - p[1]] : p;
+      return { p: q, i: [q[0] + i[0] * s, q[1] + i[1] * s], o: [q[0] + o[0] * s, q[1] + o[1] * s] };
+    }),
+  );
+  return all.flatMap((a, j) => {
+    const b = all[(j + 1) % all.length];
+    return Array.from({ length: 12 }, (_, k): P => {
+      const t = k / 12;
+      const [e, f, g, h] = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3];
+      return [e * a.p[0] + f * a.o[0] + g * b.i[0] + h * b.p[0], e * a.p[1] + f * a.o[1] + g * b.i[1] + h * b.p[1]];
+    });
+  });
+};
+
+/** How far a point is from a closed line, negative inside. */
+export const distance = (line: P[], x: number, y: number) => {
+  let near = 1e9;
+  let inside = false;
+  for (let j = 0; j < line.length; j++) {
+    const [ax, ay] = line[j];
+    const [bx, by] = line[(j + 1) % line.length];
+    const [dx, dy] = [bx - ax, by - ay];
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    near = Math.min(near, (ax + dx * t - x) ** 2 + (ay + dy * t - y) ** 2);
+    if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * dx) inside = !inside;
+  }
+  return Math.sqrt(near) * (inside ? -1 : 1);
+};
+
 
 /** The mark with its own outline repeated outwards. `flow` moves the lines, `s` is the size of one unit of the mark. */
 export function ripple(g: CanvasRenderingContext2D, x: number, y: number, s: number, lines: number, flow: number, on: string, off: string, mark: string) {

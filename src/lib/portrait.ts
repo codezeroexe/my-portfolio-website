@@ -2,7 +2,7 @@
    the picture. Lines are thick where the photo is dark. Around the pointer they open until the photo shows; a click sends
    a wave from the lens that changes the whole picture, and the next click takes it back. */
 
-import { NODES } from "./drawing-kit";
+import { distance, outline } from "./drawing-kit";
 
 const PHOTO = { src: "/about/hari.webp", tone: "/about/hari-tone.webp", shape: 1800 / 1524, lens: [0.472, 0.466] };
 const SPOTS = [72, 48]; // the grid that remembers where the pointer has been
@@ -11,58 +11,36 @@ const VERTEX = "#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:
 /* box: the picture on the canvas (x, y, width, height), D: device pixels per pixel, p: from line to line, S: size of the mark,
    wave: how far the change has come, was/now: 1 for the photo and 0 for the lines, before and behind the wave */
 const FRAGMENT = `#version 300 es
-precision highp float;uniform sampler2D M,I,L,P;uniform vec2 size;uniform vec4 box;uniform float D,p,S,flow,wave,was,now;uniform vec2 lens;out vec4 o;
+precision highp float;uniform sampler2D M,I,L,P,F;uniform vec2 size;uniform vec4 box;uniform float D,p,S,flow,wave,was,now;uniform vec2 lens;out vec4 o;
 const vec3 INK=vec3(.043,.039,.043),RED=vec3(.898,.188,.122);
-float dist(vec2 q){vec2 u=(q/S+142.)/284.,c=clamp(u,.004,.996);return (textureLod(M,c,0.).r+length(u-c)*284.)*S;}
+float dist(vec2 q){vec2 v=q/S;return mix(textureLod(M,v/284.+.5,0.).r,length(v)+textureLod(F,v/4800.+.5,0.).r,smoothstep(100.,136.,max(abs(v.x),abs(v.y))))*S;}
 float line(float d,float w){float u=d/p-flow;return clamp((w-abs(u-floor(u)-.5))*p*D+.5,0.,1.);}
 void main(){vec2 X=vec2(gl_FragCoord.x,size.y*D-gl_FragCoord.y)/D,q=(X-box.xy)/box.zw;
 float d=dist(X-lens),gone=wave-d;
 float base=mix(was,now,smoothstep(0.,p*9.,gone)),spot=smoothstep(.12,.7,texture(P,X/size).r),r=mix(base,1.-base,spot);
 float edge=wave>0.?exp(-pow((gone-p*3.)/(p*5.),2.)):0.;
 bool on=all(greaterThan(q,vec2(0)))&&all(lessThan(q,vec2(1)));
-vec4 me=on?texture(I,q):vec4(0);
+// read everywhere and hidden afterwards: reading only inside the picture leaves a faint line along its edge
+vec4 me=texture(I,q)*float(on);float lum=texture(L,q).r;
 float far=exp(-max(d,0.)/(box.z*.42));
 float s=line(d,.06+.12*edge)*max(far*.9,edge*.8);
 vec4 k=vec4(mix(vec3(1),RED,edge)*s,s);
-if(me.a>0.){float lum=texture(L,q).r,w=mix(.47,.03,smoothstep(.1,.82,lum));
+if(me.a>0.){float w=mix(.47,.03,smoothstep(.1,.82,lum));
 float a=line(d,mix(w,.6,smoothstep(0.,.75,r)));
 vec3 c=mix(vec3(1),mix(mix(INK,RED,edge*.9),me.rgb/me.a,smoothstep(.12,.5,r)),a);
 float m=clamp(.5-d*D,0.,1.)*(1.-smoothstep(.1,.5,r));c=mix(c,RED,m);
 k=mix(k,vec4(c,1),me.a);}
 o=k;}`;
 
-/** Distance to the mark's outline, negative inside, on a square of 284 units around its middle. */
-function field(n: number) {
-  const half = NODES.length;
-  const all = Array.from({ length: half * 2 }, (_, j) => {
-    const [a, i, o] = NODES[j % half];
-    const s = j < half ? 1 : -1;
-    const at = j < half ? a : [204 - a[0], 204 - a[1]];
-    return { x: at[0], y: at[1], i: [at[0] + i[0] * s, at[1] + i[1] * s], o: [at[0] + o[0] * s, at[1] + o[1] * s] };
-  });
-  const line: number[][] = all.flatMap((a, j) => {
-    const b = all[(j + 1) % all.length];
-    return Array.from({ length: 12 }, (_, q) => {
-      const t = q / 12;
-      const [e, f, g, h] = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3];
-      return [e * a.x + f * a.o[0] + g * b.i[0] + h * b.x, e * a.y + f * a.o[1] + g * b.i[1] + h * b.y];
-    });
-  });
+/** Distance to the mark's outline, negative inside, on a square that reaches `reach` units from the middle. `far` leaves out the
+    distance to the middle itself, so that what remains is small and smooth. */
+function field(n: number, reach: number, far = false) {
+  const line = outline();
   const out = new Float32Array(n * n);
   for (let k = 0; k < out.length; k++) {
-    const x = (((k % n) + 0.5) / n) * 284 - 40;
-    const y = ((Math.floor(k / n) + 0.5) / n) * 284 - 40;
-    let near = 1e9;
-    let inside = false;
-    for (let j = 0; j < line.length; j++) {
-      const [ax, ay] = line[j];
-      const [bx, by] = line[(j + 1) % line.length];
-      const [dx, dy] = [bx - ax, by - ay];
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
-      near = Math.min(near, (ax + dx * t - x) ** 2 + (ay + dy * t - y) ** 2);
-      if (ay > y !== by > y && x < ax + ((y - ay) / (by - ay)) * dx) inside = !inside;
-    }
-    out[k] = Math.sqrt(near) * (inside ? -1 : 1);
+    const x = (((k % n) + 0.5) / n) * 2 * reach - reach;
+    const y = ((Math.floor(k / n) + 0.5) / n) * 2 * reach - reach;
+    out[k] = distance(line, x + 102, y + 102) - (far ? Math.hypot(x, y) : 0);
   }
   return out;
 }
@@ -85,7 +63,7 @@ export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
   const bytes = new Uint8Array(cols * rows);
   let at: Record<string, WebGLUniformLocation | null> = {};
   let pictures: HTMLImageElement[] = [];
-  let shape: Float32Array | undefined;
+  let shapes: [Float32Array, Float32Array] | undefined;
   let [seen, ready, dead, warm, odd] = [false, false, false, false, false];
   let [was, now, wave, flow, last, frame] = [0, 0, 0, 0, 0, 0];
   let hand: { x: number; y: number; ox: number; oy: number } | null = null;
@@ -107,10 +85,13 @@ export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
     }
     g.linkProgram(p);
     g.useProgram(p);
-    at = Object.fromEntries(["M", "I", "L", "P", "size", "box", "D", "p", "S", "flow", "wave", "was", "now", "lens"].map((n) => [n, g.getUniformLocation(p, n)]));
-    ["M", "I", "L", "P"].forEach((n, i) => g.uniform1i(at[n], i));
+    at = Object.fromEntries(["M", "I", "L", "P", "F", "size", "box", "D", "p", "S", "flow", "wave", "was", "now", "lens"].map((n) => [n, g.getUniformLocation(p, n)]));
+    ["M", "I", "L", "P", "F"].forEach((n, i) => g.uniform1i(at[n], i));
+    shapes ??= [field(128, 142), field(160, 2400, true)];
     texture(0);
-    g.texImage2D(g.TEXTURE_2D, 0, g.R16F, 128, 128, 0, g.RED, g.FLOAT, (shape ??= field(128)));
+    g.texImage2D(g.TEXTURE_2D, 0, g.R16F, 128, 128, 0, g.RED, g.FLOAT, shapes[0]);
+    texture(4);
+    g.texImage2D(g.TEXTURE_2D, 0, g.R16F, 160, 160, 0, g.RED, g.FLOAT, shapes[1]);
     pictures.forEach((picture, i) => {
       texture(1 + i, true);
       g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 0);

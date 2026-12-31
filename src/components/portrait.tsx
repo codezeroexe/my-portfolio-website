@@ -30,9 +30,6 @@ export function Portrait({ children }: { children: ReactNode }) {
     >
       <canvas ref={canvas} aria-hidden />
       {children}
-      <p className="about-hint" aria-hidden>
-        {photo ? "That is Hari. Click again to undo." : "Click to see who."}
-      </p>
       <button
         ref={place}
         type="button"

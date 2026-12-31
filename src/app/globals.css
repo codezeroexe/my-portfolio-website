@@ -42,7 +42,7 @@ section {
 }
 
 /* the film starts behind the menu */
-main:has(.opening, .about-head) {
+main:has(.opening, .about-head, .speak) {
   padding-top: 0;
 }
 
@@ -283,7 +283,7 @@ main:has(.opening, .about-head) {
 }
 
 /* the words after the fade stand on the same lines as the pictures below them */
-main:has(.opening, .works, .making, .about-head) {
+main:has(.opening, .works, .making, .about-head, .speak) {
   max-width: none;
 }
 
@@ -1138,20 +1138,6 @@ main:has(.opening, .works, .making, .about-head) {
   width: 100%;
 }
 
-.about-hint {
-  position: absolute;
-  z-index: 2;
-  bottom: var(--space-24);
-  left: 50%;
-  padding: var(--space-8) var(--space-16);
-  color: var(--ink);
-  background: var(--white);
-  font: 500 clamp(13px, 0.9vw, 17px) / 1.4 "Geist Mono", ui-monospace, monospace;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
 .company,
 .maker {
   position: relative;
@@ -1171,6 +1157,24 @@ main:has(.opening, .works, .making, .about-head) {
 
 :is(.company, .maker) h2 {
   font: 400 clamp(22px, 1.9vw, 38px) / 1.15 var(--font-nihilum);
+}
+
+/* how to say the name */
+.say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2em 1em;
+  padding: 0.55em 0;
+  border-block: 1.5px solid;
+  font: 400 clamp(12px, 0.86vw, 17px) / 1.4 "Geist Mono", ui-monospace, monospace;
+}
+
+.say b {
+  font-weight: 600;
+}
+
+.say i {
+  font-style: normal;
 }
 
 :is(.company, .maker) dl {
@@ -1229,12 +1233,6 @@ main:has(.opening, .works, .making, .about-head) {
   .about-head button {
     grid-row: 1 / 3;
     grid-column: 1 / -1;
-  }
-
-  .about-hint {
-    grid-row: 1 / 3;
-    grid-column: 1 / -1;
-    bottom: var(--space-16);
   }
 
   .company,
@@ -1355,9 +1353,6 @@ main:has(.opening, .works, .making, .about-head) {
   background: var(--ink);
 }
 
-.skills > p {
-  font-size: clamp(17px, 1.45vw, 28px);
-}
 
 .tree {
   --tall: 0;
@@ -1527,15 +1522,254 @@ main:has(.opening, .works, .making, .about-head) {
   }
 }
 
-form.stack {
-  width: 100%;
-  max-width: 560px;
-  justify-items: stretch;
+/* the contact page: a letter with blanks, and its words on the ripple beside it */
+.speak {
+  position: relative;
+  box-sizing: border-box;
+  width: 100vw;
+  min-height: 100svh;
+  margin: 0 calc(50% - 50vw);
+  padding: calc(var(--bar) + var(--bar-edge) + var(--space-48)) var(--edge) var(--space-48);
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--paper);
+  transition: background-color 500ms, color 500ms;
 }
 
-form .n-field,
-form .n-choice {
+.speak[data-kind="website"] {
+  background: var(--drafting-blue);
+}
+
+.speak[data-kind="app"] {
+  color: var(--white);
+  background: var(--ink);
+}
+
+.speak[data-kind="ai"] {
+  color: var(--white);
+  background: var(--red);
+}
+
+.speak > canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+}
+
+.letter {
+  position: relative;
+  width: 46%;
+  font: 400 clamp(17px, min(1.55vw, 2.9svh), 32px) / 1.35 var(--font-nihilum);
+}
+
+.letter h1 {
+  margin-bottom: clamp(20px, 4.4svh, 56px);
+  font: 400 clamp(34px, min(4vw, 9svh), 84px) / 1.05 var(--font-nihilum);
+  white-space: nowrap;
+}
+
+.letter fieldset {
+  display: grid;
+  gap: clamp(16px, 3svh, 36px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.kinds > span {
+  margin-right: 0.3em;
+}
+
+.kinds label {
+  position: relative;
+  cursor: pointer;
+}
+
+.kinds input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.kinds label span {
+  display: block;
+  padding: 0.22em 0.55em;
+  border: 2px solid;
+  transition: background-color var(--time-quick);
+}
+
+.kinds label:hover span {
+  background: rgb(127 127 127 / 0.25);
+}
+
+.kinds input:checked + span {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+:is([data-kind="app"], [data-kind="ai"]) .kinds input:checked + span {
+  color: var(--ink);
+  background: var(--white);
+  border-color: var(--white);
+}
+
+.kinds input:focus-visible + span {
+  outline: 2px solid;
+  outline-offset: 3px;
+}
+
+.letter :is(.long, .who label) {
+  display: grid;
+  gap: 0.25em;
+}
+
+.who {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: var(--space-32);
+}
+
+.letter :is(textarea, .who input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 0.3em 0;
+  border: 0;
+  border-bottom: 2px solid;
+  border-radius: 0;
+  outline: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  caret-color: var(--red);
+}
+
+.letter textarea {
+  max-height: 7em;
+  field-sizing: content;
+  resize: none;
+}
+
+[data-kind="ai"] :is(textarea, input) {
+  caret-color: var(--ink);
+}
+
+.letter :is(textarea, .who input)::placeholder {
+  color: inherit;
+  opacity: 0.55;
+}
+
+.letter :is(textarea, .who input):focus {
+  box-shadow: 0 3px 0 currentcolor;
+}
+
+.when {
+  display: grid;
+  gap: 0.6em;
+}
+
+.when b {
+  font-weight: 400;
+  border-bottom: 2px solid;
+}
+
+.when input {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: linear-gradient(currentcolor, currentcolor) center / 100% 2px no-repeat;
+  color: inherit;
+  appearance: none;
+  cursor: grab;
+}
+
+.when input:active {
+  cursor: grabbing;
+}
+
+.when input::-webkit-slider-thumb {
+  width: 18px;
+  height: 32px;
+  border: 0;
+  border-radius: 0;
+  background: currentcolor;
+  appearance: none;
+}
+
+.when input::-moz-range-thumb {
+  width: 18px;
+  height: 32px;
+  border: 0;
+  border-radius: 0;
+  background: currentcolor;
+}
+
+.when input:focus-visible {
+  outline: 2px solid;
+  outline-offset: 4px;
+}
+
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.letter .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-24);
+}
+
+.letter .actions a {
+  color: inherit;
+  font: 500 15px / 1.4 "Geist Mono", ui-monospace, monospace;
+}
+
+.failed {
+  min-height: 2.8em;
+  margin-top: var(--space-16);
+  font: 500 15px / 1.4 "Geist Mono", ui-monospace, monospace;
+}
+
+.heard {
+  display: grid;
+  gap: var(--space-32);
+  justify-items: start;
+}
+
+@media (max-width: 900px) {
+  .speak {
+    padding-top: calc(var(--bar) + var(--bar-edge) + 84vw);
+  }
+
+  .speak > canvas {
+    height: calc(var(--bar) + var(--bar-edge) + 80vw);
+  }
+
+  .letter {
+    width: 100%;
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 700px) {
+  .who {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
 }
 
 /* the footer switches its colours when it is clicked */

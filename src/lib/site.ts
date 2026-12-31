@@ -50,6 +50,9 @@ export const MAKES = [
 /** Where the visitor's first line waits on its way to the contact form. */
 export const FIRST_LINE = "nihilum-first-line";
 
+/** How soon, from calm to not calm. The ripple on the contact page turns faster with it. */
+export const WHEN = ["whenever it is right", "this year", "in a few months", "this month", "yesterday"];
+
 /** What the first line could be. They type themselves until someone starts writing. */
 export const FIRST_LINES = [
   "A shop for things I make by hand",
@@ -131,6 +134,7 @@ export const VALUES = [
 
 /** The company half of the About page. Draft sentences. */
 export const COMPANY = {
+  say: { name: "Nihilum", sound: "ˈni.hi.lum", spelled: "NI-hi-lum", what: "noun, Latin" },
   line: "Nihilum is Latin for nothing, which is also what you get on the first day. After that it is digital products, for startups, agencies, small businesses and people with one good idea. Whoever reads your first message also writes the last line of code. There is nobody else to blame.",
   numbers: [
     ["1", "Mind"],
@@ -141,6 +145,7 @@ export const COMPANY = {
 
 /** The person behind the brand. The only place that says "I". Draft sentences. */
 export const MAKER = {
+  say: { name: "Hari", sound: "ˈhʌ.ri", spelled: "HUH-ree", what: "noun, singular" },
   line: "I am Hari. I am also the entire org chart. I start with the part nobody will ever see, and keep going until the part everybody does. If you never have to wonder how it was made, it was made properly.",
 };
 
@@ -196,6 +201,9 @@ export const SKILLS: { name: string; tools: [tool: string, used?: string][] }[] 
 ];
 
 export const EMAIL = "srhxri06@gmail.com";
+
+/** Passes the contact form on to that address. The first message has to be confirmed once, in that mailbox. */
+export const SEND_TO = `https://formsubmit.co/ajax/${EMAIL}`;
 
 /** The links at the foot of every page, with each company's own logo as an outline (from Simple Icons, CC0). `box` is the part of the plane it fills. */
 export const SOCIALS = [

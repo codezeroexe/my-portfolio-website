@@ -2,6 +2,8 @@
 
 import { at, BLUE, clamp, DEEP, dice, type Drawing, H, INK, mix, type P, pointer, RED, ripple, WHITE } from "./drawing-kit";
 
+const within = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x));
+
 const bez = (a: P, b: P, c: P, d: P, t: number): P => {
   const u = 1 - t;
   const [e, f, g, h] = [u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3];
@@ -17,10 +19,14 @@ const route: Drawing = {
     let [bx, by] = [0, 0];
     return ({ g, px }, t, p, dt) => {
       const k = 1 - Math.exp(-dt * 6);
-      bx += ((p.x - w / 2) * p.on - bx) * k;
-      by += ((p.y - H / 2) * p.on - by) * k;
-      const c1: P = [w * 0.86 + bx * 0.9, 400 + by * 0.9];
-      const c2: P = [w * 0.12 + bx * 0.9, 560 + by * 0.9];
+      // the pull gets weaker the further it goes, and the handles never leave the sheet
+      const [dx, dy] = [p.x - w / 2, p.y - H / 2];
+      const far = Math.hypot(dx, dy) || 1;
+      const pull = (150 * Math.tanh(far / 300) * p.on) / far;
+      bx += (dx * pull - bx) * k;
+      by += (dy * pull - by) * k;
+      const c1: P = [within(w * 0.86 + bx, 40, w - 40), 400 + by];
+      const c2: P = [within(w * 0.12 + bx, 40, w - 40), 560 + by];
       g.fillStyle = INK;
       g.fillRect(0, 0, w, H);
       g.strokeStyle = "#3a3639";
@@ -84,8 +90,9 @@ const study: Drawing = {
     let [x, y] = [w * 0.5, 450];
     return ({ g, px }, t, p, dt) => {
       // alone, the visitor wanders about
-      const tx = mix(w * (0.5 + 0.34 * Math.sin(t * 0.55)), p.x, p.on);
-      const ty = mix(450 + 260 * Math.sin(t * 0.83 + 1), p.y, p.on);
+      // with a hand on it, the whole pointer (about 90 units) stays on the sheet
+      const tx = within(mix(w * (0.5 + 0.34 * Math.sin(t * 0.55)), p.x, p.on), 16, w - 104);
+      const ty = within(mix(450 + 260 * Math.sin(t * 0.83 + 1), p.y, p.on), 16, H - 104);
       const k = 1 - Math.exp(-dt * 9);
       x += (tx - x) * k;
       y += (ty - y) * k;
