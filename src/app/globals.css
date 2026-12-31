@@ -239,14 +239,6 @@ form .n-choice {
   cursor: pointer;
 }
 
-.n-foot :is(a, .n-fs) {
-  transition: color 120ms;
-}
-
-.n-foot :is(a, .n-fs).n-dark {
-  color: var(--ink);
-}
-
 .n-foot .n-nm:focus-visible {
   outline: var(--stroke-bold) solid var(--drafting-blue);
 }

@@ -624,6 +624,12 @@ var loop = (e, f) => {
 var GPU = /* @__PURE__ */ (() => {
   let g, par, cv, W22 = 0, H2 = 0, gen = 0;
   const buf = new Float32Array(96);
+  const field = (g2) => {
+    g2.bindTexture(g2.TEXTURE_2D, g2.createTexture());
+    g2.texImage2D(g2.TEXTURE_2D, 0, g2.R16F, FW, FH, 0, g2.RED, g2.FLOAT, F);
+    for (const x2 of [g2.TEXTURE_MIN_FILTER, g2.TEXTURE_MAG_FILTER]) g2.texParameteri(g2.TEXTURE_2D, x2, g2.LINEAR);
+    for (const x2 of [g2.TEXTURE_WRAP_S, g2.TEXTURE_WRAP_T]) g2.texParameteri(g2.TEXTURE_2D, x2, g2.CLAMP_TO_EDGE);
+  };
   const init = () => {
     if (g !== void 0) return g;
     cv = document.createElement("canvas");
@@ -638,10 +644,7 @@ var GPU = /* @__PURE__ */ (() => {
       g = void 0;
       W22 = H2 = 0;
     });
-    g.bindTexture(g.TEXTURE_2D, g.createTexture());
-    g.texImage2D(g.TEXTURE_2D, 0, g.R16F, FW, FH, 0, g.RED, g.FLOAT, F);
-    for (const x2 of [g.TEXTURE_MIN_FILTER, g.TEXTURE_MAG_FILTER]) g.texParameteri(g.TEXTURE_2D, x2, g.LINEAR);
-    for (const x2 of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, x2, g.CLAMP_TO_EDGE);
+    field(g);
     g.enable(g.SCISSOR_TEST);
     return g;
   };
@@ -653,7 +656,7 @@ float line(float d,float p,float f,float w){float u=d/p-f;return clamp((w-abs(u-
 bool in4(vec2 X,vec4 b){return X.x>b.x&&X.x<b.x+b.z&&X.y>b.y&&X.y<b.y+b.w;}
 void main(){vec2 X=vec2(gl_FragCoord.x,size.y*D-gl_FragCoord.y)/D;vec4 c=vec4(K,1);
 `;
-  return (body) => {
+  return Object.assign((body) => {
     let p, U, mine = 0;
     const make2 = () => {
       p = g.createProgram();
@@ -721,7 +724,7 @@ void main(){vec2 X=vec2(gl_FragCoord.x,size.y*D-gl_FragCoord.y)/D;vec4 c=vec4(K,
       return 1;
     };
     return run2;
-  };
+  }, { field, head });
 })();
 var spring = (o, to, k, c, dt) => {
   o.v += ((to - o.x) * k - o.v * c) * dt;
@@ -775,16 +778,90 @@ vec2 t=abs(X-sg);vec3 ic=n>.5?W:v[4]>.5?R:K;if(t.x<8.&&t.y<1.5)k=ic;if(t.y<8.*(1
 var drawU = /* @__PURE__ */ GPU(`float C=12.;vec2 g=floor(X/C),mid=(g+.5)*C,O=vec2(size.x*.5,size.y*.42);float n=h(g),d=dist(X-O,.5),e=dist(mid-O,.5);float far=size.x*.62;vec3 k=K;
 {float r=v[1]>0.?(1.-v[1])*far:v[2]*70.;if(d<r)k=mix(K,R,line(d,9.,v[0],.25));if(v[1]>0.){float a=e-r-n*46.+v[1]*90.;if(a>0.)k=a<16.&&v[6]<.5?R:W;}}
 float m=clamp(.5-d*D,0.,1.);k=mix(k,mix(W,K,smoothstep(.35,.7,v[1])),m);c=vec4(k,1);`);
-// Changed for this site: v 9-12 switch the colours, black and red to white and blue. 9: how far the switch has come from the logo,
-// 10: which set lies under it (0 red, 1 blue), 11: 1 keeps the black ground, so only the ripple and the word switch.
-var drawJ = /* @__PURE__ */ GPU(`vec2 O=vec2(v[2],v[3]);float d=dist(X-O,v[4]),l=d>0.?line(d,12.,v[1],.25):0.;bool on=d<v[0];
-float n=v[10];if(v[9]>0.){float y=d+24.-v[9];float q=max(clamp(.5-y*D,0.,1.),y>0.&&y<96.?line(y,12.,0.,.44*(1.-y/96.)*min(1.,v[9]/96.)):0.);n=mix(n,1.-n,q);}
-vec3 g=mix(K,vec3(.925,.918,.922),n),r=mix(R,vec3(.122,.361,.588),n),w=mix(W,K,n);bool B=v[11]>.5;if(B&&v[5]>.5){w=W;r=mix(R,vec3(.15,.42,.68),n);}
-if(v[5]<.5){vec3 k=g;if(on&&d>0.)k=mix(g,r,l);k=mix(k,w,clamp(.5-d*D,0.,1.));if(v[7]>.5?X.y>v[6]:X.x<v[6]||X.y>v[8])k=B?K:g;c=vec4(k,1);}
-else{vec2 z=gl_FragCoord.xy;vec2 q=X+(vec2(h(z),h(z+31.7))-.5)*34.;float e=dist(q-O,v[4]),t=.5+.5*sin(e*.016-v[1]*.55+sin(q.x*.007+v[1]*.21)*1.7+q.y*.008);
-vec3 f=t<.5?mix(r*.42,r,t*2.):mix(r,mix(vec3(1,.93,.9),B?vec3(.88,.94,1):vec3(.561,.722,.871),n),pow(t*2.-1.,1.4));f+=(h(z+7.1)-.5)*.09;
-float u=smoothstep(.12,.78,X.x/size.x),s=0.;if(v[5]>5.5){for(int i=0;i<6;i++){float a=h(z+float(i)*17.3)*6.2832,m=sqrt(h(z+float(i)*41.9))*u*u*30.;s+=line(dist(X+vec2(cos(a),sin(a))*m-O,v[4]),12.,v[1],.37);}s/=6.;}
-vec3 k=v[5]<4.5?mix(g,r,line(d,12.,v[1],.37)):v[5]<5.5?f:mix(mix(g,r,s),f,smoothstep(.35,1.,u));c=vec4(on?k:w,1);}`);
+// Changed for this site: the footer paints straight onto its own canvas in one go, and only where the ripple and the
+// letters are. The word is a texture made once per size. v 0: ring front, 1: flow, 2-3: middle, 4: size, 5: 1 for the word,
+// 6-7: corner of the word's texture, 8: colours at rest (0 red, 1 blue), 9-11: fronts that switch them.
+var footBody = `ivec2 T=ivec2(floor(X*D-vec2(v[6],v[7])));float m=1.;
+if(v[5]>.5){ivec2 z=textureSize(N,0);if(T.x<0||T.y<0||T.x>=z.x||T.y>=z.y)discard;m=texelFetch(N,T,0).a;if(m==0.)discard;}
+vec2 O=vec2(v[2],v[3]);float d=dist(X-O,v[4]),n=v[8];bool on=d<v[0];
+for(int i=9;i<12;i++)if(v[i]>0.){float y=d+24.-v[i];n=mix(n,1.-n,max(clamp(.5-y*D,0.,1.),y>0.&&y<96.?line(y,12.,0.,.44*(1.-y/96.)*min(1.,v[i]/96.)):0.));}
+if(v[5]<.5){vec3 k=mix(K,vec3(.925,.918,.922),n);if(!on)k=K;else if(d>0.)k=mix(k,mix(R,vec3(.122,.361,.588),n),line(d,12.,v[1],.25));c=vec4(mix(k,mix(W,K,n),clamp(.5-d*D,0.,1.)),1);}
+else{vec3 k=W;if(on){vec2 z=gl_FragCoord.xy,q=X+(vec2(h(z),h(z+31.7))-.5)*34.;vec3 r=mix(R,vec3(.15,.42,.68),n);
+float t=.5+.5*sin(dist(q-O,v[4])*.016-v[1]*.55+sin(q.x*.007+v[1]*.21)*1.7+q.y*.008);
+k=t<.5?mix(r*.42,r,t*2.):mix(r,mix(vec3(1,.93,.9),vec3(.88,.94,1),n),pow(t*2.-1.,1.4));k+=(h(z+7.1)-.5)*.09;}c=vec4(mix(K,k,m),1);}`;
+var footPaint = (cv, again) => {
+  const g = cv.getContext("webgl2", { alpha: false, antialias: false });
+  if (!g) return null;
+  let p, U, par, tex, word;
+  const buf = new Float32Array(96);
+  const init = () => {
+    U = 0;
+    par = g.getExtension("KHR_parallel_shader_compile");
+    GPU.field(g);
+    g.activeTexture(g.TEXTURE1);
+    g.bindTexture(g.TEXTURE_2D, tex = g.createTexture());
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST);
+    if (word) g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, word);
+    p = g.createProgram();
+    for (const [t, s] of [[g.VERTEX_SHADER, "#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}"], [g.FRAGMENT_SHADER, GPU.head().replace("uniform vec2 size", "uniform sampler2D N;uniform vec2 size") + footBody + "\no=c;}"]]) {
+      const x2 = g.createShader(t);
+      g.shaderSource(x2, s);
+      g.compileShader(x2);
+      g.attachShader(p, x2);
+    }
+    g.linkProgram(p);
+    g.enable(g.SCISSOR_TEST);
+    g.clearColor(11 / 255, 10 / 255, 11 / 255, 1);
+  };
+  init();
+  const lost = (q) => q.preventDefault(), back = () => {
+    init();
+    again();
+  };
+  cv.addEventListener("webglcontextlost", lost);
+  cv.addEventListener("webglcontextrestored", back);
+  off(() => {
+    cv.removeEventListener("webglcontextlost", lost);
+    cv.removeEventListener("webglcontextrestored", back);
+  });
+  return {
+    word(c) {
+      word = c;
+      g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, c);
+    },
+    /* parts: [x, y, w, h, values], in css pixels */
+    draw(w, h, D2, parts) {
+      if (g.isContextLost()) return 1;
+      if (!U) {
+        if (par && !g.getProgramParameter(p, par.COMPLETION_STATUS_KHR)) return 0;
+        U = {};
+        for (const n of ["F", "N", "size", "D", "v"]) U[n] = g.getUniformLocation(p, n);
+        g.useProgram(p);
+        g.uniform1i(U.F, 0);
+        g.uniform1i(U.N, 1);
+      }
+      const pw = Math.round(w * D2), ph = Math.round(h * D2);
+      if (cv.width !== pw || cv.height !== ph) {
+        cv.width = pw;
+        cv.height = ph;
+      }
+      g.viewport(0, 0, pw, ph);
+      g.scissor(0, 0, pw, ph);
+      g.clear(g.COLOR_BUFFER_BIT);
+      g.uniform2f(U.size, w, ph / D2);
+      g.uniform1f(U.D, D2);
+      for (const [x2, y, a, b, vals] of parts) {
+        const l = Math.round(x2 * D2), t = Math.round(y * D2);
+        g.scissor(l, ph - t - Math.round(b * D2), Math.round(a * D2), Math.round(b * D2));
+        buf.fill(0);
+        buf.set(vals);
+        g.uniform1fv(U.v, buf);
+        g.drawArrays(g.TRIANGLES, 0, 3);
+      }
+      return 1;
+    }
+  };
+};
 var drawL = /* @__PURE__ */ GPU(`float d=dist(X-vec2(-60.,size.y*.5),.9),z=(X.x-v[1])/v[2],a=exp(-z*z);c=vec4(mix(K,mix(M,R,smoothstep(.12,.5,a)),line(d,7.,v[0],mix(.07,.36,a))),1);`);
 var drawD = /* @__PURE__ */ GPU(`float d=dist(X-vec2(42,22),.2),r=v[0];float cover=clamp((r-d)*D+.5,0.,1.);vec3 k;if(X.y>44.&&X.y<size.y-14.){k=W;float b=r-d;if(X.x<2.||X.x>size.x-2.)k=K;else if(v[1]<1.&&b<100.)k=mix(W,b<34.?K:R,line(d,10.,r/10.,.25));}else k=mix(K,R,line(d,8.,v[2],.25));
 if(X.y<44.&&X.x<82.)k=K;if(X.y<44.5)k=mix(k,W,clamp(.5-d*D,0.,1.));c=vec4(k,cover);`);
@@ -2727,87 +2804,70 @@ var SiteFooter = {
   attrs: () => ({}),
   html: (o) => `${cvh}<div class="n-fi"><p class="n-fs">${x(o.line || "Made from nothing.")}</p><nav class="n-fl" aria-label="${x(o.label || "Footer")}">${(o.groups || []).map((c) => "<div>" + c.map((l) => link(l)).join("") + "</div>").join("")}</nav><div class="n-nm" role="button" tabindex="0" aria-pressed="false" aria-label="${x(o.name || "Nihilum")}, switch the colours"></div></div>`,
   boot(e, o) {
-    const cv = e.firstChild, nm = e.querySelector(".n-nm"), t2 = document.createElement("canvas"), word = o.name || "Nihilum";
-    let r = 0, v = 0, fl = 0.25, s = 0, turn = 0, set = 0, next = false, far = 0;
-    /* for comparing: ?footer=whole also turns the ground white */
-    const whole = new URLSearchParams(location.search).get("footer") === "whole";
-    let w = 0, h = 0, ny, nh, nx, nw, tryAgain = 0;
+    const cv = e.firstChild, nm = e.querySelector(".n-nm"), word = o.name || "Nihilum";
+    let r = 0, v = 0, fl = 0.25, s = 0, set = 0, far = 0, turns = [];
+    let w = 0, h = 0, D2 = 1, ny, nh, nx, nw, px, py, sc, tryAgain = 0;
     off(() => cancelAnimationFrame(tryAgain));
-    const mid = () => w < 700 ? [w * 0.5, 100] : [w * 0.73, (ny - 24) * 0.5], sc = () => w < 700 ? 0.55 : 0.85;
     const draw = () => {
-      if (!w) return;
-      const ph = w < 700, [px, py] = mid(), Q2 = [r * (w + 300), fl, px, py, sc()], P2 = [turn ? far * ease(turn) : 0, set, whole ? 0 : 1];
-      if (drawJ(cv, w, h, [...Q2, 0, ph ? 200 : w * 0.46, ph ? 1 : 0, ny - 24, ...P2]) === 0) {
+      if (!w || !paint) return;
+      const Q2 = [r * (w + 300), fl, px, py, sc], P2 = [set, ...turns.map((t) => far * (1 - (1 - t) ** 1.5))], ph = w < 700, x2 = ph ? 0 : w * 0.46;
+      if (paint.draw(w, h, D2, [
+        [x2, 0, w - x2, ph ? 200 : ny - 24, [...Q2, 0, 0, 0, ...P2]],
+        [nx - 4, ny - 4, nw + 8, nh + 8, [...Q2, 1, Math.round((nx - 4) * D2), Math.round((ny - 4) * D2), ...P2]]
+      ]) === 0) {
         cancelAnimationFrame(tryAgain);
         tryAgain = requestAnimationFrame(draw);
-        return;
       }
-      drawJ(t2, w, h, [...Q2, 5, 0, 0, 0, ...P2]);
-      const g = cv.ctx || (cv.ctx = cv.getContext("2d")), c = t2.ctx, f = `px Nihilum`;
-      if (!c) {
-        const D2 = Math.min(2, devicePixelRatio || 1);
-        cv.width = w * D2;
-        cv.height = h * D2;
-        g.scale(D2, D2);
-        g.fillStyle = "#fff";
-      }
-      const z = c || g;
-      z.save();
-      if (c) {
-        z.globalCompositeOperation = "destination-in";
-        const D2 = cv.width / w;
-        z.scale(D2, D2);
-      }
-      z.font = "400 100" + f;
-      let u = z.measureText(word);
-      z.font = `400 ${100 * nw / (u.actualBoundingBoxLeft + u.actualBoundingBoxRight)}` + f;
-      u = z.measureText(word);
-      z.fillText(word, nx + u.actualBoundingBoxLeft, ny + nh);
-      z.restore();
-      if (c) g.drawImage(t2, 0, 0);
     };
-    /* the words on the ground change as the front passes them */
-    const words = all(e, "a, .n-fs"), dye = () => whole && words.forEach((a) => {
-      let y = a.offsetTop + a.offsetHeight / 2, [px, py] = mid(), q = turn && dm(a.offsetLeft + 30 - px, y - py, sc()) - 24 < far * ease(turn) ? 1 - set : set;
-      a.classList.toggle("n-dark", q === 1);
-    });
+    const paint = footPaint(cv, draw);
+    const write = (g, x2, y) => {
+      g.font = "400 100px Nihilum";
+      let u = g.measureText(word);
+      g.font = `400 ${100 * nw / (u.actualBoundingBoxLeft + u.actualBoundingBoxRight)}px Nihilum`;
+      u = g.measureText(word);
+      g.fillStyle = "#fff";
+      g.fillText(word, x2 + u.actualBoundingBoxLeft, y + nh);
+    };
+    const letter = () => {
+      if (!w) return;
+      const c = paint ? document.createElement("canvas") : cv, g = c.getContext("2d");
+      c.width = Math.round((paint ? nw + 8 : w) * D2);
+      c.height = Math.round((paint ? nh + 8 : h) * D2);
+      g.scale(D2, D2);
+      write(g, paint ? 4 : nx, paint ? 4 : ny);
+      if (paint) paint.word(c);
+      draw();
+    };
+    /* every click sends its own front from the logo, so none has to wait for the last one */
     const press = () => {
-      if (turn) return next = !next;
-      const [px, py] = mid();
-      far = 24 + Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([a, b]) => dm(a - px, b - py, sc())));
-      turn = still ? 1 : 1e-3;
+      if (turns.length > 2) return;
+      if (still) set = 1 - set;
+      else turns.push(1e-3);
+      at(nm, "aria-pressed", (set + turns.length) % 2 === 1);
       s = 8;
       go();
     };
-    e.addEventListener("click", (q) => {
-      if (q.target.closest("a, button, input, select, textarea, label, summary")) return;
-      press();
-    });
+    const click = (q) => {
+      if (!q.target.closest("a, button, input, select, textarea, label, summary")) press();
+    };
+    e.addEventListener("click", click);
+    off(() => e.removeEventListener("click", click));
     nm.onkeydown = (q) => {
       if (q.key !== "Enter" && q.key !== " ") return;
       q.preventDefault();
       press();
     };
     const go = motor((dt) => {
-      const k = r !== v || turn > 0;
-      if (turn) {
-        turn = Math.min(1, turn + dt / 1.6);
-        dye();
-        if (turn === 1) {
-          turn = 0;
-          set = 1 - set;
-          at(nm, "aria-pressed", set === 1);
-          dye();
-          if (next) {
-            next = false;
-            press();
-          }
-        }
-      }
+      const k = r !== v;
       r = toward(r, v, 0.7, dt);
-      s = r !== v && v ? 3 : s * Math.exp(-dt * 1.4);
+      turns = turns.map((t) => t + dt / 1.5);
+      while (turns[0] >= 1) {
+        turns.shift();
+        set = 1 - set;
+      }
+      s = k && v ? 3 : s * Math.exp(-dt * 1.4);
       fl += s * dt;
-      return k || s > 0.04;
+      return k || turns.length > 0 || s > 0.04;
     }, draw);
     all(e, "a").forEach((a) => {
       a.onclick = go2(a, o);
@@ -2829,18 +2889,23 @@ var SiteFooter = {
       nh = nm.offsetHeight;
       nx = nm.offsetLeft;
       nw = nm.offsetWidth;
-      draw();
+      [px, py, sc] = w < 700 ? [w * 0.5, 100, 0.55] : [w * 0.73, (ny - 24) * 0.5, 0.85];
+      D2 = Math.min(2, devicePixelRatio || 1, Math.max(1, 3600 / w));
+      far = 24 + Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([a, b]) => dm(a - px, b - py, sc)));
+      letter();
     });
+    document.fonts.load("100px Nihilum").then(letter, () => {});
+    /* the ring runs once when a third of the footer shows, and starts over only after the footer has left the screen */
     const io2 = new IntersectionObserver((a) => {
-      if (a[a.length - 1].isIntersecting) {
+      const q = a[a.length - 1];
+      if (!q.isIntersecting) {
+        v = r = s = 0;
+        draw();
+      } else if (!v && q.intersectionRatio >= 0.35) {
         v = 1;
         go();
-      } else {
-        v = 0;
-        r = 0;
-        s = 0;
       }
-    }, { threshold: 0.35 });
+    }, { threshold: [0, 0.35] });
     io2.observe(e);
     off(() => io2.disconnect());
   }
