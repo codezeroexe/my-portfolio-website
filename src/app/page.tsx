@@ -10,7 +10,7 @@ export default function Home() {
     <>
       <div className="opening">
         <Reel />
-        <h1 className="n-display plate">{LINE}</h1>
+        <h1 className="n-display glass">{LINE}</h1>
       </div>
 
       <section>

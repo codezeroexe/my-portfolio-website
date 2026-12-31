@@ -63,10 +63,6 @@ main:has(.opening) {
   object-fit: cover;
 }
 
-.opening .plate {
-  position: relative;
-}
-
 @media (max-width: 700px) {
   .opening {
     padding: var(--space-16);
@@ -95,7 +91,7 @@ main:has(.opening) {
 }
 
 .site-nav a {
-  transition: color var(--time-normal);
+  transition: color var(--time-normal), text-shadow var(--time-normal);
 }
 
 .site-nav.n-light {
@@ -110,6 +106,10 @@ main:has(.opening) {
 
 @media (prefers-reduced-transparency: reduce) {
   .site-nav.n-nav {
+    background: var(--ink);
+  }
+
+  .glass {
     background: var(--ink);
   }
 
@@ -140,16 +140,58 @@ main:has(.opening) {
   }
 }
 
-/* solid ground for words on the film; the glass can go here later */
-.plate {
-  padding: var(--space-16);
-  background: var(--surface);
+/* the line and the buttons on the film: the same dark glass, with white that glows a little */
+.glass {
+  position: relative;
+  color: var(--white);
+  background: rgb(11 10 11 / 0.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8) brightness(0.8);
+  backdrop-filter: blur(24px) saturate(1.8) brightness(0.8);
+}
+
+h1.glass {
+  padding: var(--space-16) var(--space-24);
+  text-shadow: 0 0 0.08em rgb(255 255 255 / 0.5), 0 0 0.45em rgb(255 255 255 / 0.4);
+}
+
+.site-nav:not(.n-light) a {
+  text-shadow: 0 0 12px rgb(255 255 255 / 0.45);
 }
 
 .reel-controls {
   display: flex;
-  gap: var(--space-24);
+  gap: var(--space-8);
   order: 1;
+}
+
+.reel-controls button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: background-color var(--time-quick);
+}
+
+/* easier to hit than it looks */
+.reel-controls button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -4px;
+}
+
+.reel-controls button:hover {
+  background: rgb(11 10 11 / 0.8);
+}
+
+.reel-controls button:focus-visible {
+  outline-color: var(--white);
+}
+
+.reel-controls svg {
+  filter: drop-shadow(0 0 4px rgb(255 255 255 / 0.5));
 }
 
 .stack {

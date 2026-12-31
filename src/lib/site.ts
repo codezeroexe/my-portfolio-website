@@ -15,7 +15,7 @@ export const REEL = {
   still: 19,
   files: [
     { src: "/reel/small.mp4", type: "video/mp4", media: "(max-width: 700px)" },
-    { src: "/reel/large.mp4", type: 'video/mp4; codecs="hvc1.1.6.L150.B0"' },
+    { src: "/reel/large.mp4", type: 'video/mp4; codecs="hvc1.2.4.L150.B0"' },
     { src: "/reel/medium.mp4", type: "video/mp4" },
   ],
 };

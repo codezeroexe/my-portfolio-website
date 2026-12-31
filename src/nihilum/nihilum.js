@@ -412,7 +412,7 @@ var Sender = class {
     let last = performance.now(), acc = 0;
     const f = (n) => {
       if (this.s.dead) return;
-      acc = Math.min(0.06, acc + (n - last) / 1e3);
+      acc = Math.max(0, Math.min(0.06, acc + (n - last) / 1e3));
       last = n;
       let go = true, did = 0;
       while (acc >= 1 / 60) {
@@ -468,7 +468,7 @@ var motor = (step, draw) => {
   let on2 = 0, last = 0;
   const s = S, f = (n) => {
     if (s.dead) return;
-    const dt = Math.min(0.04, (n - last) / 1e3);
+    const dt = Math.max(0, Math.min(0.04, (n - last) / 1e3)); // a frame can carry a time from before the start
     last = n;
     const go = step(dt);
     draw();
@@ -758,11 +758,14 @@ var drawW = /* @__PURE__ */ GPU(`vec3 k=v[1]<.5?W:v[1]<1.5?G:K;float A=v[1]<0.?0
 var drawC = /* @__PURE__ */ GPU(`vec3 g=v[6]<1.?W:K,k=g;float d=dist(X-vec2(v[3],v[4]),v[5]);if(d>v[1]&&d<v[2])k=mix(g,R,line(d,v[8],v[0],.25*clamp((v[2]-d)/30.+.35,0.,1.)));if(v[7]>.5)k=mix(k,v[7]<1.5?W:v[7]<2.5?R:K,clamp(.5-d*D,0.,1.));c=vec4(k,1);if(v[6]<1.)c=d>v[1]&&d<v[2]?vec4(R,line(d,v[8],v[0],.25*clamp((v[2]-d)/30.+.35,0.,1.))):vec4(0);`);
 // Changed for this site: only the lines, the open page and the logo are painted, the rest is clear, so the bar can be glass.
 // v 13: 0 draws in white, 1 in ink. It follows the class "n-light", so the bar can change while it is open.
+// v 9-10: how far the wave from a click on the logo or the word has come, and its strength.
 // The drawing is 24px larger than the bar on every side, so the glow of the red lines can leave it.
 var drawNav = /* @__PURE__ */ GPU(`vec2 at=vec2(v[1],v[2]);float d=dist(X-at,.3),p=7.,a=0.;vec2 z=max(vec2(24)-X,X-size+24.);float out_=max(max(z.x,z.y),0.);bool in_=out_<=0.,row=in_&&X.x>=v[3]&&X.y>=v[4];vec3 I=mix(W,K,v[13]),k=I;
 float hot=v[8]*exp(-pow((d-v[7])/62.,2.)),fall=in_?1.:exp(-out_*out_/110.)*(1.-smoothstep(16.,24.,out_));
 float haze=(.5*hot+.08*v[8]*smoothstep(8.,-8.,d-v[5]))*fall*smoothstep(v[3]-4.,v[3]+60.,X.x);
 if(row){float m=max(v[5],v[6]);if(d<m){float u=(d-m)/p,dc=(floor(u)+.5)*p+m;bool on=dc<v[5];k=on?mix(R,vec3(1,.42,.26),hot*.75):I;a=line(d-m,p,0.,mix(.09,.36,hot))*(on?1.:.3);}}
+float wave=d>0.?v[10]*exp(-pow((d-v[9])/(d<v[9]?80.:14.),2.)):0.;haze=max(haze,.42*wave*fall);
+if(in_&&wave>.02){float l=line(d-v[9],p,0.,.36*min(1.,wave*1.4))*min(1.,wave*3.);k=l>a?mix(R,vec3(1,.42,.26),wave*.75):k;a=max(a,l);}
 for(int i=0;i<4;i++){vec4 b=vec4(v[16+i*4],v[17+i*4],v[18+i*4],v[19+i*4]);if(in4(X,b)){float s=v[36+i],q=v[32+i];k=I;a=X.x<b.x+b.z*s?1.:0.;if(X.y>b.y+b.w-3.&&abs(X.x-b.x-b.z*.5)<b.z*.5*q){k=s>.5?R:I;a=1.;}}}
 float e=dist(X-at,.15);if(abs(X.x-at.x)<30.&&abs(X.y-at.y)<20.){if(v[14]>0.&&e>0.&&e<v[14]*14.){k=R;a=line(e,5.,v[14]*2.,.25)*(1.-v[14]);}float f=clamp(.5-e*D,0.,1.);if(f>0.){k=mix(I,R,v[15]);a=max(a,f);}}
 float A=a+haze*(1.-a);c=vec4((k*a+R*haze*(1.-a))/max(A,.001),A);`);
@@ -2323,7 +2326,7 @@ var SiteNav = {
       const k = A.findIndex((a) => a && a.getAttribute("href") === u);
       return k < 0 ? HOME : k;
     };
-    let cur = find(o.current), hov = -1, ring = 0, amp = 0, lit = 0, bump = 0, light = isLight(), B3, w0 = 0, H, x0, y0, g, far, rest2, mid;
+    let cur = find(o.current), hov = -1, ring = 0, amp = 0, lit = 0, wave = 0, light = isLight(), B3, w0 = 0, H, x0, y0, g, far, rest2, mid;
     const m = () => {
       const r = e.getBoundingClientRect();
       if (!r.width || Math.abs(r.width - w0) < 1 && Math.abs(r.height - H) < 1) return;
@@ -2351,14 +2354,15 @@ var SiteNav = {
     const draw = () => {
       const P2 = B3.flatMap((b) => [b.x + 32, b.y + b.h / 2 + 9, b.w - 16, 30]);
       while (P2.length < 16) P2.push(0);
-      drawNav(cv, w0 + 48, H + 48, [5, g[0] + 24, g[1] + 24, x0 + 24, y0 + 24, red.x, grey.x, sw.x, amp, 0, 0, 0, 0, light, ring, lit, ...P2, ...hf, ...sf]);
+      drawNav(cv, w0 + 48, H + 48, [5, g[0] + 24, g[1] + 24, x0 + 24, y0 + 24, red.x, grey.x, sw.x, amp, 380 * (1 - (1 - wave) ** 2), wave ? Math.min(1, wave * 12) * (1 - wave) ** 1.5 * 1.3 : 0, 0, 0, light, ring, lit, ...P2, ...hf, ...sf]);
       for (let k = 0; k < N; k++) A[k].style.color = sf[k] > 0.5 ? (light > 0.5 ? "#fff" : "#0B0A0B") : "";
     };
     const go = motor((dt) => {
       let k = 0;
-      const to = cur === HOME ? bump > 0 ? rest2 + 150 : rest2 : far[cur], h = hov >= 0 && hov < 4 ? far[hov] : hov === HOME ? rest2 + 42 : rest2;
-      if (bump > 0) {
-        bump -= dt;
+      const to = cur === HOME ? rest2 : far[cur], h = hov >= 0 && hov < 4 ? far[hov] : hov === HOME ? rest2 + 42 : rest2;
+      if (wave > 0) {
+        wave += dt / 1.5;
+        if (wave >= 1) wave = 0;
         k = 1;
       }
       k |= spring(red, to, cur === HOME ? 70 : 90, cur === HOME ? 17 : 19, dt);
@@ -2390,9 +2394,9 @@ var SiteNav = {
       hov = n;
       run2();
     }, mark = () => A.forEach((a, k) => k === cur ? at(a, "aria-current", "page") : a.removeAttribute("aria-current")), pick = (n) => {
-      if (n === HOME && cur === HOME && !still) bump = 0.28;
       cur = n;
-      ring = still ? 0 : 0.01;
+      if (n === HOME) wave = still ? 0 : 0.01;
+      else ring = still ? 0 : 0.01;
       mark();
       run2();
     };

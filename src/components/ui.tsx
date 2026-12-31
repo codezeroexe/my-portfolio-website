@@ -7,7 +7,7 @@ import { LINE, NAME, PAGES } from "@/lib/site";
 
 /* The parts of the Nihilum library this site uses, joined to the site's own page changes. */
 
-export { Accordion, ChoiceBar, Field, Ripple, Switch } from "@/nihilum/nihilum";
+export { Accordion, ChoiceBar, Field, Ripple } from "@/nihilum/nihilum";
 
 const useGo = () => {
   const router = useRouter();
