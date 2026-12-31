@@ -761,14 +761,14 @@ var drawW = /* @__PURE__ */ GPU(`vec3 k=v[1]<.5?W:v[1]<1.5?G:K;float A=v[1]<0.?0
 var drawC = /* @__PURE__ */ GPU(`vec3 g=v[6]<1.?W:K,k=g;float d=dist(X-vec2(v[3],v[4]),v[5]);if(d>v[1]&&d<v[2])k=mix(g,R,line(d,v[8],v[0],.25*clamp((v[2]-d)/30.+.35,0.,1.)));if(v[7]>.5)k=mix(k,v[7]<1.5?W:v[7]<2.5?R:K,clamp(.5-d*D,0.,1.));c=vec4(k,1);if(v[6]<1.)c=d>v[1]&&d<v[2]?vec4(R,line(d,v[8],v[0],.25*clamp((v[2]-d)/30.+.35,0.,1.))):vec4(0);`);
 // Changed for this site: only the lines, the open page and the logo are painted, the rest is clear, so the bar can be glass.
 // v 13: 0 draws in white, 1 in ink. It follows the class "n-light", so the bar can change while it is open.
-// v 9-10: how far the wave from a click on the logo or the word has come, and its strength.
+// v 40-49: how far each wave from a click on the logo or the word has come, and its strength.
 // The drawing is 24px larger than the bar on every side, so the glow of the red lines can leave it.
 var drawNav = /* @__PURE__ */ GPU(`vec2 at=vec2(v[1],v[2]);float d=dist(X-at,.3),p=7.,a=0.;vec2 z=max(vec2(24)-X,X-size+24.);float out_=max(max(z.x,z.y),0.);bool in_=out_<=0.,row=in_&&X.x>=v[3]&&X.y>=v[4];vec3 I=mix(W,K,v[13]),k=I;
 float hot=v[8]*exp(-pow((d-v[7])/62.,2.)),fall=in_?1.:exp(-out_*out_/110.)*(1.-smoothstep(16.,24.,out_));
 float haze=(.5*hot+.08*v[8]*smoothstep(8.,-8.,d-v[5]))*fall*smoothstep(v[3]-4.,v[3]+60.,X.x);
 if(row){float m=max(v[5],v[6]);if(d<m){float u=(d-m)/p,dc=(floor(u)+.5)*p+m;bool on=dc<v[5];k=on?mix(R,vec3(1,.42,.26),hot*.75):I;a=line(d-m,p,0.,mix(.09,.36,hot))*(on?1.:.3);}}
-float wave=d>0.?v[10]*exp(-pow((d-v[9])/(d<v[9]?80.:14.),2.)):0.;haze=max(haze,.42*wave*fall);
-if(in_&&wave>.02){float l=line(d-v[9],p,0.,.36*min(1.,wave*1.4))*min(1.,wave*3.);k=l>a?mix(R,vec3(1,.42,.26),wave*.75):k;a=max(a,l);}
+for(int i=40;i<50;i+=2)if(v[i+1]>0.){float wave=d>0.?v[i+1]*exp(-pow((d-v[i])/(d<v[i]?80.:14.),2.)):0.;haze=max(haze,.42*wave*fall);
+if(in_&&wave>.02){float l=line(d-v[i],p,0.,.36*min(1.,wave*1.4))*min(1.,wave*3.);k=l>a?mix(R,vec3(1,.42,.26),wave*.75):k;a=max(a,l);}}
 for(int i=0;i<4;i++){vec4 b=vec4(v[16+i*4],v[17+i*4],v[18+i*4],v[19+i*4]);if(in4(X,b)){float s=v[36+i],q=v[32+i];k=I;a=X.x<b.x+b.z*s?1.:0.;if(X.y>b.y+b.w-3.&&abs(X.x-b.x-b.z*.5)<b.z*.5*q){k=s>.5?R:I;a=1.;}}}
 float e=dist(X-at,.15);if(abs(X.x-at.x)<30.&&abs(X.y-at.y)<20.){if(v[14]>0.&&e>0.&&e<v[14]*14.){k=R;a=line(e,5.,v[14]*2.,.25)*(1.-v[14]);}float f=clamp(.5-e*D,0.,1.);if(f>0.){k=mix(I,R,v[15]);a=max(a,f);}}
 float A=a+haze*(1.-a);c=vec4((k*a+R*haze*(1.-a))/max(A,.001),A);`);
@@ -780,11 +780,11 @@ var drawU = /* @__PURE__ */ GPU(`float C=12.;vec2 g=floor(X/C),mid=(g+.5)*C,O=ve
 float m=clamp(.5-d*D,0.,1.);k=mix(k,mix(W,K,smoothstep(.35,.7,v[1])),m);c=vec4(k,1);`);
 // Changed for this site: the footer paints straight onto its own canvas in one go, and only where the ripple and the
 // letters are. The word is a texture made once per size. v 0: ring front, 1: flow, 2-3: middle, 4: size, 5: 1 for the word,
-// 6-7: corner of the word's texture, 8: colours at rest (0 red, 1 blue), 9-11: fronts that switch them.
+// 6-7: corner of the word's texture, 8: colours at rest (0 red, 1 blue), 9-13: fronts that switch them.
 var footBody = `ivec2 T=ivec2(floor(X*D-vec2(v[6],v[7])));float m=1.;
 if(v[5]>.5){ivec2 z=textureSize(N,0);if(T.x<0||T.y<0||T.x>=z.x||T.y>=z.y)discard;m=texelFetch(N,T,0).a;if(m==0.)discard;}
 vec2 O=vec2(v[2],v[3]);float d=dist(X-O,v[4]),n=v[8];bool on=d<v[0];
-for(int i=9;i<12;i++)if(v[i]>0.){float y=d+24.-v[i];n=mix(n,1.-n,max(clamp(.5-y*D,0.,1.),y>0.&&y<96.?line(y,12.,0.,.44*(1.-y/96.)*min(1.,v[i]/96.)):0.));}
+for(int i=9;i<14;i++)if(v[i]>0.){float y=d+24.-v[i];n=mix(n,1.-n,max(clamp(.5-y*D,0.,1.),y>0.&&y<96.?line(y,12.,0.,.44*(1.-y/96.)*min(1.,v[i]/96.)):0.));}
 if(v[5]<.5){vec3 k=mix(K,vec3(.925,.918,.922),n);if(!on)k=K;else if(d>0.)k=mix(k,mix(R,vec3(.122,.361,.588),n),line(d,12.,v[1],.25));c=vec4(mix(k,mix(W,K,n),clamp(.5-d*D,0.,1.)),1);}
 else{vec3 k=W;if(on){vec2 z=gl_FragCoord.xy,q=X+(vec2(h(z),h(z+31.7))-.5)*34.;vec3 r=mix(R,vec3(.15,.42,.68),n);
 float t=.5+.5*sin(dist(q-O,v[4])*.016-v[1]*.55+sin(q.x*.007+v[1]*.21)*1.7+q.y*.008);
@@ -2408,7 +2408,7 @@ var SiteNav = {
       const k = A.findIndex((a) => a && a.getAttribute("href") === u);
       return k < 0 ? HOME : k;
     };
-    let cur = find(o.current), hov = -1, ring = 0, amp = 0, lit = 0, wave = 0, light = isLight(), B3, w0 = 0, H, x0, y0, g, far, rest2, mid;
+    let cur = find(o.current), hov = -1, ring = 0, amp = 0, lit = 0, waves = [], more = 0, light = isLight(), B3, w0 = 0, H, x0, y0, g, far, rest2, mid;
     const m = () => {
       const r = e.getBoundingClientRect();
       if (!r.width || Math.abs(r.width - w0) < 1 && Math.abs(r.height - H) < 1) return;
@@ -2437,17 +2437,19 @@ var SiteNav = {
       const gap = w0 < 560 ? 1 : 8; // small menus have less room around their words
       const P2 = B3.flatMap((b) => [b.x + 24 + gap, b.y + b.h / 2 + 9, b.w - 2 * gap, 30]);
       while (P2.length < 16) P2.push(0);
-      drawNav(cv, w0 + 48, H + 48, [5, g[0] + 24, g[1] + 24, x0 + 24, y0 + 24, red.x, grey.x, sw.x, amp, 380 * (1 - (1 - wave) ** 2), wave ? Math.min(1, wave * 12) * (1 - wave) ** 1.5 * 1.3 : 0, 0, 0, light, ring, lit, ...P2, ...hf, ...sf]);
+      drawNav(cv, w0 + 48, H + 48, [5, g[0] + 24, g[1] + 24, x0 + 24, y0 + 24, red.x, grey.x, sw.x, amp, 0, 0, 0, 0, light, ring, lit, ...P2, ...hf, ...sf, ...waves.flatMap((t) => [380 * (1 - (1 - t) ** 2), Math.min(1, t * 12) * (1 - t) ** 1.5 * 1.3])]);
       for (let k = 0; k < N; k++) A[k].style.color = sf[k] > 0.5 ? (light > 0.5 ? "#fff" : "#0B0A0B") : "";
     };
     const go = motor((dt) => {
       let k = 0;
       const to = cur === HOME ? rest2 : far[cur], h = hov >= 0 && hov < 4 ? far[hov] : hov === HOME ? rest2 + 42 : rest2;
-      if (wave > 0) {
-        wave += dt / 1.5;
-        if (wave >= 1) wave = 0;
-        k = 1;
+      /* every wave runs to its end; fast clicks follow one behind the other */
+      waves = waves.map((t) => t + dt / 1.5).filter((t) => t < 1);
+      if (more && !(waves.at(-1) < 0.2)) {
+        waves.push(0.01);
+        more = 0;
       }
+      if (waves.length) k = 1;
       k |= spring(red, to, cur === HOME ? 70 : 90, cur === HOME ? 17 : 19, dt);
       k |= spring(grey, Math.max(h, rest2), 130, 23, dt);
       k |= spring(sw, cur === HOME ? rest2 : mid[cur], 60, 15.5, dt);
@@ -2478,8 +2480,9 @@ var SiteNav = {
       run2();
     }, mark = () => A.forEach((a, k) => k === cur ? at(a, "aria-current", "page") : a.removeAttribute("aria-current")), pick = (n) => {
       cur = n;
-      if (n === HOME) wave = still ? 0 : 0.01;
-      else ring = still ? 0 : 0.01;
+      if (still) ;
+      else if (n === HOME) more = 1;
+      else if (!ring) ring = 0.01;
       mark();
       run2();
     };
@@ -2806,7 +2809,7 @@ var SiteFooter = {
   html: (o) => `${cvh}<div class="n-fi"><p class="n-fs">${x(o.line || "Made from nothing.")}</p><nav class="n-fl" aria-label="${x(o.label || "Footer")}">${(o.groups || []).map((c) => "<div>" + c.map((l) => l.icon ? `<a href="${href(l.href)}" aria-label="${x(l.label)}" title="${x(l.label)}" target="_blank" rel="me noopener noreferrer"><svg viewBox="${x(l.box || "0 0 48 48")}" fill="currentColor" aria-hidden="true"><path d="${x(l.icon)}"/></svg></a>` : link(l)).join("") + "</div>").join("")}</nav><div class="n-nm" role="button" tabindex="0" aria-pressed="false" aria-label="${x(o.name || "Nihilum")}, switch the colours"></div></div>`,
   boot(e, o) {
     const cv = e.firstChild, nm = e.querySelector(".n-nm"), word = o.name || "Nihilum";
-    let r = 0, v = 0, fl = 0.25, s = 0, set = 0, far = 0, turns = [];
+    let r = 0, v = 0, fl = 0.25, s = 0, set = 0, far = 0, turns = [], want = 0;
     let w = 0, h = 0, D2 = 1, ry = 0, ny, nh, nx, nw, px, py, sc, tryAgain = 0;
     off(() => cancelAnimationFrame(tryAgain));
     const draw = () => {
@@ -2839,12 +2842,11 @@ var SiteFooter = {
       if (paint) paint.word(c);
       draw();
     };
-    /* every click sends its own front from the logo, so none has to wait for the last one */
+    /* a click sends a front from the logo. The next one follows at a distance, and an even number of clicks in between comes to nothing */
     const press = () => {
-      if (turns.length > 2) return;
-      if (still) set = 1 - set;
-      else turns.push(1e-3);
-      at(nm, "aria-pressed", (set + turns.length) % 2 === 1);
+      want = 1 - want;
+      if (still) set = want;
+      at(nm, "aria-pressed", want === 1);
       s = 8;
       go();
     };
@@ -2866,6 +2868,7 @@ var SiteFooter = {
         turns.shift();
         set = 1 - set;
       }
+      if ((set + turns.length) % 2 !== want && turns.length < 5 && !(turns.at(-1) < 0.16)) turns.push(1e-3);
       s = k && v ? 3 : s * Math.exp(-dt * 1.4);
       fl += s * dt;
       return k || turns.length > 0 || s > 0.04;

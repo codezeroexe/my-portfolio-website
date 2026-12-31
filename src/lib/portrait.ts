@@ -1,24 +1,26 @@
 /* The portrait on the About page: a cut-out photo drawn only with the mark's ripple, which starts at the lens of the phone in
    the picture. Lines are thick where the photo is dark. Around the pointer they open until the photo shows; a click sends
-   a wave from the lens that changes the whole picture, and the next click takes it back. */
+   a wave from the lens that changes the whole picture, and the next click sends another one after it that takes it back. */
 
 import { distance, outline } from "./drawing-kit";
 
 const PHOTO = { src: "/about/hari.webp", tone: "/about/hari-tone.webp", shape: 1800 / 1524, lens: [0.472, 0.466] };
 const SPOTS = [72, 48]; // the grid that remembers where the pointer has been
+const MOST = 6; // waves on their way at the same time
+const GAP = 0.12; // how far apart they stay, as a part of the canvas, so that fast clicks never blur into each other
 
 const VERTEX = "#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0,1);}";
 /* box: the picture on the canvas (x, y, width, height), D: device pixels per pixel, p: from line to line, S: size of the mark,
-   wave: how far the change has come, was/now: 1 for the photo and 0 for the lines, before and behind the wave */
+   was: 1 for the photo and 0 for the lines, before the first wave; waves: how far each has come, oldest first, and what it leaves behind */
 const FRAGMENT = `#version 300 es
-precision highp float;uniform sampler2D M,I,L,P,F;uniform vec2 size;uniform vec4 box;uniform float D,p,S,flow,wave,was,now;uniform vec2 lens;out vec4 o;
+precision highp float;uniform sampler2D M,I,L,P,F;uniform vec2 size;uniform vec4 box;uniform float D,p,S,flow,was;uniform vec2 waves[${MOST}];uniform vec2 lens;out vec4 o;
 const vec3 INK=vec3(.043,.039,.043),RED=vec3(.898,.188,.122);
 float dist(vec2 q){vec2 v=q/S;return mix(textureLod(M,v/284.+.5,0.).r,length(v)+textureLod(F,v/4800.+.5,0.).r,smoothstep(100.,136.,max(abs(v.x),abs(v.y))))*S;}
 float line(float d,float w){float u=d/p-flow;return clamp((w-abs(u-floor(u)-.5))*p*D+.5,0.,1.);}
 void main(){vec2 X=vec2(gl_FragCoord.x,size.y*D-gl_FragCoord.y)/D,q=(X-box.xy)/box.zw;
-float d=dist(X-lens),gone=wave-d;
-float base=mix(was,now,smoothstep(0.,p*9.,gone)),spot=smoothstep(.12,.7,texture(P,X/size).r),r=mix(base,1.-base,spot);
-float edge=wave>0.?exp(-pow((gone-p*3.)/(p*5.),2.)):0.;
+float d=dist(X-lens),base=was,edge=0.;
+for(int i=0;i<${MOST};i++)if(waves[i].x>0.){float gone=waves[i].x-d;base=mix(base,waves[i].y,smoothstep(0.,p*9.,gone));edge=max(edge,exp(-pow((gone-p*3.)/(p*5.),2.)));}
+float spot=smoothstep(.12,.7,texture(P,X/size).r),r=mix(base,1.-base,spot);
 bool on=all(greaterThan(q,vec2(0)))&&all(lessThan(q,vec2(1)));
 // read everywhere and hidden afterwards: reading only inside the picture leaves a faint line along its edge
 vec4 me=texture(I,q)*float(on);float lum=texture(L,q).r;
@@ -65,7 +67,9 @@ export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
   let pictures: HTMLImageElement[] = [];
   let shapes: [Float32Array, Float32Array] | undefined;
   let [seen, ready, dead, warm, odd] = [false, false, false, false, false];
-  let [was, now, wave, flow, last, frame] = [0, 0, 0, 0, 0, 0];
+  let [was, flow, last, frame] = [0, 0, 0, 0];
+  let want = 0; // what the last click asked for
+  let waves: { far: number; to: number }[] = [];
   let hand: { x: number; y: number; ox: number; oy: number } | null = null;
 
   const texture = (unit: number, mips = false) => {
@@ -85,7 +89,7 @@ export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
     }
     g.linkProgram(p);
     g.useProgram(p);
-    at = Object.fromEntries(["M", "I", "L", "P", "F", "size", "box", "D", "p", "S", "flow", "wave", "was", "now", "lens"].map((n) => [n, g.getUniformLocation(p, n)]));
+    at = Object.fromEntries(["M", "I", "L", "P", "F", "size", "box", "D", "p", "S", "flow", "was", "waves", "lens"].map((n) => [n, g.getUniformLocation(p, n)]));
     ["M", "I", "L", "P", "F"].forEach((n, i) => g.uniform1i(at[n], i));
     shapes ??= [field(128, 142), field(160, 2400, true)];
     texture(0);
@@ -120,9 +124,8 @@ export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
     g.uniform1f(at.p, Math.max(3.6, wide / 150));
     g.uniform1f(at.S, wide * 0.00042);
     g.uniform1f(at.flow, flow % 1);
-    g.uniform1f(at.wave, wave);
     g.uniform1f(at.was, was);
-    g.uniform1f(at.now, now);
+    g.uniform2fv(at.waves, Array.from({ length: MOST }, (_, i) => [waves[i]?.far ?? 0, waves[i]?.to ?? 0]).flat());
     if (warm) {
       for (let i = 0; i < bytes.length; i++) bytes[i] = Math.min(255, spots[i] * 255);
       g.activeTexture(g.TEXTURE3);
@@ -164,14 +167,15 @@ export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
     const dt = Math.max(0, Math.min(0.05, (t - last) / 1000));
     last = t;
     flow += dt * 0.22;
-    if (wave) {
-      const far = Math.hypot(canvas.clientWidth, canvas.clientHeight);
-      wave += dt * (far * 0.35 + wave * 1.5);
-      if (wave > far * 1.3) [was, wave] = [now, 0];
-    }
+    const far = Math.hypot(canvas.clientWidth, canvas.clientHeight);
+    for (const a of waves) a.far += dt * (far * 0.35 + a.far * 1.5);
+    while (waves[0]?.far > far * 1.3) was = waves.shift()!.to;
+    // the next wave waits until the last one is out of its way; an even number of clicks in between comes to nothing
+    const newest = waves.at(-1);
+    if (want !== (newest?.to ?? was) && waves.length < MOST && (!newest || newest.far > far * GAP)) waves.push({ far: 1, to: want });
     remember(dt);
     odd = !odd;
-    if (wave || warm || odd) draw(); // the slow drift alone needs only every second frame
+    if (waves.length || warm || odd) draw(); // the slow drift alone needs only every second frame
     frame = requestAnimationFrame(run);
   };
   const start = () => {
@@ -208,13 +212,11 @@ export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
   return {
     /** 1 for the photo, 0 for the lines */
     turn(to: number) {
-      if (calm.matches) {
-        was = now = to;
-        return draw();
-      }
-      was = now;
-      now = to;
-      wave = 1;
+      want = to;
+      if (!calm.matches) return;
+      was = to;
+      waves = [];
+      draw();
     },
     /** where the pointer is on the canvas, or nothing when it has left */
     point(x?: number, y?: number) {
