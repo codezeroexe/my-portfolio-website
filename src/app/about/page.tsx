@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactLine } from "@/components/contact-line";
 import { Placeholder } from "@/components/placeholder";
-import { INTRO, VALUES } from "@/lib/site";
+import { INTRO, SKILLS } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -15,14 +15,32 @@ export default function About() {
       </section>
 
       <section>
-        <h2>Values</h2>
+        <h2>Who is behind it</h2>
+        <p>[A short paragraph]</p>
+      </section>
+
+      <section>
+        <h2>Skills</h2>
         <ul className="grid">
-          {VALUES.map((v) => (
-            <li key={v.name}>
-              <h3>{v.name}</h3>
-              <p>{v.line}</p>
+          {SKILLS.map((s) => (
+            <li key={s.name}>
+              <h3>{s.name}</h3>
+              <ul>
+                {s.items.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section>
+        <h2>Background</h2>
+        <ul>
+          <li>[Year, role or project]</li>
+          <li>[Year, role or project]</li>
+          <li>[Year, role or project]</li>
         </ul>
       </section>
 

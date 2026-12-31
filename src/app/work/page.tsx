@@ -12,7 +12,7 @@ export default function Work() {
         <p>[One sentence on the work]</p>
       </section>
       <section>
-        <ProjectList heading="h2" />
+        <ProjectList />
       </section>
       <ContactLine />
     </>

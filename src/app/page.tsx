@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ContactLine } from "@/components/contact-line";
 import { Placeholder } from "@/components/placeholder";
-import { ProjectList } from "@/components/project-list";
-import { INTRO, LINE, REEL, SERVICES, STEPS } from "@/lib/site";
+import { INTRO, LINE, REEL, SERVICES, VALUES } from "@/lib/site";
 
+/** The front page says what Nihilum believes. The work has its own page. */
 export default function Home() {
   return (
     <>
@@ -14,21 +13,25 @@ export default function Home() {
 
       <section>
         <p>{INTRO}</p>
-        <p>
-          <Link href="/contact">Start a project</Link>
-        </p>
       </section>
 
       <section>
-        <h2>Work</h2>
-        <ProjectList heading="h3" />
-        <p>
-          <Link href="/work">All work</Link>
-        </p>
+        <h2>It starts with a blank page</h2>
+        <p>No template and no theme. Everything on the page was put there on purpose.</p>
       </section>
 
+      {VALUES.map((v) => (
+        <section key={v.name} className="grid pairs">
+          <div>
+            <h2>{v.name}</h2>
+            <p>{v.line}</p>
+          </div>
+          <Placeholder>Picture or animation</Placeholder>
+        </section>
+      ))}
+
       <section>
-        <h2>Services</h2>
+        <h2>What Nihilum makes</h2>
         <ul className="grid">
           {SERVICES.map((s) => (
             <li key={s.id}>
@@ -42,18 +45,16 @@ export default function Home() {
       </section>
 
       <section>
-        <h2>How it works</h2>
-        <ol className="grid">
-          {STEPS.map((s) => (
-            <li key={s.name}>
-              <h3>{s.name}</h3>
-              <p>{s.line}</p>
-            </li>
-          ))}
-        </ol>
+        <h2>[Closing line]</h2>
+        <ul className="links">
+          <li>
+            <Link href="/work">See the work</Link>
+          </li>
+          <li>
+            <Link href="/contact">Start a project</Link>
+          </li>
+        </ul>
       </section>
-
-      <ContactLine />
     </>
   );
 }

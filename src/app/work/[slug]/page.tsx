@@ -40,6 +40,10 @@ export default async function Project({ params }: Props) {
             <dd>{project.kind}</dd>
           </div>
           <div>
+            <dt>Made with</dt>
+            <dd>[Tools]</dd>
+          </div>
+          <div>
             <dt>Year</dt>
             <dd>[Year]</dd>
           </div>

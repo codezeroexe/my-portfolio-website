@@ -38,10 +38,17 @@ export const STEPS = [
   { name: "[Fourth step]", line: "[What happens]" },
 ];
 
+/** The ethos: the three values, each with its own part of the front page. Draft sentences. */
 export const VALUES = [
-  { name: "Restraint", line: "[One sentence]" },
-  { name: "Precision", line: "[One sentence]" },
-  { name: "Independence", line: "[One sentence]" },
+  { name: "Restraint", line: "If something is not needed, it is not there." },
+  { name: "Precision", line: "Every size, word and line of code has a reason." },
+  { name: "Independence", line: "One mind does all of it. Nothing is handed over, so nothing gets lost." },
+];
+
+export const SKILLS = [
+  { name: "Design", items: ["[Skill]", "[Skill]", "[Skill]"] },
+  { name: "Code", items: ["[Skill]", "[Skill]", "[Skill]"] },
+  { name: "AI", items: ["[Skill]", "[Skill]", "[Skill]"] },
 ];
 
 export const QUESTIONS = [
