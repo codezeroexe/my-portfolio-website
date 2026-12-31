@@ -172,32 +172,12 @@ export const FACTS = [
   },
 ] as const;
 
-/** Tools by field, each with the projects on this site that use it, checked against their code. */
-export const SKILLS: { name: string; tools: [tool: string, used?: string][] }[] = [
-  {
-    name: "AI",
-    tools: [["Python", "Ultron, ZetaVote, ReviewLens"], ["TensorFlow"], ["scikit-learn", "ReviewLens"], ["MLX", "Ultron"], ["Claude Code", "Ultron"]],
-  },
-  {
-    name: "Front end",
-    tools: [
-      ["TypeScript", "Rabbithole, ZetaVote, TimeAuction"],
-      ["JavaScript", "Dithergrain"],
-      ["React", "Rabbithole, ZetaVote, TimeAuction, ReviewLens"],
-      ["Next.js", "Ultron, the page you are on"],
-      ["Tailwind", "Ultron, TimeAuction"],
-      ["Three.js"],
-      ["WebGL", "Dithergrain, the portrait above"],
-    ],
-  },
-  {
-    name: "Apps",
-    tools: [["Swift", "Ultron, Interlude"], ["SwiftUI", "Interlude"], ["Kotlin"], ["Flutter"], ["Dart"], ["Electron", "Rabbithole"], ["Tauri"]],
-  },
-  {
-    name: "Back end",
-    tools: [["Rust"], ["Java"], ["C#", "Ostra"], ["Node.js", "Rabbithole"], ["Express"], ["FastAPI", "Ultron, ZetaVote"], ["Flask"], ["SQLite", "Ostra, ZetaVote"]],
-  },
+/** Tools by field. */
+export const SKILLS: { name: string; tools: string[] }[] = [
+  { name: "AI", tools: ["TensorFlow", "scikit-learn", "MLX"] },
+  { name: "Front end", tools: ["TypeScript", "JavaScript", "React", "Next.js", "Tailwind", "Three.js", "WebGL"] },
+  { name: "Apps", tools: ["Swift", "SwiftUI", "Kotlin", "Flutter", "Dart", "Electron", "Tauri"] },
+  { name: "Back end", tools: ["Python", "Rust", "Java", "C#", "Node.js", "Express", "FastAPI", "Flask", "SQLite"] },
 ];
 
 export const EMAIL = "srhxri06@gmail.com";

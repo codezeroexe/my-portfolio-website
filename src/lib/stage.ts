@@ -25,7 +25,10 @@ export function stage(canvas: HTMLCanvasElement, beside: HTMLElement) {
   };
   let now: Draw = SCENES.other(H);
   let old: Draw | null = null;
+  const kinds = new WeakMap<Draw, Kind>([[now, "other"]]);
   let turned = 1; // 0 to 1
+  let back = false; // the last change is being taken back
+  let next: Draw | null = null; // waits until the scene before it has turned
   const form: Form = { hands: 1, beat: 0, urgent: 0.3 };
   let hands = 1;
   let urgent = 0.3;
@@ -40,17 +43,19 @@ export function stage(canvas: HTMLCanvasElement, beside: HTMLElement) {
     canvas.height = Math.round(high * dpr);
     const side = beside.getBoundingClientRect();
     const edge = side.left - box.left;
-    const next = side.top - box.top < high - 40; // the form is beside it, not below
-    x0 = next ? side.right - box.left + wide * 0.03 : 0;
-    y0 = parseFloat(getComputedStyle(host).paddingTop) - (next ? 0 : innerWidth * 0.82);
-    const y1 = next ? Math.min(high, innerHeight) - edge * 0.7 : high;
+    const aside = side.top - box.top < high - 40; // the form is beside it, not below
+    x0 = aside ? side.right - box.left + wide * 0.03 : 0;
+    y0 = parseFloat(getComputedStyle(host).paddingTop) - (aside ? 0 : innerWidth * 0.82);
+    const y1 = aside ? Math.min(high, innerHeight) - edge * 0.7 : high;
     k = Math.min((y1 - y0) / H, (wide - x0) / 720);
     y0 += (y1 - y0 - k * H) / 2;
-    w = (wide - x0 - (next ? edge * 0.6 : 0)) / k;
+    w = (wide - x0 - (aside ? edge * 0.6 : 0)) / k;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (now !== mark) now = SCENES[kind](w);
-    old = null;
+    now = state === "writing" ? SCENES[kind](w) : mark;
+    if (now !== mark) kinds.set(now, kind);
+    old = next = null;
     turned = 1;
+    back = false;
   };
 
   const draw = (dt: number) => {
@@ -90,24 +95,42 @@ export function stage(canvas: HTMLCanvasElement, beside: HTMLElement) {
     form.hands += (hands - form.hands) * (1 - Math.exp(-dt * 7));
     form.urgent += (urgent - form.urgent) * (1 - Math.exp(-dt * 7));
     p.on += ((p.over ? 1 : 0) - p.on) * (1 - Math.exp(-dt * 7));
-    turned = Math.min(1, turned + dt / TURN);
-    if (turned === 1) old = null;
-    gone = clamp(gone + ((state === "sending" && turned === 1 ? 1 : -1) * dt) / 0.7);
+    turned = clamp(turned + ((back ? -1 : 1) * dt * (next ? 3 : 1)) / TURN);
+    if (back && turned === 0) [now, turned, back] = [old!, 1, false];
+    if (turned === 1) {
+      old = null;
+      if (next) [old, now, next, turned] = [now, next, null, 0];
+    }
+    gone = clamp(gone + ((state === "sending" && now === mark && turned === 1 ? 1 : -1) * dt) / 0.7);
     draw(dt);
     frame = seen ? requestAnimationFrame(step) : 0;
   };
   const wake = () => {
     if (still) {
-      [form.hands, form.urgent, turned, old, gone] = [hands, urgent, 1, null, state === "sending" ? 1 : 0];
+      if (next) now = next;
+      [form.hands, form.urgent, turned, old, next, gone] = [hands, urgent, 1, null, null, state === "sending" ? 1 : 0];
       draw(9);
     } else if (seen && !frame) {
       last = performance.now();
       frame = requestAnimationFrame(step);
     }
   };
-  const change = (next: Draw) => {
-    if (next === now) return;
-    [old, now, turned] = [now, next, 0];
+  /** Turns to a scene, or to the logo. In the middle of a turn nothing jumps: the turn goes back, or ends quickly first. */
+  const change = (to: Kind | null) => {
+    const is = (d: Draw | null) => !!d && (to ? kinds.get(d) === to : d === mark);
+    const make = () => {
+      if (!to) return mark;
+      const d = SCENES[to](w);
+      kinds.set(d, to);
+      return d;
+    };
+    if (!old) {
+      if (!is(now)) [old, now, turned, back] = [now, make(), 0, false];
+      next = null;
+    } else if (is(now) || is(old)) {
+      back = is(old);
+      next = null;
+    } else if (!is(next)) next = make();
     wake();
   };
 
@@ -149,7 +172,7 @@ export function stage(canvas: HTMLCanvasElement, beside: HTMLElement) {
     look(next: Kind) {
       if (next === kind) return;
       kind = next;
-      if (state === "writing") change(SCENES[kind](w));
+      if (state === "writing") change(kind);
     },
     /** One letter was typed. */
     tap() {
@@ -163,8 +186,7 @@ export function stage(canvas: HTMLCanvasElement, beside: HTMLElement) {
       if (next === state) return;
       state = next;
       light = kind === "app" || kind === "ai";
-      change(state === "writing" ? SCENES[kind](w) : mark);
-      wake();
+      change(state === "writing" ? kind : null);
     },
     stop() {
       cancelAnimationFrame(frame);

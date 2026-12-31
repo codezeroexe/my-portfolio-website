@@ -22,9 +22,9 @@ export function SkillTree() {
               {s.name}
             </button>
             <ul>
-              {s.tools.map(([tool, used]) => (
+              {s.tools.map((tool) => (
                 <li key={tool} className="leaf">
-                  {tool} {used && <small>{used}</small>}
+                  {tool}
                 </li>
               ))}
             </ul>

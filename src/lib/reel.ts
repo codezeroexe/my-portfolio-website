@@ -119,6 +119,7 @@ export function reel(root: HTMLElement, tell: Tell) {
   let ctx: AudioContext | null = null;
   let level: GainNode | null = null; // follows the scrolling
   let music: AudioBuffer | null = null;
+  let coming: Promise<AudioBuffer> | null = null; // fetched once, however often the button is pressed
   let source: AudioBufferSourceNode | null = null;
   let gain: GainNode | null = null;
   let from = 0;
@@ -205,8 +206,11 @@ export function reel(root: HTMLElement, tell: Tell) {
           run();
         }
         try {
-          music ??= await ctx.decodeAudioData(await (await fetch(`${PATH}sound.m4a`)).arrayBuffer());
+          const c = ctx;
+          coming ??= fetch(`${PATH}sound.m4a`).then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b));
+          music = await coming;
         } catch {
+          coming = null;
           sound = false;
           tell.sound(false);
         }

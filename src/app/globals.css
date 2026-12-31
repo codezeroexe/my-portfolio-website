@@ -1510,9 +1510,6 @@ main:has(.opening, .works, .making, .about-head, .speak) {
 }
 
 .leaf {
-  display: flex;
-  gap: 1em;
-  align-items: baseline;
   width: fit-content;
   padding: 0.1em 0;
   font-size: clamp(16px, 1.3vw, 27px);
@@ -1521,22 +1518,12 @@ main:has(.opening, .works, .making, .about-head, .speak) {
   transition: opacity var(--time-normal), transform var(--time-normal);
 }
 
-.leaf small {
-  font: 500 clamp(12px, 0.8vw, 16px) / 1.4 "Geist Mono", ui-monospace, monospace;
-  opacity: 0.55;
-  transition: opacity var(--time-normal);
-}
-
 .tree[data-busy] :is(.leaf, .branch):not([data-lit]) {
   opacity: 0.4;
 }
 
 .leaf[data-lit] {
   transform: translateX(6px);
-}
-
-.leaf[data-lit] small {
-  opacity: 1;
 }
 
 @media (max-width: 900px) {
@@ -2007,4 +1994,14 @@ main:has(.opening, .works, .making, .about-head, .speak) {
 
 .n-foot .n-nm:focus-visible {
   outline: var(--stroke-bold) solid var(--drafting-blue);
+}
+
+/* fast clicks: no zoom on a phone, and no words marked where a click already does something */
+:is(a, button, label, .offer, .n-foot) {
+  touch-action: manipulation;
+}
+
+:is(.leaf, .offer, .n-foot, .about-head button, .kinds, .when, .letter label > span) {
+  user-select: none;
+  -webkit-user-select: none;
 }
