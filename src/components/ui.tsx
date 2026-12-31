@@ -29,11 +29,11 @@ export function SiteNav() {
   const current = PAGES.find((p) => path.startsWith(p.href))?.href ?? "/";
   const [onFilm, setOnFilm] = useState(true);
 
-  // dark glass until the end of the film has passed the middle of the bar
+  // dark glass until the fade below the film has reached the bar
   useEffect(() => {
     const film = document.querySelector(".opening");
     if (!film) return;
-    const seen = new IntersectionObserver(([e]) => setOnFilm(e.isIntersecting), { rootMargin: "-60px 0px 0px" });
+    const seen = new IntersectionObserver(([e]) => setOnFilm(e.isIntersecting), { rootMargin: "8% 0px 0px" });
     seen.observe(film);
     return () => seen.disconnect();
   }, [path]);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { bleed } from "@/lib/bleed";
 import { REEL } from "@/lib/site";
 
 /* Play, Pause and Sound from the Nihilum icons; the cross is for sound that is off */
@@ -16,9 +17,10 @@ const Glyph = ({ d }: { d: string }) => (
   </svg>
 );
 
-/** The show reel: fills the first screen and scrolls away with it. Silent until someone asks for sound. */
-export function Reel() {
+/** The show reel: fills the first screen, runs out into the page below it and scrolls away. `children` is the line on its bar. Silent until someone asks for sound. */
+export function Reel({ children }: { children: ReactNode }) {
   const video = useRef<HTMLVideoElement>(null);
+  const fade = useRef<HTMLCanvasElement>(null);
   const level = useRef(0); // the volume now
   const [playing, setPlaying] = useState(true);
   const [sound, setSound] = useState(false);
@@ -27,6 +29,10 @@ export function Reel() {
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setPlaying(false);
     if (video.current) video.current.currentTime = REEL.still;
+  }, []);
+
+  useEffect(() => {
+    if (fade.current && video.current) return bleed(fade.current, video.current, REEL.poster);
   }, []);
 
   // The sound follows how much of the film can be seen. It always glides, and the film stops only once it is silent.
@@ -84,13 +90,17 @@ export function Reel() {
           <source key={f.src} {...f} />
         ))}
       </video>
-      <div className="reel-controls">
-        <button type="button" className="glass" aria-label={playing ? "Pause the reel" : "Play the reel"} onClick={() => setPlaying(!playing)}>
-          <Glyph d={playing ? PAUSE : PLAY} />
-        </button>
-        <button type="button" className="glass" aria-label={sound ? "Turn the sound off" : "Turn the sound on"} onClick={() => setSound(!sound)}>
-          <Glyph d={SPEAKER + (sound ? WAVE : CROSS)} />
-        </button>
+      <canvas ref={fade} className="reel-fade" aria-hidden />
+      <div className="reel-bar glass">
+        {children}
+        <div className="reel-controls">
+          <button type="button" aria-label={playing ? "Pause the reel" : "Play the reel"} onClick={() => setPlaying(!playing)}>
+            <Glyph d={playing ? PAUSE : PLAY} />
+          </button>
+          <button type="button" aria-label={sound ? "Turn the sound off" : "Turn the sound on"} onClick={() => setSound(!sound)}>
+            <Glyph d={SPEAKER + (sound ? WAVE : CROSS)} />
+          </button>
+        </div>
       </div>
     </>
   );

@@ -8,17 +8,15 @@ export default function Home() {
   return (
     <>
       <div className="opening">
-        <Reel />
-        <h1 className="n-display glass">{LINE}</h1>
+        <Reel>
+          <h1>{LINE}</h1>
+        </Reel>
       </div>
-
-      <section>
-        <p className="n-heading">{INTRO}</p>
-      </section>
 
       <section className="blank">
         <h2 className="large">It starts with a blank page</h2>
         <p>No template and no theme. Everything on the page was put there on purpose.</p>
+        <p className="n-heading">{INTRO}</p>
       </section>
 
       <div className="steps">
