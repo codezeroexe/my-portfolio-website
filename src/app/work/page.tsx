@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ContactLine } from "@/components/contact-line";
+import { Start } from "@/components/start";
 import { ProjectList } from "@/components/project-list";
 
 export const metadata: Metadata = { title: "Work" };
@@ -13,7 +13,7 @@ export default function Work() {
       <section>
         <ProjectList />
       </section>
-      <ContactLine />
+      <Start />
     </>
   );
 }

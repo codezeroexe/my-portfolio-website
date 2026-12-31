@@ -27,26 +27,47 @@ export const PAGES = [
   { href: "/contact", name: "Contact" },
 ];
 
-/** What Nihilum makes. `proof` lists the projects that show it, by slug. */
+/** What Nihilum makes, each with a drawing of the same id. `ask` is the choice on the contact form, `proof` lists the projects
+    that show it, by slug. Draft sentences. */
 export const MAKES = [
   {
-    id: "websites",
+    id: "website",
     name: "Websites",
-    line: "How a site looks, reads and moves, on a phone as much as on a desktop.",
+    title: "An address worth typing",
+    line: "Most websites are an apology for not having a better one. Yours will have nothing to be sorry about. We draw it, write it, build it and put it online, and it behaves on a phone.",
+    such: "Company sites, shops, portfolios, launch pages",
+    ask: "A website",
     proof: [],
   },
   {
-    id: "apps",
+    id: "app",
     name: "Apps",
-    line: "The whole product, from the interface to the data behind it.",
+    title: "A tool that takes your side",
+    line: "You have been working around other people’s software for years. This app works around you, on a phone, a computer or in the browser, with everything behind the screen included.",
+    such: "Phone apps, desktop apps, dashboards, internal tools",
+    ask: "An app",
     proof: ["ultron", "dithergrain", "interlude", "ostra"],
   },
   {
     id: "ai",
     name: "AI",
-    line: "Software that listens, reads, decides and does the work.",
+    title: "Work that does itself",
+    line: "AI that reads, sorts, answers and writes things down. It does not get bored, lose the file or reply to all. You check the result and go home on time.",
+    such: "Assistants, automation, search in your own documents",
+    ask: "AI",
     proof: ["ultron"],
   },
+] as const;
+
+/** Where the visitor's first line waits on its way to the contact form. */
+export const FIRST_LINE = "nihilum-first-line";
+
+/** What the first line could be. They type themselves until someone starts writing. */
+export const FIRST_LINES = [
+  "A shop for things I make by hand",
+  "An app that replaces four spreadsheets",
+  "Something that reads my email so I do not have to",
+  "A website that does not look like the others",
 ];
 
 /** How things are done. Draft sentences. */

@@ -1,7 +1,8 @@
 import { Drawing } from "@/components/drawing";
+import { Offers } from "@/components/offers";
 import { Reel } from "@/components/reel";
-import { Button, Card } from "@/components/ui";
-import { INTRO, LINE, MAKES, VALUES } from "@/lib/site";
+import { Start } from "@/components/start";
+import { INTRO, LINE, VALUES } from "@/lib/site";
 
 /** The front page says what Nihilum believes. The work has its own page. */
 export default function Home() {
@@ -9,7 +10,7 @@ export default function Home() {
     <>
       <div className="opening">
         <Reel>
-          <h1>{LINE}</h1>
+          <h1 className="n-display glass">{LINE}</h1>
         </Reel>
       </div>
 
@@ -32,26 +33,13 @@ export default function Home() {
         ))}
       </div>
 
-      <section className="stack">
-        <h2 className="n-heading">What Nihilum makes</h2>
-        <ul className="grid">
-          {MAKES.map((s, i) => (
-            <li key={s.id}>
-              <Card title={s.name} text={s.line} href={`/approach#${s.id}`} look="quiet" second={i === 1} />
-            </li>
-          ))}
-        </ul>
+      <section className="missing">
+        <h2 className="large">What is missing?</h2>
+        <p>Nobody wants software. They want a problem to stop. Pick yours.</p>
+        <Offers />
       </section>
 
-      <section className="stack">
-        <h2 className="n-heading">[Closing line]</h2>
-        <div className="actions">
-          <Button accent tone="red" href="/work">
-            See the work
-          </Button>
-          <Button href="/contact">Get in touch</Button>
-        </div>
-      </section>
+      <Start />
     </>
   );
 }

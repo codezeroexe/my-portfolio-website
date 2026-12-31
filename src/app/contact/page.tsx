@@ -9,7 +9,7 @@ export default function Contact() {
     <>
       <section className="stack">
         <h1 className="n-display">Contact</h1>
-        <p className="n-body">[One sentence on getting in touch]</p>
+        <p className="n-body">Say what should exist. That is enough to start.</p>
         <p>{EMAIL}</p>
       </section>
 

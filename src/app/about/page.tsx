@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ContactLine } from "@/components/contact-line";
+import { Start } from "@/components/start";
 import { Ripple } from "@/components/ui";
 import { INTRO, MAKER, SKILLS } from "@/lib/site";
 
@@ -59,7 +59,7 @@ export default function About() {
         </ul>
       </section>
 
-      <ContactLine />
+      <Start />
     </>
   );
 }

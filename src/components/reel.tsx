@@ -17,7 +17,7 @@ const Glyph = ({ d }: { d: string }) => (
   </svg>
 );
 
-/** The show reel: fills the first screen, runs out into the page below it and scrolls away. `children` is the line on its bar. Silent until someone asks for sound. */
+/** The show reel: fills the first screen, runs out into the page below it and scrolls away. `children` is the line on it. Silent until someone asks for sound. */
 export function Reel({ children }: { children: ReactNode }) {
   const video = useRef<HTMLVideoElement>(null);
   const fade = useRef<HTMLCanvasElement>(null);
@@ -91,13 +91,13 @@ export function Reel({ children }: { children: ReactNode }) {
         ))}
       </video>
       <canvas ref={fade} className="reel-fade" aria-hidden />
-      <div className="reel-bar glass">
+      <div className="reel-bar">
         {children}
         <div className="reel-controls">
-          <button type="button" aria-label={playing ? "Pause the reel" : "Play the reel"} onClick={() => setPlaying(!playing)}>
+          <button type="button" className="glass" aria-label={playing ? "Pause the reel" : "Play the reel"} onClick={() => setPlaying(!playing)}>
             <Glyph d={playing ? PAUSE : PLAY} />
           </button>
-          <button type="button" aria-label={sound ? "Turn the sound off" : "Turn the sound on"} onClick={() => setSound(!sound)}>
+          <button type="button" className="glass" aria-label={sound ? "Turn the sound off" : "Turn the sound on"} onClick={() => setSound(!sound)}>
             <Glyph d={SPEAKER + (sound ? WAVE : CROSS)} />
           </button>
         </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ContactLine } from "@/components/contact-line";
+import { Start } from "@/components/start";
 import { Accordion } from "@/components/ui";
 import { PROJECTS } from "@/lib/projects";
 import { MAKES, PRINCIPLES } from "@/lib/site";
@@ -29,7 +29,7 @@ export default function Approach() {
               <p>{m.line}</p>
               {m.proof.length > 0 ? (
                 <ul>
-                  {PROJECTS.filter((p) => (m.proof as string[]).includes(p.slug)).map((p) => (
+                  {PROJECTS.filter((p) => (m.proof as readonly string[]).includes(p.slug)).map((p) => (
                     <li key={p.slug}>
                       <Link href={`/work/${p.slug}`}>{p.name}</Link>
                     </li>
@@ -43,7 +43,7 @@ export default function Approach() {
         </ul>
       </section>
 
-      <ContactLine />
+      <Start />
     </>
   );
 }

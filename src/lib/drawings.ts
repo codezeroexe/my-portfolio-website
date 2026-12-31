@@ -1,64 +1,6 @@
-/* The three drawings on the front page. Each one is a loop drawn live with the browser's own 2D canvas.
-   A drawing gets the time in seconds and the pointer, and works on a sheet 900 units high and as wide as it needs. */
+/* The three values. */
 
-export type Pointer = { x: number; y: number; on: number }; // `on` glides from 0 to 1 as the pointer comes in
-export type Sheet = { g: CanvasRenderingContext2D; w: number; px: number }; // px: one screen pixel, in units
-export type Drawing = { still: number; make: (w: number, px: number) => (s: Sheet, t: number, p: Pointer, dt: number) => void };
-export type DrawingName = "restraint" | "precision" | "independence";
-
-type P = [number, number];
-
-const H = 900;
-const INK = "#0B0A0B";
-const RED = "#E5301F";
-const DEEP = "#1F5C96";
-const BLUE = "#8FB8DE";
-const WHITE = "#fff";
-
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
-const ease = (x: number) => ((x = clamp(x)), x < 0.5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
-const at = (t: number, from: number, time: number) => ease((t - from) / time);
-const mix = (a: number, b: number, k: number) => a + (b - a) * k;
-
-/** The same "random" numbers every time. */
-const dice = (seed: number) => () => {
-  seed = (seed + 0x6d2b79f5) | 0;
-  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-
-/* The mark's inner curve, as someone would draw it: seven points, each with the way its two handles pull.
-   The other half is the same, turned around (102, 102). */
-const NODES: [P, P, P][] = [
-  [[-8, 152], [42, -14], [38, -15]],
-  [[61, 78], [-16, 28], [14, -24]],
-  [[108, 44], [-19, 0], [5, 0]],
-  [[122, 44], [-5, 0], [17, 0]],
-  [[142, 68], [4, -14], [-6, 20]],
-  [[125, 120], [5, -16], [-3, 10]],
-  [[134, 126], [-7, 7], [21, -24]],
-];
-
-/** The curve with every point's handles pulled out by `k`, from 0 (straight lines) to 1 (finished). */
-const curve = (k: number[]) => {
-  const n = [0, 1].flatMap((half) =>
-    NODES.map(([p, i, o], j) => {
-      const s = half ? -1 : 1;
-      const q: P = half ? [204 - p[0], 204 - p[1]] : p;
-      return { p: q, i: [q[0] + i[0] * k[j] * s, q[1] + i[1] * k[j] * s], o: [q[0] + o[0] * k[j] * s, q[1] + o[1] * k[j] * s] };
-    }),
-  );
-  const d = new Path2D();
-  d.moveTo(...n[0].p);
-  n.forEach((a, j) => {
-    const b = n[(j + 1) % n.length];
-    d.bezierCurveTo(a.o[0], a.o[1], b.i[0], b.i[1], ...b.p);
-  });
-  d.closePath();
-  return d;
-};
-const DONE = NODES.map(() => 1);
+import { at, BLUE, clamp, curve, DEEP, dice, DONE, type Drawing, ease, H, INK, mix, NODES, type P, pointer, RED, WHITE } from "./drawing-kit";
 
 /* ---- Restraint: a page full of parts loses all of them but one ---- */
 
@@ -281,18 +223,7 @@ const precision: Drawing = {
       if (tools > 0 && t > 0.4) {
         g.save();
         g.globalAlpha = tools * clamp((t - 0.4) / 0.2);
-        g.translate(...hand);
-        g.scale(px * 0.62, px * 0.62);
-        g.beginPath();
-        g.moveTo(0, 0);
-        g.lineTo(21, 0);
-        g.arc(21, 21, 21, -Math.PI / 2, Math.PI);
-        g.closePath();
-        g.fillStyle = INK;
-        g.strokeStyle = WHITE;
-        g.lineWidth = 3.5;
-        g.fill();
-        g.stroke();
+        pointer(g, ...hand, px * 0.62, INK, WHITE);
         g.restore();
       }
 
@@ -466,4 +397,4 @@ const independence: Drawing = {
   },
 };
 
-export const DRAWINGS: Record<DrawingName, Drawing> = { restraint, precision, independence };
+export const VALUE_DRAWINGS = { restraint, precision, independence };

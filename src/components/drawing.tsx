@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { DRAWINGS, type DrawingName, type Pointer } from "@/lib/drawings";
+import type { Drawing as Kind, Pointer } from "@/lib/drawing-kit";
+import { VALUE_DRAWINGS } from "@/lib/drawings";
+import { OFFER_DRAWINGS } from "@/lib/offer-drawings";
 
-/** One of the front page drawings. It runs only while it is on screen and stands still for people who turned motion off. */
-export function Drawing({ name }: { name: DrawingName }) {
+const DRAWINGS = { ...VALUE_DRAWINGS, ...OFFER_DRAWINGS };
+
+/** One of the drawings of the front page. It runs only while it is on screen and stands still for people who turned motion off. */
+export function Drawing({ name }: { name: keyof typeof DRAWINGS }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const g = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !g) return;
-    const { make, still } = DRAWINGS[name];
+    const { make, still }: Kind = DRAWINGS[name];
+    const host = canvas.closest<HTMLElement>(".offer") ?? canvas; // an offer reacts as a whole
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const p: Pointer = { x: 0, y: 0, on: 0 };
     let inside = false;
@@ -64,22 +69,23 @@ export function Drawing({ name }: { name: DrawingName }) {
 
     const move = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
-      p.x = e.offsetX * px;
-      p.y = e.offsetY * px;
+      const box = canvas.getBoundingClientRect();
+      p.x = (e.clientX - box.left) * px;
+      p.y = (e.clientY - box.top) * px;
       inside = true;
     };
     const leave = () => {
       inside = false;
     };
-    canvas.addEventListener("pointermove", move);
-    canvas.addEventListener("pointerleave", leave);
+    host.addEventListener("pointermove", move);
+    host.addEventListener("pointerleave", leave);
     calm.addEventListener("change", start);
     return () => {
       cancelAnimationFrame(frame);
       size.disconnect();
       seen.disconnect();
-      canvas.removeEventListener("pointermove", move);
-      canvas.removeEventListener("pointerleave", leave);
+      host.removeEventListener("pointermove", move);
+      host.removeEventListener("pointerleave", leave);
       calm.removeEventListener("change", start);
     };
   }, [name]);
