@@ -204,7 +204,7 @@ export const EMAIL = "srhxri06@gmail.com";
 
 /** The key from web3forms.com that lets the contact form send to that address by itself. It is meant to be public.
     Without one, the form hands the finished message to the visitor's email app. */
-export const FORM_KEY: string = "";
+export const FORM_KEY: string = "5fe4481c-5e61-4caf-8677-82c1d183d528";
 
 /** The links at the foot of every page, with each company's own logo as an outline (from Simple Icons, CC0). `box` is the part of the plane it fills. */
 export const SOCIALS = [
