@@ -2434,7 +2434,8 @@ var SiteNav = {
       draw();
     };
     const draw = () => {
-      const P2 = B3.flatMap((b) => [b.x + 32, b.y + b.h / 2 + 9, b.w - 16, 30]);
+      const gap = w0 < 560 ? 1 : 8; // small menus have less room around their words
+      const P2 = B3.flatMap((b) => [b.x + 24 + gap, b.y + b.h / 2 + 9, b.w - 2 * gap, 30]);
       while (P2.length < 16) P2.push(0);
       drawNav(cv, w0 + 48, H + 48, [5, g[0] + 24, g[1] + 24, x0 + 24, y0 + 24, red.x, grey.x, sw.x, amp, 380 * (1 - (1 - wave) ** 2), wave ? Math.min(1, wave * 12) * (1 - wave) ** 1.5 * 1.3 : 0, 0, 0, light, ring, lit, ...P2, ...hf, ...sf]);
       for (let k = 0; k < N; k++) A[k].style.color = sf[k] > 0.5 ? (light > 0.5 ? "#fff" : "#0B0A0B") : "";

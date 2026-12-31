@@ -21,10 +21,10 @@ export const REEL = {
 };
 
 export const PAGES = [
-  { href: "/work", name: "Made" },
-  { href: "/approach", name: "Making" },
-  { href: "/about", name: "Maker" },
-  { href: "/contact", name: "Start" },
+  { href: "/work", name: "Work" },
+  { href: "/approach", name: "Process" },
+  { href: "/about", name: "About" },
+  { href: "/contact", name: "Say something" },
 ];
 
 /** What Nihilum makes, each with a drawing of the same id. `ask` is the choice on the contact form, `proof` lists the projects
