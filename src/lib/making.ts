@@ -159,7 +159,7 @@ export function made({ g, w, px, u, beat, top, timer }: Scene) {
   const words = up < 0.02 ? [typed.slice(0, 20), typed.slice(20)] : [typed];
   const wide = g.measureText(up < 0.02 ? "Something that tells" : SENTENCE).width;
   const x0 = w / 2 - wide / 2;
-  const y0 = mix(H / 2 - 30, top + 26, up);
+  const y0 = mix(H / 2 - 30, (top + at.y) / 2, up);
   g.fillStyle = INK;
   if (up < 0.02) {
     words.forEach((q, i) => g.fillText(i ? q.trimStart() : q, x0, y0 + i * size * 1.35));
@@ -197,8 +197,9 @@ export function made({ g, w, px, u, beat, top, timer }: Scene) {
     const note = (left: boolean, y: number, ...rows: string[]) => {
       if (side < 9 * type) return;
       rows.forEach((r, i) => {
-        g.textAlign = left ? "left" : "right";
-        g.fillText(r, left ? 44 : w - 20, at.y + y * s + ((i - rows.length) * 1.4 + 0.45) * type);
+        // both sides stand equally far from the drawing they explain
+        g.textAlign = left ? "right" : "left";
+        g.fillText(r, left ? at.x - 1.6 * type : at.x + PANEL.w * s + 1.6 * type, at.y + y * s + ((i - rows.length) * 1.4 + 0.45) * type);
       });
     };
     note(true, DIAL.y, "one turn", "= 60 minutes");

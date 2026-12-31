@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SiteFooter, SiteNav } from "@/components/ui";
+import { Edges } from "@/components/edges";
 import { INTRO, LINE, NAME, SITE_URL } from "@/lib/site";
 import "@/nihilum/nihilum.css";
 import "./globals.css";
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en">
       <body>
+        <Edges />
         <SiteNav />
         <main>{children}</main>
         <SiteFooter />

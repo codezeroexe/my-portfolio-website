@@ -1,7 +1,8 @@
 /* The skill tree: curves from the mark to each group, and from each group to its tools. They are drawn behind the words,
    from where the words stand. The one that is pointed at lights up all the way back; the others give way to the pointer. */
 
-import { BLUE, INK, mix, type P, RED, ripple } from "./drawing-kit";
+import { BLUE, distance, INK, mix, outline, type P, RED, ripple } from "./drawing-kit";
+import { grain } from "./grain";
 
 type Line = { a: P; b: P; c: P; d: P; group: number; leaf: number; heat: number };
 
@@ -19,6 +20,11 @@ export function tree(box: HTMLElement, canvas: HTMLCanvasElement) {
   let [mx, my, inside] = [0, 0, false];
   let mid: P = [0, 0];
   let size = 0.5;
+  const REACH = 260; // the ripple with its grain, in units of the mark around its middle
+  const own = document.createElement("canvas"); // the ripple is drawn here first, and its outer lines come apart
+  const o2 = own.getContext("2d")!;
+  let mask: HTMLCanvasElement | undefined;
+  const shape = outline();
 
   const measure = () => {
     [w, h] = [canvas.clientWidth, canvas.clientHeight];
@@ -32,8 +38,14 @@ export function tree(box: HTMLElement, canvas: HTMLCanvasElement) {
       return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, y: (r.top + r.bottom) / 2 - o.top };
     };
     const m = place(root);
+    const before = own.width;
     mid = [(m.l + m.r) / 2, m.y];
     size = (m.r - m.l) / 300;
+    own.width = own.height = Math.ceil(REACH * 2 * size * sharp);
+    if (!mask || before !== own.width) {
+      const unit = 1 / (size * sharp);
+      mask = grain(own.width, own.height, (x, y) => Math.max(0, Math.min(1, 1 - (distance(shape, x * unit - REACH + 102, y * unit - REACH + 102) - 14) / 128)) ** 1.35);
+    }
     const tall = getComputedStyle(box).getPropertyValue("--tall").trim() === "1"; // phones: a trunk down the left side
     const at = groups.map(place);
     const heat = lines.map((l) => l.heat);
@@ -55,7 +67,15 @@ export function tree(box: HTMLElement, canvas: HTMLCanvasElement) {
 
   const draw = (dt: number) => {
     g.clearRect(0, 0, w, h);
-    ripple(g, mid[0], mid[1], size, 5, t * 0.4, RED, INK, "#fff");
+    if (mask) {
+      const half = own.width / 2;
+      o2.globalCompositeOperation = "source-over";
+      o2.clearRect(0, 0, own.width, own.height);
+      ripple(o2, half, half, half / REACH, 12, t * 0.4, RED, INK, "#fff");
+      o2.globalCompositeOperation = "destination-in";
+      o2.drawImage(mask, 0, 0);
+      g.drawImage(own, mid[0] - REACH * size, mid[1] - REACH * size, REACH * 2 * size, REACH * 2 * size);
+    }
     on = calm.matches ? 0 : on + ((inside ? 1 : 0) - on) * (1 - Math.exp(-dt * 6));
     const any = group >= 0;
     for (const l of [...lines].sort((a, b) => a.heat - b.heat)) {
