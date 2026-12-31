@@ -1,29 +1,74 @@
 import type { Metadata } from "next";
-import { Facts, Room, Set } from "@/components/dg/blocks";
-import { DitherText } from "@/components/dg/dither-text";
-import { Scene } from "@/components/field/scene";
-import { FACTS, PHILOSOPHY } from "@/lib/site";
+import Link from "next/link";
+import { Drawing } from "@/components/drawing";
+import { Portrait } from "@/components/portrait";
+import { PuneTime } from "@/components/pune-time";
+import { SkillTree } from "@/components/skill-tree";
+import { Start } from "@/components/start";
+import { COMPANY, FACTS, MAKER } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
+/** A name, the way a dictionary would print it. */
+function Say({ name, sound, spelled }: typeof COMPANY.say) {
+  return (
+    <p className="say">
+      <b>{name}</b> <span aria-hidden>/{sound}/</span> <span>{spelled}</span>
+    </p>
+  );
+}
+
 export default function About() {
   return (
-    <Room className="justify-end">
-      <Scene scene="core" />
-      <h1 className="sr-only">About</h1>
-      <Set as="p" className="dg-say">
-        <DitherText>
-          The polished surface is only part of it. <em>The structure underneath is what makes it work.</em>
-        </DitherText>
-      </Set>
-      <Set at={2} className="dg-thoughts">
-        {PHILOSOPHY.map((p) => (
-          <p key={p}>{p}</p>
+    <>
+      <Portrait>
+        <h1>There is someone behind nothing</h1>
+        <div className="company">
+          <h2>The company</h2>
+          <Say {...COMPANY.say} />
+          <p>{COMPANY.line}</p>
+          <dl>
+            {COMPANY.numbers.map(([n, what]) => (
+              <div key={what}>
+                <dt>{what}</dt>
+                <dd>{n}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="maker">
+          <h2>The maker</h2>
+          <p>{MAKER.line}</p>
+          <dl>
+            <div>
+              <dt>Pune, right now</dt>
+              <dd>
+                <PuneTime />
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </Portrait>
+
+      <ul className="facts">
+        {FACTS.map((f) => (
+          <li key={f.id} className={f.id}>
+            <Drawing name={f.id} />
+            <div>
+              <p className="kind">{f.kind}</p>
+              <h2>{"href" in f ? <Link href={f.href}>{f.title}</Link> : f.title}</h2>
+              <p>{f.line}</p>
+            </div>
+          </li>
         ))}
-      </Set>
-      <Set at={3} className="mt-[min(36px,3dvh)]">
-        <Facts rows={FACTS} />
-      </Set>
-    </Room>
+      </ul>
+
+      <section className="skills">
+        <h2 className="large">What fits in one mind</h2>
+        <SkillTree />
+      </section>
+
+      <Start />
+    </>
   );
 }

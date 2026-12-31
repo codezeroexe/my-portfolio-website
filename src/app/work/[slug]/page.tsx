@@ -1,44 +1,73 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Room } from "@/components/dg/blocks";
-import { ProjectRoom } from "@/components/dg/project-room";
-import { slotView } from "@/components/field/client";
-import { Scene } from "@/components/field/scene";
-import { projects } from "@/lib/projects";
-import { getProjects } from "@/lib/projects-live";
+import { Drawing } from "@/components/drawing";
+import { Button } from "@/components/ui";
+import { PROJECTS } from "@/lib/projects";
 
-export const revalidate = 3600;
-// projects only change with a new build, so any other address is a page that does not exist
+type Props = { params: Promise<{ slug: string }> };
+
 export const dynamicParams = false;
+export const generateStaticParams = () => PROJECTS.map(({ slug }) => ({ slug }));
 
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.repo }));
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const project = PROJECTS.find((p) => p.slug === slug);
+  return { title: project?.name, description: project?.line };
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export default async function Project({ params }: Props) {
   const { slug } = await params;
-  const p = projects.find((x) => x.repo === slug);
-  return p ? { title: p.name, description: p.line ?? p.description } : {};
-}
-
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const all = await getProjects();
-  const i = all.findIndex((x) => x.repo === slug);
+  const i = PROJECTS.findIndex((p) => p.slug === slug);
   if (i < 0) notFound();
-  const n = all.length;
+  const project = PROJECTS[i];
+  const next = PROJECTS[(i + 1) % PROJECTS.length];
 
   return (
-    <Room className="justify-end">
-      <Scene {...slotView(i)} />
-      <ProjectRoom
-        key={slug}
-        p={all[i]}
-        at={i}
-        count={n}
-        prev={n > 1 ? all[(i - 1 + n) % n] : undefined}
-        next={n > 1 ? all[(i + 1) % n] : undefined}
-      />
-    </Room>
+    <>
+      <section className="project-head">
+        <p className="kind">{project.kind}</p>
+        <h1 className="large">{project.name}</h1>
+        <p className="n-heading">{project.line}</p>
+        <Drawing name={project.slug} />
+      </section>
+
+      <section>
+        <p className="n-body">{project.about}</p>
+      </section>
+
+      <section>
+        <ul className="grid">
+          {project.points.map((p) => (
+            <li key={p.name}>
+              <h2 className="n-subheading">{p.name}</h2>
+              <p>{p.line}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
+        <dl className="grid">
+          <div>
+            <dt className="n-small n-quiet">Made with</dt>
+            <dd>{project.tools.join(", ")}</dd>
+          </div>
+          <div>
+            <dt className="n-small n-quiet">Last updated</dt>
+            <dd>{project.year}</dd>
+          </div>
+          <div>
+            <dt className="n-small n-quiet">Code</dt>
+            <dd>
+              <a href={project.code}>GitHub</a>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <Button href={`/work/${next.slug}`}>{`Next: ${next.name}`}</Button>
+      </section>
+    </>
   );
 }

@@ -1,53 +1,45 @@
-import Link from "next/link";
-import { Room, Set } from "@/components/dg/blocks";
-import { CopyButton } from "@/components/dg/copy-button";
-import { DitherText } from "@/components/dg/dither-text";
-import { HomeEnd } from "@/components/dg/home-field";
-import { Socials } from "@/components/dg/socials";
-import { EMAIL, HIRE, NAME, TAGLINE } from "@/lib/site";
+import { Drawing } from "@/components/drawing";
+import { Offers } from "@/components/offers";
+import { Reel } from "@/components/reel";
+import { Start } from "@/components/start";
+import { INTRO, LINE, VALUES } from "@/lib/site";
 
+/** The front page says what Nihilum believes. The work has its own page. */
 export default function Home() {
   return (
     <>
-      <Room className="dg-hero justify-end">
-        <Set as="h1" className="dg-giant">
-          <span>
-            <DitherText>{NAME}</DitherText>
-          </span>
-        </Set>
-        <Set at={2} as="p" className="dg-lead dg-tag mt-6">
-          {TAGLINE}
-        </Set>
-        <Set at={3} className="dg-cta mt-7 flex flex-wrap gap-x-6 gap-y-1">
-          <Link href="/work" className="dg-btn" data-main>
-            <span>See the work</span>
-          </Link>
-          <a href="#contact" className="dg-btn">
-            <span>Get in touch</span>
-          </a>
-        </Set>
-      </Room>
-      <HomeEnd>
-        <div>
-          <h2 className="dg-section">
-            <DitherText>Let’s build it.</DitherText>
-          </h2>
-          <p className="dg-lead mt-5 max-w-lg">{HIRE}</p>
-          <Link href="/contact#hire" className="dg-btn mt-5">
-            <span>What I can do</span>
-          </Link>
-        </div>
-        <footer className="dg-pane dg-end-bar">
-          <div className="dg-bar">
-            <p>I’m open to work.</p>
-            <a href={`mailto:${EMAIL}`} className="dg-btn" data-main>
-              <span>Email me</span>
-            </a>
-            <CopyButton value={EMAIL} />
-          </div>
-          <Socials mail />
-        </footer>
-      </HomeEnd>
+      <div className="opening">
+        <Reel>
+          <h1 className="n-display glass">{LINE}</h1>
+        </Reel>
+      </div>
+
+      <section className="blank">
+        <h2 className="large">It starts with a blank page</h2>
+        <p>A template has already decided what you need. A blank page has to ask.</p>
+        <p className="n-heading">{INTRO}</p>
+      </section>
+
+      <div className="steps">
+        {VALUES.map((v) => (
+          <section key={v.id} className={`value ${v.id}`}>
+            <div className="value-words">
+              <h2 className="large">{v.name}</h2>
+              <p className="n-heading">{v.line}</p>
+              <p>{v.more}</p>
+            </div>
+            <Drawing name={v.id} />
+          </section>
+        ))}
+      </div>
+
+      <section className="missing">
+        <h2 className="large">What is missing?</h2>
+        <p>Nobody wants software. They want a problem to stop. Pick yours.</p>
+        <Offers />
+      </section>
+
+      <Start />
     </>
   );
 }
