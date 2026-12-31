@@ -741,6 +741,13 @@ main:has(.opening, .works, .making, .about-head, .speak) {
     display: block;
     width: 40px;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity 450ms;
+  }
+
+  .bar[data-on] {
+    opacity: 1;
+    transition-duration: 120ms;
   }
 
   .bar canvas {

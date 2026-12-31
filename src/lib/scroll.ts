@@ -1,5 +1,5 @@
 /* The scroll bar and the button back to the top. The bar is one block that stretches with speed, with a notch where each part of
-   the page starts. The button is a solid block with the arrow missing: the page shows through it. */
+   the page starts. It shows while someone scrolls or reaches for it, and fades away again. The button is a solid block with the arrow missing: the page shows through it. */
 
 import { clamp, INK, mix, RED, WHITE } from "./drawing-kit";
 
@@ -27,6 +27,14 @@ export function scroll(bar: HTMLCanvasElement, grip: HTMLElement, up: HTMLButton
   let [h, sharp, v, hot, over, t, last, frame, was, looked] = [0, 1, 0, 0, 0, 0, 0, 0, scrollY, -1e9];
   let [near, pointed] = [false, false];
   let held: number | null = null;
+
+  let [rest, seen] = [0, scrollY];
+  /** Shows the bar, and lets it fade once nobody scrolls, holds it or points at it. */
+  const show = () => {
+    bar.parentElement!.toggleAttribute("data-on", max() > 0);
+    clearTimeout(rest);
+    rest = window.setTimeout(() => (near || held !== null ? show() : bar.parentElement!.removeAttribute("data-on")), 900);
+  };
 
   const max = () => root.scrollHeight - innerHeight;
   const block = () => {
@@ -90,9 +98,9 @@ export function scroll(bar: HTMLCanvasElement, grip: HTMLElement, up: HTMLButton
       g.fillRect(MID - wide / 2, cuts[i - 1], wide, cuts[i] - cuts[i - 1]);
     }
 
-    const show = scrollY > innerHeight * 0.8;
-    if (up.hasAttribute("data-on") !== show) up.toggleAttribute("data-on", show);
-    if (!show) return;
+    const far = scrollY > innerHeight * 0.8;
+    if (up.hasAttribute("data-on") !== far) up.toggleAttribute("data-on", far);
+    if (!far) return;
     u.setTransform(sharp, 0, 0, sharp, 0, 0);
     u.clearRect(0, 0, SIZE, SIZE);
     u.globalCompositeOperation = "source-over";
@@ -158,9 +166,9 @@ export function scroll(bar: HTMLCanvasElement, grip: HTMLElement, up: HTMLButton
     go(e);
   }, until);
   grip.addEventListener("pointermove", (e) => held !== null && go(e), until);
-  for (const n of ["pointerup", "pointercancel"]) grip.addEventListener(n, () => ((held = null), wake()), until);
+  for (const n of ["pointerup", "pointercancel"]) grip.addEventListener(n, () => ((held = null), show(), wake()), until);
   for (const [n, to] of [["pointerenter", true], ["pointerleave", false]] as const) {
-    grip.addEventListener(n, () => ((near = to), wake()), until);
+    grip.addEventListener(n, () => ((near = to), show(), wake()), until);
     up.addEventListener(n, (e) => ((pointed = to && (e as PointerEvent).pointerType !== "touch"), wake()), until);
   }
   up.addEventListener("click", () => {
@@ -169,7 +177,12 @@ export function scroll(bar: HTMLCanvasElement, grip: HTMLElement, up: HTMLButton
     // the keyboard goes back to the start as well
     document.querySelector<HTMLElement>(".site-nav a")?.focus({ preventScroll: true });
   }, until);
-  addEventListener("scroll", wake, { passive: true, signal: ends.signal });
+  addEventListener("scroll", () => {
+    if (scrollY !== seen) show(); // a new page also reports a scroll, without anyone scrolling
+    seen = scrollY;
+    wake();
+  }, { passive: true, signal: ends.signal });
+  addEventListener("wheel", show, { passive: true, signal: ends.signal }); // also at the very top and end
   addEventListener("resize", measure, until);
   const size = new ResizeObserver(measure);
   size.observe(document.body);
@@ -182,6 +195,8 @@ export function scroll(bar: HTMLCanvasElement, grip: HTMLElement, up: HTMLButton
   return () => {
     ends.abort();
     clearTimeout(later);
+    clearTimeout(rest);
+    bar.parentElement?.removeAttribute("data-on");
     cancelAnimationFrame(frame);
     size.disconnect();
     colours.disconnect();
