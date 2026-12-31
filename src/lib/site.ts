@@ -90,6 +90,42 @@ export const PRINCIPLES = [
   },
 ];
 
+/** The Approach page, version one: a small timer is made while you scroll. */
+export const MADE = [
+  { name: "The question", line: "What is it for? We ask until the answer fits in one sentence. It takes longer than people expect, and it saves the rest of the project." },
+  { name: "The sketch", line: "Drawn badly, on purpose. A bad drawing costs a minute. A bad product costs a year, and then someone has to maintain it." },
+  { name: "The structure", line: "What it has to know, what it has to do, and what happens when somebody looks away halfway. Nobody sees this part. Everybody notices when it is missing." },
+  { name: "The surface", line: "Then colour, type and movement. This is also when the suggestions arrive. They always do." },
+  { name: "The removal", line: "Streaks, weather, a mascot. Each one was asked what it had to do with the sentence at the top. It was a short conversation." },
+  { name: "The thing", line: "It works. Turn the dial and press start. It counts down to nothing, which is where it came from." },
+] as const;
+
+/** Version two: the same timer, taken apart. */
+export const CUTAWAY = [
+  { name: "It looks simple", line: "A dial, a number and a button. People ask what took so long. This is what took so long." },
+  { name: "The screen", line: "The part you see, and the part we make last. Everything on it is there because something underneath needed a way out." },
+  { name: "The logic", line: "What happens when you turn it, press it, or change your mind halfway. Most of the work is in the things that people do by accident." },
+  { name: "The memory", line: "It knows one number. It could have known forty. We asked each of the others what it was for." },
+  { name: "The sentence", line: "At the bottom is the reason. If a layer above does not serve it, the layer goes. If the sentence is wrong, the rest is only well made." },
+  { name: "Closed again", line: "None of that is your problem. Turn the dial, press start, and it counts down to nothing." },
+] as const;
+
+/** What each side brings. Draft: the promises in here are Zero's to confirm. */
+export const DEAL = [
+  { name: "The question", you: "One sentence about what is missing. A long one is fine. We will shorten it.", us: "A straight answer: yes, no, or what we did not understand." },
+  { name: "The sketch", you: "An honest opinion. Politeness slows this part down.", us: "Drawings you can disagree with while it is still cheap." },
+  { name: "The build", you: "An answer now and then.", us: "A link that works early and improves while you watch." },
+  { name: "The handover", you: "Somewhere to put it.", us: "The finished thing, and an explanation you can follow without us." },
+] as const;
+
+export const NEVER = [
+  "Templates",
+  "Pop-ups that ask whether you are sure you want to leave",
+  "Meetings about meetings",
+  "Features nobody can explain",
+  "Launching on a Friday",
+] as const;
+
 /** The ethos: the three values, each with its own part of the front page and a drawing of the same name. Draft sentences. */
 export const VALUES = [
   {

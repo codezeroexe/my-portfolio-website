@@ -252,7 +252,7 @@ main:has(.opening) {
 }
 
 /* the words after the fade stand on the same lines as the pictures below them */
-main:has(.opening, .works) {
+main:has(.opening, .works, .making) {
   max-width: none;
 }
 
@@ -669,6 +669,222 @@ main:has(.opening, .works) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
+}
+
+/* the approach: texts that scroll beside a drawing that stays */
+.versions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-8);
+  font: 500 14px / 1 "Geist Mono", ui-monospace, monospace;
+}
+
+.versions a {
+  padding: var(--space-12, 12px) var(--space-16);
+  color: var(--ink);
+  background: var(--white);
+  text-decoration: none;
+}
+
+.versions [aria-current] {
+  color: var(--white);
+  background: var(--ink);
+}
+
+.making {
+  display: grid;
+  grid-template-columns: 40fr 60fr;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.making ol {
+  margin: 0;
+  padding: 0 var(--space-48) 0 var(--edge);
+  list-style: none;
+}
+
+.making li {
+  display: grid;
+  align-content: center;
+  gap: var(--space-24);
+  box-sizing: border-box;
+  height: 100vh;
+}
+
+.making li .large {
+  font-size: clamp(34px, 4.4vw, 100px);
+}
+
+.making li p {
+  max-width: 26em;
+  font-size: clamp(18px, 1.6vw, 32px);
+}
+
+.making-sheet {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.making-sheet canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.making-sheet button,
+.making-dial {
+  position: absolute;
+  visibility: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.making-dial {
+  touch-action: none;
+  cursor: grab;
+}
+
+.making-dial:active {
+  cursor: grabbing;
+}
+
+.making[data-live="true"] :is(button, .making-dial) {
+  visibility: visible;
+}
+
+.making-sheet :focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: -3px;
+}
+
+.making-say {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.deal,
+.never {
+  display: grid;
+  gap: var(--space-48);
+  font-size: clamp(17px, 1.35vw, 27px);
+}
+
+.deal table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.deal :is(th, td) {
+  width: 36%;
+  padding: var(--space-24) var(--space-32) var(--space-24) 0;
+  border-bottom: 1px solid var(--ink);
+  vertical-align: top;
+}
+
+.deal tr > :first-child {
+  width: 28%;
+}
+
+.deal thead th {
+  font: 500 clamp(13px, 0.95vw, 18px) / 1.4 "Geist Mono", ui-monospace, monospace;
+}
+
+.deal tbody th {
+  font: 400 clamp(20px, 1.9vw, 38px) / 1.2 var(--font-nihilum);
+}
+
+.never {
+  grid-template-columns: 40fr 60fr;
+}
+
+.never ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.never li {
+  padding: var(--space-16) 0;
+  border-bottom: 1px solid var(--ink);
+  font: 400 clamp(20px, 2.2vw, 46px) / 1.2 var(--font-nihilum);
+}
+
+/* it is crossed out when you look at it */
+.never li {
+  background: linear-gradient(var(--red), var(--red)) no-repeat 0 50% / 0 4px;
+  transition: background-size 500ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.never li:hover {
+  background-size: 100% 4px;
+}
+
+@media (max-width: 900px) {
+  .making {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .making-sheet {
+    order: -1;
+    z-index: 1;
+    height: 56svh;
+  }
+
+  .making ol {
+    padding: 0 var(--edge);
+  }
+
+  .making li {
+    height: 90svh;
+    gap: var(--space-16);
+  }
+
+  .never {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-24);
+  }
+
+  .deal {
+    gap: var(--space-16);
+  }
+
+  .deal thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .deal tr {
+    display: grid;
+    gap: var(--space-8);
+    padding: var(--space-24) 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .deal tbody :is(th, td),
+  .deal tr > :first-child {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .deal td::before {
+    display: block;
+    font: 500 13px / 1.8 "Geist Mono", ui-monospace, monospace;
+    content: "From you";
+  }
+
+  .deal td:last-child::before {
+    content: "From us";
+  }
 }
 
 .project-head {
