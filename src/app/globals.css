@@ -671,60 +671,246 @@ main:has(.opening, .works, .making) {
   text-underline-offset: 0.2em;
 }
 
-/* the approach: texts that scroll beside a drawing that stays */
-.versions {
-  grid-column: 1 / -1;
-  display: flex;
-  gap: var(--space-8);
-  font: 500 14px / 1 "Geist Mono", ui-monospace, monospace;
+/* the approach: steps that slide over each other beside a drawing that stays */
+.approach-head {
+  display: grid;
+  gap: var(--space-24);
+  width: 100vw;
+  margin: var(--space-48) calc(50% - 50vw) var(--space-48);
+  padding: 0 var(--edge);
 }
 
-.versions a {
-  padding: var(--space-12, 12px) var(--space-16);
-  color: var(--ink);
-  background: var(--white);
-  text-decoration: none;
+.approach-head h1 {
+  font: 400 clamp(38px, (100vw - 2 * var(--edge)) * 0.082, 200px) / 1 var(--font-nihilum); /* one line, as wide as the page */
 }
 
-.versions [aria-current] {
-  color: var(--white);
-  background: var(--ink);
+.approach-head p {
+  justify-self: end;
+  width: 56%;
+  font-size: clamp(18px, 1.7vw, 34px);
 }
 
 .making {
+  --sheet: 0px; /* how much of the screen the drawing takes above the steps */
+
   display: grid;
-  grid-template-columns: 40fr 60fr;
+  grid-template-columns: 42fr 58fr;
   width: 100vw;
-  margin-inline: calc(50% - 50vw);
+  margin: 0 calc(50% - 50vw);
+}
+
+.making > svg {
+  position: absolute;
 }
 
 .making ol {
   margin: 0;
-  padding: 0 var(--space-48) 0 var(--edge);
+  padding: 0;
   list-style: none;
 }
 
-.making li {
-  display: grid;
-  align-content: center;
-  gap: var(--space-24);
+/* room for the last step to stay a while, like the others */
+.making ol::after {
+  display: block;
+  height: 60vh;
+  content: "";
+}
+
+.step {
+  position: sticky;
+  top: var(--sheet);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
   box-sizing: border-box;
-  height: 100vh;
+  height: calc(100vh - var(--sheet));
+  height: calc(100svh - var(--sheet));
+  margin-bottom: 60vh;
+  padding: calc(var(--bar) + var(--bar-edge) + var(--space-48)) var(--space-48) var(--space-48) var(--edge);
+  overflow: hidden;
+  color: var(--white);
+  background: var(--ink);
 }
 
-.making li .large {
-  font-size: clamp(34px, 4.4vw, 100px);
+.step h2 {
+  font: 400 clamp(36px, min(6.6vw, 13vh), 150px) / 1 var(--font-nihilum);
 }
 
-.making li p {
-  max-width: 26em;
-  font-size: clamp(18px, 1.6vw, 32px);
+.step h2 span {
+  position: relative;
+  display: block;
+  width: fit-content;
+}
+
+.step:last-child {
+  margin-bottom: 0;
+}
+
+.step-line p {
+  max-width: 25em;
+  font-size: clamp(17px, min(1.6vw, 3vh), 32px);
+}
+
+.step dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-32);
+  margin: auto 0 0;
+  font-size: clamp(14px, 1.05vw, 21px);
+}
+
+.step dl div {
+  padding-top: var(--space-16);
+  border-top: 2px solid;
+}
+
+.step dt {
+  margin-bottom: var(--space-8);
+  font: 500 0.9em / 1.4 "Geist Mono", ui-monospace, monospace;
+}
+
+.step dd {
+  margin: 0;
+}
+
+/* the question waits for its answer */
+.step-question h2 span::after {
+  position: absolute;
+  top: 0.08em;
+  left: calc(100% + 0.12em);
+  width: 0.07em;
+  height: 0.9em;
+  content: "";
+  background: var(--red);
+  animation: caret 1.1s steps(1) infinite;
+}
+
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* the sketch is drawn by hand, and the hand is not quite still */
+.step-sketch {
+  color: var(--ink);
+  background: var(--drafting-blue);
+}
+
+.step-sketch h2 span {
+  color: transparent;
+  -webkit-text-stroke: 0.024em var(--deep-blue);
+  filter: url("#hand-1");
+}
+
+.step-sketch[data-on="true"] h2 span {
+  animation: hand 0.5s steps(1) infinite;
+}
+
+@keyframes hand {
+  33% {
+    filter: url("#hand-2");
+  }
+
+  66% {
+    filter: url("#hand-3");
+  }
+}
+
+/* the structure shows the lines it stands on */
+.step-structure {
+  background: var(--deep-blue);
+}
+
+.step-structure h2 span::before,
+.step-structure h2 span::after {
+  position: absolute;
+  left: -100vw;
+  width: 200vw;
+  height: 1px;
+  content: "";
+  background: var(--drafting-blue);
+  transform: scaleX(0);
+  transition: transform 900ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.step-structure h2 span::before {
+  top: 0.14em;
+}
+
+.step-structure h2 span::after {
+  bottom: 0.12em;
+  transition-delay: 150ms;
+}
+
+.step-structure[data-on="true"] h2 span::before,
+.step-structure[data-on="true"] h2 span::after {
+  transform: none;
+}
+
+/* the surface gets a suggestion of its own */
+.step-surface {
+  background: var(--red);
+}
+
+.step-surface h2 span::after {
+  position: absolute;
+  top: -0.9em;
+  left: 74%;
+  padding: 0.5em 0.8em;
+  color: var(--ink);
+  font: 600 0.2em / 1.1 var(--font-geist);
+  font-size: max(0.2em, 14px);
+  white-space: nowrap;
+  content: "Could it glow?";
+  background: var(--white);
+  outline: 3px solid var(--ink);
+  transform: rotate(-24deg) scale(0);
+  transition: transform 420ms cubic-bezier(0.3, 0, 0.1, 1) 500ms;
+}
+
+.step-surface[data-on="true"] h2 span::after {
+  transform: rotate(-7deg);
+}
+
+/* the removal crosses things out */
+.step-removal {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.step-line .gone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7em;
+  margin-bottom: 0.5em;
+}
+
+.gone s,
+.never li span {
+  text-decoration: none;
+  background: linear-gradient(var(--red), var(--red)) no-repeat 0 54% / 0 max(4px, 0.09em);
+  transition: background-size 600ms cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.gone s:nth-child(2) {
+  transition-delay: 350ms;
+}
+
+.gone s:nth-child(3) {
+  transition-delay: 700ms;
+}
+
+[data-on="true"] .gone s,
+.never [data-on="true"] span {
+  background-size: 100% max(4px, 0.09em);
 }
 
 .making-sheet {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100svh;
   overflow: hidden;
 }
 
@@ -770,120 +956,95 @@ main:has(.opening, .works, .making) {
   clip-path: inset(50%);
 }
 
-.deal,
+/* what we do not do: said once, then crossed out */
 .never {
   display: grid;
-  gap: var(--space-48);
-  font-size: clamp(17px, 1.35vw, 27px);
+  grid-template-columns: 42fr 58fr;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) var(--gap);
+  padding: var(--gap) var(--edge);
+  box-sizing: border-box;
+  background: var(--white);
 }
 
-.deal table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.deal :is(th, td) {
-  width: 36%;
-  padding: var(--space-24) var(--space-32) var(--space-24) 0;
-  border-bottom: 1px solid var(--ink);
-  vertical-align: top;
-}
-
-.deal tr > :first-child {
-  width: 28%;
-}
-
-.deal thead th {
-  font: 500 clamp(13px, 0.95vw, 18px) / 1.4 "Geist Mono", ui-monospace, monospace;
-}
-
-.deal tbody th {
-  font: 400 clamp(20px, 1.9vw, 38px) / 1.2 var(--font-nihilum);
-}
-
-.never {
-  grid-template-columns: 40fr 60fr;
+.never h2 {
+  max-width: 6em;
+  font: 400 clamp(24px, 2.8vw, 60px) / 1.15 var(--font-nihilum);
 }
 
 .never ul {
+  display: grid;
+  gap: 0.28em;
   margin: 0;
   padding: 0;
+  font: 400 clamp(28px, 4.1vw, 96px) / 1.12 var(--font-nihilum);
   list-style: none;
 }
 
-.never li {
-  padding: var(--space-16) 0;
-  border-bottom: 1px solid var(--ink);
-  font: 400 clamp(20px, 2.2vw, 46px) / 1.2 var(--font-nihilum);
-}
-
-/* it is crossed out when you look at it */
-.never li {
-  background: linear-gradient(var(--red), var(--red)) no-repeat 0 50% / 0 4px;
-  transition: background-size 500ms cubic-bezier(0.3, 0, 0.1, 1);
-}
-
-.never li:hover {
-  background-size: 100% 4px;
-}
-
 @media (max-width: 900px) {
+  .approach-head {
+    gap: var(--space-16);
+    margin-block: var(--space-32);
+  }
+
+  .approach-head p {
+    width: auto;
+    justify-self: start;
+  }
+
   .making {
+    --sheet: 48svh;
+
     grid-template-columns: minmax(0, 1fr);
   }
 
   .making-sheet {
-    order: -1;
     z-index: 1;
-    height: 56svh;
+    order: -1;
+    height: var(--sheet);
   }
 
-  .making ol {
-    padding: 0 var(--edge);
-  }
-
-  .making li {
-    height: 90svh;
+  .step {
     gap: var(--space-16);
+    padding: var(--space-24) var(--edge) var(--space-24);
+  }
+
+  .step h2 span {
+    display: inline-block;
+  }
+
+  .step-line p {
+    font-size: 16px;
+  }
+
+  .step dl {
+    gap: var(--space-16);
+  }
+
+  .step dl div {
+    padding-top: var(--space-8);
+  }
+
+  .step-surface h2 span::after {
+    top: 8.4em;
+    left: 46%;
   }
 
   .never {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-24);
+    padding-block: var(--space-64);
   }
 
-  .deal {
-    gap: var(--space-16);
+  .never h2 {
+    max-width: none;
   }
+}
 
-  .deal thead {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-  .deal tr {
-    display: grid;
-    gap: var(--space-8);
-    padding: var(--space-24) 0;
-    border-bottom: 1px solid var(--ink);
-  }
-
-  .deal tbody :is(th, td),
-  .deal tr > :first-child {
-    width: auto;
-    padding: 0;
-    border: 0;
-  }
-
-  .deal td::before {
-    display: block;
-    font: 500 13px / 1.8 "Geist Mono", ui-monospace, monospace;
-    content: "From you";
-  }
-
-  .deal td:last-child::before {
-    content: "From us";
+@media (prefers-reduced-motion: reduce) {
+  .step h2 span,
+  .step h2 span::after {
+    animation: none !important;
   }
 }
 

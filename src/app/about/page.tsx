@@ -9,7 +9,7 @@ export default function About() {
   return (
     <>
       <section>
-        <h1 className="n-display">About</h1>
+        <h1 className="n-display">Maker</h1>
       </section>
 
       <section className="grid pairs">

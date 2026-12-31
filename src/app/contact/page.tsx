@@ -8,7 +8,7 @@ export default function Contact() {
   return (
     <>
       <section className="stack">
-        <h1 className="n-display">Contact</h1>
+        <h1 className="n-display">Start</h1>
         <p className="n-body">Say what should exist. That is enough to start.</p>
         <p>{EMAIL}</p>
       </section>
