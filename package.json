@@ -1,39 +1,22 @@
 {
-  "name": "portfolio-website",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "nihilum-website",
+  "version": "0.1.0",
+  "private": true,
   "scripts": {
-    "dev": "next dev --webpack",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "typecheck": "tsc --noEmit"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/codezeroexe/portfolio-website.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/codezeroexe/portfolio-website/issues"
-  },
-  "homepage": "https://github.com/codezeroexe/portfolio-website#readme",
   "dependencies": {
-    "@tailwindcss/postcss": "^4.2.4",
-    "@types/react": "^19.2.14",
     "next": "^16.2.4",
     "react": "^19.2.5",
-    "react-dom": "^19.2.5",
-    "sharp": "^0.35.5",
-    "tailwindcss": "^4.2.4"
+    "react-dom": "^19.2.5"
   },
   "devDependencies": {
-    "@playwright/test": "^1.59.1",
     "@types/node": "^25.6.0",
+    "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "postcss": "^8.5.12",
     "typescript": "^6.0.3"
   }
 }

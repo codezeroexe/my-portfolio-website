@@ -1,20 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { Room, Set } from "@/components/dg/blocks";
-import { Scene } from "@/components/field/scene";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <Room className="justify-end">
-      <Scene scene="cells" word="404" full fx={0.5} fy={0.42} fyNarrow={0.42} />
-      <h1 className="sr-only">404</h1>
-      <Set className="dg-pane dg-bar">
-        <p>This page isn’t here.</p>
-        <div className="dg-actions">
-          <Link href="/" className="dg-btn" data-main>
-            <span>Go home</span>
-          </Link>
-        </div>
-      </Set>
-    </Room>
+    <section>
+      <h1>Page not found</h1>
+      <p>
+        <Link href="/">Go to the home page</Link>
+      </p>
+    </section>
   );
 }
