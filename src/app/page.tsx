@@ -1,8 +1,7 @@
+import { Drawing } from "@/components/drawing";
 import { Reel } from "@/components/reel";
-import { Button, Card, Ripple } from "@/components/ui";
+import { Button, Card } from "@/components/ui";
 import { INTRO, LINE, MAKES, VALUES } from "@/lib/site";
-
-const TONES = ["ink", "red", "blue"] as const;
 
 /** The front page says what Nihilum believes. The work has its own page. */
 export default function Home() {
@@ -17,20 +16,23 @@ export default function Home() {
         <p className="n-heading">{INTRO}</p>
       </section>
 
-      <section className="stack">
-        <h2 className="n-heading">It starts with a blank page</h2>
-        <p className="n-body">No template and no theme. Everything on the page was put there on purpose.</p>
+      <section className="blank">
+        <h2 className="large">It starts with a blank page</h2>
+        <p>No template and no theme. Everything on the page was put there on purpose.</p>
       </section>
 
-      {VALUES.map((v, i) => (
-        <section key={v.name} className="grid pairs">
-          <div className="stack">
-            <h2 className="n-heading">{v.name}</h2>
-            <p className="n-body">{v.line}</p>
-          </div>
-          <Ripple className="picture" tone={TONES[i]} zoom={2 + i} aria-hidden />
-        </section>
-      ))}
+      <div className="steps">
+        {VALUES.map((v) => (
+          <section key={v.id} className={`value ${v.id}`}>
+            <div className="value-words">
+              <h2 className="large">{v.name}</h2>
+              <p className="n-heading">{v.line}</p>
+              <p>{v.more}</p>
+            </div>
+            <Drawing name={v.id} />
+          </section>
+        ))}
+      </div>
 
       <section className="stack">
         <h2 className="n-heading">What Nihilum makes</h2>

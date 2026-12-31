@@ -69,12 +69,27 @@ export const PRINCIPLES = [
   },
 ];
 
-/** The ethos: the three values, each with its own part of the front page. Draft sentences. */
+/** The ethos: the three values, each with its own part of the front page and a drawing of the same name. Draft sentences. */
 export const VALUES = [
-  { name: "Restraint", line: "If something is not needed, it is not there." },
-  { name: "Precision", line: "Every size, word and line of code has a reason." },
-  { name: "Independence", line: "One mind does all of it. Nothing is handed over, so nothing gets lost." },
-];
+  {
+    id: "restraint",
+    name: "Restraint",
+    line: "If something is not needed, it is not there.",
+    more: "Most of the work is taking things away. Every part gets asked what it is for. The ones without an answer leave, including the ones that took a week to make. What stays has room to be seen.",
+  },
+  {
+    id: "precision",
+    name: "Precision",
+    line: "Every size, word and line of code has a reason.",
+    more: "Close is a kind of wrong. Edges share lines, curves share circles, and the code behind them is held to the same measure. Nobody will point it out. They will only notice that nothing feels off.",
+  },
+  {
+    id: "independence",
+    name: "Independence",
+    line: "One mind does all of it.",
+    more: "The mind that has the idea also draws it, writes it and builds it. There is no handover, and no meeting about the handover. Nothing gets lost on the way, because nothing changes hands.",
+  },
+] as const;
 
 /** The person behind the brand. Carried over from the portfolio; the only place that says "I". */
 export const MAKER = {
