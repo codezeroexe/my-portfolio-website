@@ -42,7 +42,7 @@ section {
 }
 
 /* the film starts behind the menu */
-main:has(.opening) {
+main:has(.opening, .about-head) {
   padding-top: 0;
 }
 
@@ -55,14 +55,44 @@ main:has(.opening) {
   width: 100vw;
   height: 100svh;
   margin: 0 calc(50% - 50vw) var(--fade);
+  background: var(--paper);
+  isolation: isolate;
 }
 
 .reel {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.reel :is(img, video) {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.reel video {
+  opacity: 0;
+  transition: opacity 200ms linear;
+}
+
+.reel video.on {
+  opacity: 1;
+}
+
+/* the film's own grain, laid over the light file; it leaves with the film */
+.reel-grain {
+  position: absolute;
+  inset: 0 0 calc(var(--fade) * -1);
+  background: url("/reel/grain.png") 0 0 / var(--grain, 256px);
+  -webkit-mask: linear-gradient(#000 calc(100svh - var(--over)), transparent 88%);
+  mask: linear-gradient(#000 calc(100svh - var(--over)), transparent 88%);
+  mix-blend-mode: overlay;
+  opacity: 0.3;
+  pointer-events: none;
 }
 
 .reel-fade {
@@ -253,7 +283,7 @@ main:has(.opening) {
 }
 
 /* the words after the fade stand on the same lines as the pictures below them */
-main:has(.opening, .works, .making) {
+main:has(.opening, .works, .making, .about-head) {
   max-width: none;
 }
 
@@ -1053,6 +1083,223 @@ main:has(.opening, .works, .making) {
   }
 }
 
+/* about: the maker, drawn with the ripple from the phone's lens */
+.about-head {
+  position: relative;
+  width: 100vw;
+  height: clamp(560px, 100svh, 66vw);
+  margin: 0 calc(50% - 50vw);
+  overflow: hidden;
+  background: var(--drafting-blue);
+}
+
+.about-head canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.about-head h1 {
+  position: relative;
+  max-width: 8.2em;
+  padding: calc(var(--bar) + var(--bar-edge) + var(--space-48)) 0 0 var(--edge);
+  font: 400 clamp(36px, min(6vw, 11vh), 132px) / 1.02 var(--font-nihilum);
+}
+
+.about-hint {
+  position: absolute;
+  bottom: var(--space-48);
+  left: var(--edge);
+  font-size: clamp(16px, 1.4vw, 27px);
+}
+
+/* the place of the picture; the canvas draws it there. It runs out below and a little to the right. */
+.about-head button {
+  --wide: min(74vw, 141svh);
+
+  position: absolute;
+  right: -7vw;
+  bottom: calc(var(--wide) * -0.235);
+  width: var(--wide);
+  aspect-ratio: 1800 / 1524;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.about-head button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -12px;
+}
+
+.about-head button img {
+  width: 100%;
+}
+
+/* the two halves: the company, and the maker one step lower */
+.both {
+  display: grid;
+  grid-template-columns: 54fr 46fr;
+  align-items: start;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw);
+}
+
+.both section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-32);
+  box-sizing: border-box;
+  min-height: 56vw;
+  margin: 0;
+  padding: var(--space-64) var(--edge) var(--space-48);
+  font-size: clamp(17px, 1.45vw, 28px);
+}
+
+.both .large {
+  font-size: clamp(32px, 4.3vw, 92px);
+}
+
+.both p {
+  max-width: 31em;
+}
+
+.company {
+  color: var(--white);
+  background: var(--ink);
+}
+
+.maker {
+  background: var(--white);
+}
+
+.both .maker {
+  margin-top: 9vw;
+}
+
+.both dl {
+  display: grid;
+  gap: var(--space-24) var(--space-32);
+  margin: auto 0 0;
+}
+
+.both dt {
+  font: 500 clamp(13px, 1vw, 18px) / 1.4 "Geist Mono", ui-monospace, monospace;
+}
+
+.both dd {
+  margin: 0;
+}
+
+.company dl {
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+}
+
+.company dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-8);
+}
+
+.company dd {
+  font: 400 clamp(72px, 13vw, 300px) / 0.9 var(--font-nihilum);
+}
+
+.company dl div:first-child dd {
+  color: var(--red);
+}
+
+.maker dl {
+  grid-template-columns: 1fr 1fr;
+}
+
+.maker dl div {
+  padding-top: var(--space-16);
+  border-top: 2px solid;
+}
+
+.skills {
+  width: 100vw;
+  box-sizing: border-box;
+  margin: var(--gap) calc(50% - 50vw);
+  padding: 0 var(--edge);
+}
+
+.skills dl {
+  margin: var(--space-64) 0 0;
+}
+
+.skills dl div {
+  display: grid;
+  grid-template-columns: 1fr 3fr;
+  gap: var(--space-32);
+  padding: var(--space-24) 0 var(--space-32);
+  border-top: 2px solid;
+}
+
+.skills dt {
+  font: 400 clamp(20px, 2vw, 40px) / 1.3 var(--font-nihilum);
+}
+
+.skills dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1em 1.1em;
+  margin: 0;
+  font-size: clamp(20px, 2.5vw, 52px);
+  line-height: 1.25;
+}
+
+@media (max-width: 900px) {
+  .about-head {
+    height: auto;
+    padding-bottom: 84vw;
+  }
+
+  .about-head h1 {
+    padding-top: calc(var(--bar) + var(--bar-edge) + var(--space-32));
+  }
+
+  .about-hint {
+    position: relative;
+    bottom: 0;
+    left: 0;
+    padding: var(--space-16) var(--edge) var(--space-24);
+  }
+
+  .about-head button {
+    --wide: 128vw;
+
+    right: -18vw;
+  }
+
+  .both,
+  .skills dl div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .skills dl div {
+    gap: var(--space-8);
+  }
+
+  .both section {
+    gap: var(--space-24);
+    min-height: 0;
+    padding-block: var(--space-48);
+  }
+
+  .both .maker {
+    margin-top: 0;
+  }
+
+  .both dl {
+    margin-top: var(--space-24);
+  }
+}
+
 .project-head {
   display: grid;
   gap: var(--space-16);
@@ -1120,6 +1367,106 @@ form .n-choice {
 /* the footer switches its colours when it is clicked */
 .n-foot {
   cursor: pointer;
+}
+
+/* one row of equal tiles above the word: the pages, then the places to find us */
+.n-foot .n-fi {
+  gap: 0;
+  box-sizing: border-box;
+  min-height: calc(24vw + 440px);
+  padding: var(--space-48) var(--edge) var(--space-32);
+}
+
+.n-foot .n-fl {
+  gap: 0;
+  margin: auto 0 var(--space-32);
+  border: 2px solid var(--white);
+  background: var(--ink);
+}
+
+.n-foot .n-fl div {
+  display: flex;
+  flex: 1 1 60%;
+}
+
+.n-foot .n-fl div + div {
+  flex-basis: 40%;
+  border-left: 2px solid var(--white);
+}
+
+.n-foot .n-nm {
+  margin-top: 0;
+}
+
+.n-foot .n-fl a {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  box-sizing: border-box;
+  height: clamp(88px, 7.4vw, 150px);
+  padding: var(--space-16);
+  font: 500 clamp(14px, 1.05vw, 21px) / 1.2 "Geist Mono", ui-monospace, monospace;
+  transition: background-color var(--time-quick), color var(--time-quick);
+}
+
+.n-foot .n-fl a + a {
+  border-left: 2px solid var(--white);
+}
+
+.n-foot .n-fl a:hover,
+.n-foot .n-fl a:focus-visible {
+  color: var(--ink);
+  background: var(--white);
+  text-decoration: none;
+}
+
+.n-foot .n-fl a:has(svg) {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  font-size: clamp(12px, 0.85vw, 17px);
+}
+
+.n-foot .n-fl svg {
+  width: clamp(24px, 2vw, 40px);
+}
+
+@media (max-width: 900px) {
+  .n-foot .n-fi {
+    padding-top: 224px;
+  }
+
+  .n-foot .n-fl {
+    flex-direction: column;
+    margin-top: var(--space-32);
+  }
+
+  .n-foot .n-fl div:first-child {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .n-foot .n-fl div:first-child a {
+    height: 72px;
+  }
+
+  .n-foot .n-fl div:first-child a:nth-child(odd) {
+    border-left: 0;
+  }
+
+  .n-foot .n-fl div:first-child a:nth-child(n + 3) {
+    border-top: 2px solid var(--white);
+  }
+
+  .n-foot .n-fl div + div {
+    border-top: 2px solid var(--white);
+    border-left: 0;
+  }
+
+  .n-foot .n-fl a:has(svg) {
+    padding: var(--space-16) 10px var(--space-8);
+    font-size: clamp(10.5px, 3vw, 13px);
+  }
 }
 
 .n-foot .n-nm:focus-visible {

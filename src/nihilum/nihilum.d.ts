@@ -5,7 +5,7 @@ type Base = { id?: string; className?: string; style?: React.CSSProperties };
 type Can = Base & { disabled?: boolean };
 /** A choice: a word, or a value with the word shown for it. */
 export type Option = string | { value: string; label: string };
-export type Link = { label: string; href: string };
+export type Link = { label: string; href: string; /** The outline of an icon on a square of 48, shown in the footer. */ icon?: string };
 export type IconName = "Design" | "Web" | "App" | "AI" | "Code" | "Data" | "Mail" | "Chat" | "Time" | "Play" | "Open" | "Search" | "Download" | "Menu" | "Close" | "Add" | "Home" | "File" | "Folder" | "Image" | "Video" | "Calendar" | "Lock" | "Key" | "Shield" | "Bell" | "Eye" | "Account" | "Card" | "Cart" | "Tag" | "Globe" | "Cloud" | "Server" | "Chart" | "Layers" | "Terminal" | "Rocket" | "Phone" | "Pin" | "Settings" | "Edit" | "Copy" | "Link" | "Upload" | "Refresh" | "Check" | "Left" | "Right" | "Up" | "Down" | "Filter" | "Grid" | "Delete" | "Pause" | "Sound" | "Alert" | "Zero";
 
 export interface MarkProps extends React.SVGProps<SVGSVGElement> { /** Width in px, 24 or more. */ size?: number; tone?: Tone; title?: string }

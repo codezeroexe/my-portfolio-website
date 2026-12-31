@@ -19,11 +19,12 @@ float k=1.-smoothstep(.04,.94,reach),lum=dot(c,vec3(.3,.6,.1));
 k=clamp(k+(h(z+7.1)-.5)*.7*k*(1.-k)*2.,0.,1.);
 c=mix(PAPER,c,k);float e=smoothstep(0.,over*.8,X.y);o=vec4(c*e,e);}`;
 
-export function bleed(canvas: HTMLCanvasElement, video: HTMLVideoElement, poster: string) {
+/** `box` is what the film fills, `poster` the picture that stands there before it plays. `film` says which video is running. */
+export function bleed(canvas: HTMLCanvasElement, box: HTMLElement, poster: HTMLImageElement) {
   const g = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!g) return () => {};
+  if (!g) return { film: () => {}, stop: () => {} };
   let at: Record<string, WebGLUniformLocation | null> = {};
-  let still: HTMLImageElement | null = null;
+  let video: HTMLVideoElement | null = null;
   let on = false;
   let dead = false;
   let fresh = true; // the film has a picture that is not in the texture yet
@@ -51,11 +52,11 @@ export function bleed(canvas: HTMLCanvasElement, video: HTMLVideoElement, poster
   const draw = () => {
     if (dead || g.isContextLost()) return;
     if (fresh) {
-      const film = video.readyState >= 2 && video.videoWidth > 0;
-      const from = film ? video : still;
+      const film = video && video.readyState >= 2 && video.videoWidth > 0 ? video : null;
+      const from = film ?? (poster.complete && poster.naturalWidth ? poster : null);
       if (from) {
         g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, from);
-        picture = film ? video.videoWidth / video.videoHeight : still!.naturalWidth / still!.naturalHeight;
+        picture = film ? film.videoWidth / film.videoHeight : poster.naturalWidth / poster.naturalHeight;
         fresh = false;
       }
     }
@@ -69,11 +70,11 @@ export function bleed(canvas: HTMLCanvasElement, video: HTMLVideoElement, poster
     }
     g.viewport(0, 0, a, b);
     g.uniform2f(at.size, w, b / D);
-    g.uniform2f(at.V, video.clientWidth, video.clientHeight);
+    g.uniform2f(at.V, box.clientWidth, box.clientHeight);
     g.uniform1f(at.D, D);
-    g.uniform1f(at.over, video.clientHeight - canvas.offsetTop);
+    g.uniform1f(at.over, box.clientHeight - canvas.offsetTop);
     g.uniform1f(at.A, picture);
-    g.uniform1f(at.T, video.currentTime);
+    g.uniform1f(at.T, video?.currentTime ?? 0);
     g.drawArrays(g.TRIANGLES, 0, 3);
   };
   const again = () => {
@@ -82,15 +83,15 @@ export function bleed(canvas: HTMLCanvasElement, video: HTMLVideoElement, poster
   };
 
   // one drawing for every new picture of the film, and only while the fade is on screen
-  const frames = typeof video.requestVideoFrameCallback === "function";
+  const frames = "requestVideoFrameCallback" in HTMLVideoElement.prototype;
   const next = () => {
     cancel();
-    if (!on || dead) return;
+    if (!on || dead || !video) return;
     frame = frames ? video.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
   };
-  const cancel = () => (frames ? video.cancelVideoFrameCallback(frame) : cancelAnimationFrame(frame));
+  const cancel = () => (frames ? video?.cancelVideoFrameCallback(frame) : cancelAnimationFrame(frame));
   const tick = () => {
-    if (frames || !video.paused) again();
+    if (frames || !video?.paused) again();
     next();
   };
 
@@ -105,27 +106,29 @@ export function bleed(canvas: HTMLCanvasElement, video: HTMLVideoElement, poster
     init();
     again();
   };
-  const image = new Image();
-  image.onload = () => {
-    still = image;
-    again();
-  };
   init();
-  image.src = poster;
   seen.observe(canvas);
   size.observe(canvas);
   canvas.addEventListener("webglcontextlost", lost);
   canvas.addEventListener("webglcontextrestored", back);
-  video.addEventListener("loadeddata", again);
-  video.addEventListener("seeked", again);
-  return () => {
+  poster.addEventListener("load", again);
+  const film = (v: HTMLVideoElement) => {
+    cancel();
+    video?.removeEventListener("seeked", again);
+    video = v;
+    v.addEventListener("seeked", again);
+    again();
+    next();
+  };
+  const stop = () => {
     dead = true;
     cancel();
     seen.disconnect();
     size.disconnect();
     canvas.removeEventListener("webglcontextlost", lost);
     canvas.removeEventListener("webglcontextrestored", back);
-    video.removeEventListener("loadeddata", again);
-    video.removeEventListener("seeked", again);
+    poster.removeEventListener("load", again);
+    video?.removeEventListener("seeked", again);
   };
+  return { film, stop };
 }

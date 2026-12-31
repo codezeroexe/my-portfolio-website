@@ -1,62 +1,62 @@
 import type { Metadata } from "next";
+import { Portrait } from "@/components/portrait";
 import { Start } from "@/components/start";
-import { Ripple } from "@/components/ui";
-import { INTRO, MAKER, SKILLS } from "@/lib/site";
+import { COMPANY, MAKER, SKILLS } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
 export default function About() {
   return (
     <>
-      <section>
-        <h1 className="n-display">About</h1>
-      </section>
+      <Portrait>
+        <h1>There is someone behind nothing</h1>
+      </Portrait>
 
-      <section className="grid pairs">
-        <div className="stack">
-          <h2 className="n-heading">The brand</h2>
-          <p>{INTRO}</p>
-          <p>It works with startups, agencies, small businesses and individuals.</p>
-        </div>
-        <Ripple className="picture" zoom={3} aria-hidden />
-      </section>
-
-      <section className="grid pairs">
-        <div className="stack">
-          <h2 className="n-heading">The man behind the brand</h2>
-          <h3 className="n-subheading">{MAKER.name}</h3>
+      <div className="both">
+        <section className="company">
+          <h2 className="large">The company</h2>
+          {COMPANY.words.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+          <dl>
+            {COMPANY.numbers.map(([n, what]) => (
+              <div key={what}>
+                <dt>{what}</dt>
+                <dd>{n}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section className="maker">
+          <h2 className="large">The maker</h2>
           {MAKER.words.map((w) => (
             <p key={w}>{w}</p>
           ))}
-        </div>
-        <Ripple className="picture" tone="ink" zoom={5} aria-hidden />
-      </section>
+          <dl>
+            {MAKER.facts.map(([name, fact]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{fact}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
 
-      <section>
-        <dl className="grid">
-          {MAKER.facts.map(([name, fact]) => (
-            <div key={name}>
-              <dt className="n-small n-quiet">{name}</dt>
-              <dd>{fact}</dd>
+      <section className="skills">
+        <h2 className="large">What fits in one mind</h2>
+        <dl>
+          {SKILLS.map((s) => (
+            <div key={s.name}>
+              <dt>{s.name}</dt>
+              <dd>
+                {s.tools.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </dd>
             </div>
           ))}
         </dl>
-      </section>
-
-      <section className="stack">
-        <h2 className="n-heading">Skills</h2>
-        <ul className="grid">
-          {SKILLS.map((s) => (
-            <li key={s.name}>
-              <h3 className="n-subheading">{s.name}</h3>
-              <ul>
-                {s.tools.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
       </section>
 
       <Start />

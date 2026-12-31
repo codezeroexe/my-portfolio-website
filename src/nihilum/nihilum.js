@@ -2803,17 +2803,17 @@ var SiteFooter = {
   tag: () => "footer",
   cls: () => "n-foot",
   attrs: () => ({}),
-  html: (o) => `${cvh}<div class="n-fi"><p class="n-fs">${x(o.line || "Made from nothing.")}</p><nav class="n-fl" aria-label="${x(o.label || "Footer")}">${(o.groups || []).map((c) => "<div>" + c.map((l) => link(l)).join("") + "</div>").join("")}</nav><div class="n-nm" role="button" tabindex="0" aria-pressed="false" aria-label="${x(o.name || "Nihilum")}, switch the colours"></div></div>`,
+  html: (o) => `${cvh}<div class="n-fi"><p class="n-fs">${x(o.line || "Made from nothing.")}</p><nav class="n-fl" aria-label="${x(o.label || "Footer")}">${(o.groups || []).map((c) => "<div>" + c.map((l) => l.icon ? `<a href="${href(l.href)}"><svg viewBox="0 0 48 48" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${x(l.icon)}"/></svg><span>${x(l.label)}</span></a>` : link(l)).join("") + "</div>").join("")}</nav><div class="n-nm" role="button" tabindex="0" aria-pressed="false" aria-label="${x(o.name || "Nihilum")}, switch the colours"></div></div>`,
   boot(e, o) {
-    const cv = e.firstChild, nm = e.querySelector(".n-nm"), word = o.name || "Nihilum";
+    const cv = e.firstChild, nm = e.querySelector(".n-nm"), bar = e.querySelector(".n-fl"), word = o.name || "Nihilum";
     let r = 0, v = 0, fl = 0.25, s = 0, set = 0, far = 0, turns = [];
-    let w = 0, h = 0, D2 = 1, ny, nh, nx, nw, px, py, sc, tryAgain = 0;
+    let w = 0, h = 0, D2 = 1, ry = 0, ny, nh, nx, nw, px, py, sc, tryAgain = 0;
     off(() => cancelAnimationFrame(tryAgain));
     const draw = () => {
       if (!w || !paint) return;
       const Q2 = [r * (w + 300), fl, px, py, sc], P2 = [set, ...turns.map((t) => far * (1 - (1 - t) ** 1.5))], ph = w < 700, x2 = ph ? 0 : w * 0.46;
       if (paint.draw(w, h, D2, [
-        [x2, 0, w - x2, ph ? 200 : ny - 24, [...Q2, 0, 0, 0, ...P2]],
+        [x2, 0, w - x2, ph ? 200 : ry, [...Q2, 0, 0, 0, ...P2]],
         [nx - 4, ny - 4, nw + 8, nh + 8, [...Q2, 1, Math.round((nx - 4) * D2), Math.round((ny - 4) * D2), ...P2]]
       ]) === 0) {
         cancelAnimationFrame(tryAgain);
@@ -2871,7 +2871,7 @@ var SiteFooter = {
       return k || turns.length > 0 || s > 0.04;
     }, draw);
     all(e, "a").forEach((a) => {
-      a.onclick = go2(a, o);
+      if (a.getAttribute("href")[0] === "/") a.onclick = go2(a, o); // other sites open as usual
       a.onpointerenter = a.onfocus = () => {
         s = 6;
         go();
@@ -2887,10 +2887,11 @@ var SiteFooter = {
       w = A.w;
       h = A.h;
       ny = nm.offsetTop;
+      ry = bar.offsetTop; // the ripple ends where the links begin
       nh = nm.offsetHeight;
       nx = nm.offsetLeft;
       nw = nm.offsetWidth;
-      [px, py, sc] = w < 700 ? [w * 0.5, 100, 0.55] : [w * 0.73, (ny - 24) * 0.5, 0.85];
+      [px, py, sc] = w < 700 ? [w * 0.5, 100, 0.55] : [w * 0.73, ry * 0.5, 0.85];
       D2 = Math.min(2, devicePixelRatio || 1, Math.max(1, 3600 / w));
       far = 24 + Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([a, b]) => dm(a - px, b - py, sc)));
       letter();

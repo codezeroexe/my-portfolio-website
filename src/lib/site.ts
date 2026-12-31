@@ -8,18 +8,6 @@ export const INTRO =
 /** The address the site is served from. Set SITE_URL when the domain changes; nothing else needs editing. */
 export const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
-/** The show reel, temporary for now. The browser takes the first file it can use. */
-export const REEL = {
-  poster: "/reel/first.jpg",
-  /** the second to stand still on for people who turned motion off */
-  still: 19,
-  files: [
-    { src: "/reel/small.mp4", type: "video/mp4", media: "(max-width: 700px)" },
-    { src: "/reel/large.mp4", type: 'video/mp4; codecs="hvc1.2.4.L150.B0"' },
-    { src: "/reel/medium.mp4", type: "video/mp4" },
-  ],
-};
-
 export const PAGES = [
   { href: "/work", name: "Work" },
   { href: "/approach", name: "Process" },
@@ -141,11 +129,23 @@ export const VALUES = [
   },
 ] as const;
 
+/** The company half of the About page. Draft sentences. */
+export const COMPANY = {
+  words: [
+    "Nihilum is Latin for nothing. It is also where every project starts. We design and build digital products for startups, agencies, small businesses and individuals.",
+    "The whole company fits on one chair. Whoever answers your first message also draws the first line and writes the last one.",
+  ],
+  numbers: [
+    ["1", "Mind"],
+    ["0", "Handovers"],
+    ["0", "Templates"],
+  ],
+};
+
 /** The person behind the brand. Carried over from the portfolio; the only place that says "I". */
 export const MAKER = {
-  name: "Hari",
   words: [
-    "I care about what people see, and about everything they don’t. A screen can look finished while the thing behind it is fragile, so I start with the structure: the model, the data, and the parts that have to keep working.",
+    "I am Hari. I care about what people see, and about everything they don’t. A screen can look finished while the thing behind it is fragile, so I start with the structure: the model, the data, and the parts that have to keep working.",
     "From there I work outward, to the last pixel. Good software is quick, quiet and clear, and nobody using it should have to think about how it was made.",
   ],
   facts: [
@@ -166,5 +166,29 @@ export const SKILLS = [
   },
 ];
 
-export const EMAIL = "[Email address]";
-export const LINKS = ["[Instagram]", "[GitHub]"];
+export const EMAIL = "srhxri06@gmail.com";
+
+/** The links at the foot of every page. The icons are drawn for Nihilum on a square of 48, like the rest of its icons:
+    one solid block with the lines cut out of it. */
+export const SOCIALS = [
+  {
+    label: "GitHub",
+    href: "https://github.com/codezeroexe",
+    icon: "M4 3L15 10H33L44 3V38H33V46H28.6V38H19.4V46H15V42.6H8.5V38H4ZM13 19V28H17.4V19ZM30.6 19V28H35V19Z",
+  },
+  {
+    label: "LinkedIn",
+    href: "https://linkedin.com/in/srhari06/",
+    icon: "M4 4H44V44H4ZM11 19V37H16.4V19ZM11 10.6V16H16.4V10.6ZM20.6 19V37H26V27.5Q26 23.8 28.8 23.8Q31.6 23.8 31.6 27.5V37H37V26.4Q37 18.6 30.6 18.6Q27.6 18.6 26 20.8V19Z",
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/code.zxro/",
+    icon: "M4 4H44V44H4ZM12.4 24C12.4 30.41 17.59 35.6 24 35.6C30.41 35.6 35.6 30.41 35.6 24C35.6 17.59 30.41 12.4 24 12.4C17.59 12.4 12.4 17.59 12.4 24ZM16.8 24C16.8 20.02 20.02 16.8 24 16.8C27.98 16.8 31.2 20.02 31.2 24C31.2 27.98 27.98 31.2 24 31.2C20.02 31.2 16.8 27.98 16.8 24ZM35.4 8.2V12.6H39.8V8.2Z",
+  },
+  {
+    label: "Email",
+    href: `mailto:${EMAIL}`,
+    icon: "M44 14.43V40H4V14.43L24 28.98L44 14.43ZM4 8H44V10.48L24 25.02L4 10.48Z",
+  },
+];

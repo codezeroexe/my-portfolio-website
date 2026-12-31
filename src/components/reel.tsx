@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { bleed } from "@/lib/bleed";
-import { REEL } from "@/lib/site";
+import { reel, SHAPES } from "@/lib/reel";
 
 /* Play, Pause and Sound from the Nihilum icons; the cross is for sound that is off */
 const PLAY = "M9 4V44L43 24L9 4Z";
@@ -19,85 +19,46 @@ const Glyph = ({ d }: { d: string }) => (
 
 /** The show reel: fills the first screen, runs out into the page below it and scrolls away. `children` is the line on it. Silent until someone asks for sound. */
 export function Reel({ children }: { children: ReactNode }) {
-  const video = useRef<HTMLVideoElement>(null);
+  const film = useRef<HTMLDivElement>(null);
+  const first = useRef<HTMLImageElement>(null);
   const fade = useRef<HTMLCanvasElement>(null);
-  const level = useRef(0); // the volume now
+  const live = useRef<ReturnType<typeof reel>>(null);
   const [playing, setPlaying] = useState(true);
   const [sound, setSound] = useState(false);
 
   useEffect(() => {
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    setPlaying(false);
-    if (video.current) video.current.currentTime = REEL.still;
-  }, []);
-
-  useEffect(() => {
-    if (fade.current && video.current) return bleed(fade.current, video.current, REEL.poster);
-  }, []);
-
-  // The sound follows how much of the film can be seen. It always glides, and the film stops only once it is silent.
-  useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    let seen = 0;
-    let frame = 0;
-    let last = 0;
-
-    const step = (now: number) => {
-      const run = playing && seen > 0;
-      const goal = run && sound ? seen * seen : 0;
-      const passed = Math.min(0.05, Math.max(0, now - last) / 1000);
-      last = now;
-      level.current += (goal - level.current) * (1 - Math.exp(-passed * (playing ? 2.5 : 14)));
-      const there = Math.abs(goal - level.current) < 0.004;
-      if (there) level.current = goal;
-      v.volume = level.current;
-      v.muted = !sound && level.current === 0;
-      if (there && !run) v.pause();
-      frame = there ? 0 : requestAnimationFrame(step);
-    };
-    const glide = () => {
-      if (playing && seen > 0 && v.paused) {
-        v.volume = level.current;
-        v.muted = !sound; // React leaves this out of the HTML, and browsers only start silent films
-        v.play().catch((why) => {
-          if (why.name === "NotAllowedError") setPlaying(false); // as in low power mode
-        });
-      }
-      if (frame) return;
-      last = performance.now();
-      frame = requestAnimationFrame(step);
-    };
-
-    const eye = new IntersectionObserver(
-      (all) => {
-        seen = all[all.length - 1].intersectionRatio;
-        glide();
-      },
-      { threshold: Array.from({ length: 41 }, (_, i) => i / 40) },
-    );
-    eye.observe(v);
+    if (!film.current || !first.current || !fade.current) return;
+    const below = bleed(fade.current, film.current, first.current);
+    const it = reel(film.current, { playing: setPlaying, sound: setSound, took: below.film });
+    live.current = it;
     return () => {
-      eye.disconnect();
-      cancelAnimationFrame(frame);
+      it.stop();
+      below.stop();
     };
-  }, [playing, sound]);
+  }, []);
 
   return (
     <>
-      <video ref={video} className="reel" poster={REEL.poster} loop muted playsInline preload="auto" aria-label="Show reel">
-        {REEL.files.map((f) => (
-          <source key={f.src} {...f} />
-        ))}
-      </video>
+      <div ref={film} className="reel" role="img" aria-label="Show reel">
+        <picture>
+          {["still", "first"].flatMap((kind) =>
+            SHAPES.map(([name, q]) => {
+              const media = [kind === "still" && "(prefers-reduced-motion: reduce)", q !== "all" && q].filter(Boolean).join(" and ");
+              return media && <source key={kind + name} media={media} srcSet={`/reel/${kind}-${name}.jpg`} />;
+            }),
+          )}
+          <img ref={first} src="/reel/first-phone.jpg" alt="" fetchPriority="high" decoding="async" />
+        </picture>
+      </div>
       <canvas ref={fade} className="reel-fade" aria-hidden />
+      <div className="reel-grain" aria-hidden />
       <div className="reel-bar">
         {children}
         <div className="reel-controls">
-          <button type="button" className="glass" aria-label={playing ? "Pause the reel" : "Play the reel"} onClick={() => setPlaying(!playing)}>
+          <button type="button" className="glass" aria-label={playing ? "Pause the reel" : "Play the reel"} onClick={() => live.current?.play()}>
             <Glyph d={playing ? PAUSE : PLAY} />
           </button>
-          <button type="button" className="glass" aria-label={sound ? "Turn the sound off" : "Turn the sound on"} onClick={() => setSound(!sound)}>
+          <button type="button" className="glass" aria-label={sound ? "Turn the sound off" : "Turn the sound on"} onClick={() => live.current?.sound()}>
             <Glyph d={SPEAKER + (sound ? WAVE : CROSS)} />
           </button>
         </div>

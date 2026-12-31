@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import * as N from "@/nihilum/nihilum";
-import { LINE, NAME, PAGES } from "@/lib/site";
+import { LINE, NAME, PAGES, SOCIALS } from "@/lib/site";
 
 /* The parts of the Nihilum library this site uses, joined to the site's own page changes. */
 
@@ -43,5 +43,5 @@ export function SiteNav() {
 }
 
 export function SiteFooter() {
-  return <N.SiteFooter name={NAME} line={LINE} groups={[links]} onNavigate={useGo()} />;
+  return <N.SiteFooter name={NAME} line={LINE} groups={[links, SOCIALS]} onNavigate={useGo()} />;
 }
