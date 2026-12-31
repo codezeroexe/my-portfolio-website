@@ -1,12 +1,13 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { FIRST_LINE, FIRST_LINES } from "@/lib/site";
 
 /** Closes every page except the contact page: a blank line to write on, which opens the contact form with those words in it. */
 export function Start() {
+  const onWork = usePathname() === "/work";
   const router = useRouter();
   const [text, setText] = useState("");
   const [writing, setWriting] = useState(false);
@@ -72,7 +73,7 @@ export function Start() {
           <Button type="submit" accent tone="red">
             Start from here
           </Button>
-          <Button href="/work">See the work first</Button>
+          {!onWork && <Button href="/work">See the work first</Button>}
         </div>
       </form>
     </section>
