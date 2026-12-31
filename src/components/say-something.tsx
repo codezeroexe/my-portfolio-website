@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import type { Kind } from "@/lib/scenes";
-import { EMAIL, FIRST_LINE, MAKES, SEND_TO, WHEN } from "@/lib/site";
+import { EMAIL, FIRST_LINE, FORM_KEY, MAKES, WHEN } from "@/lib/site";
 import { stage } from "@/lib/stage";
 
 const KINDS = [...MAKES.map((m) => ({ id: m.id as string, ask: m.ask.replace(/^An? /, (a) => a.toLowerCase()) })), { id: "other", ask: "something else" }];
@@ -17,7 +17,7 @@ const WRONG: Record<string, [string, string]> = {
   email: ["We need somewhere to answer.", "That is not an email address yet."],
 };
 
-type State = "writing" | "sending" | "sent" | "failed";
+type State = "writing" | "sending" | "sent" | "handed" | "failed"; // handed: to the visitor's email app
 
 /** A letter with blanks. The scene beside it shows what is being asked for. */
 export function SaySomething() {
@@ -67,34 +67,41 @@ export function SaySomething() {
   }, []);
   useEffect(() => live.current?.look(kind as Kind), [kind]);
   useEffect(() => live.current?.hurry(when / (WHEN.length - 1)), [when]);
-  useEffect(() => live.current?.turn(state === "failed" ? "writing" : state), [state]);
+  useEffect(() => live.current?.turn(state === "failed" ? "writing" : state === "handed" ? "sent" : state), [state]);
 
   const ask = KINDS.find((k) => k.id === kind)!.ask;
+
+  const [subject, body] = [`I want ${ask}`, `${text}\n\nWhen: ${WHEN[when]}\n\n${name}\n${email}`].map(encodeURIComponent);
+  const mail = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
 
   const send = async (trap: string) => {
     setState("sending");
     scrollTo({ top: 0, behavior: "smooth" }); // to where the logo leaves
     const wait = new Promise((done) => setTimeout(done, 1700)); // the logo needs this long to leave
+    if (!FORM_KEY) {
+      await wait;
+      location.href = mail;
+      return setState("handed");
+    }
     let ok = false;
     try {
-      const answer = await fetch(SEND_TO, {
+      const answer = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
+          access_key: FORM_KEY,
+          subject: `Nihilum: ${name} wants ${ask}`,
+          from_name: "Nihilum",
           name,
           email,
           wants: ask,
           message: text,
           when: WHEN[when],
-          _subject: `Nihilum: ${name} wants ${ask}`,
-          _replyto: email,
-          _template: "table",
-          _captcha: "false",
-          _honey: trap,
+          botcheck: trap,
         }),
       });
-      ok = answer.ok && String((await answer.json()).success) === "true";
+      ok = answer.ok && (await answer.json()).success === true;
     } catch {}
     await wait;
     if (ok)
@@ -104,13 +111,12 @@ export function SaySomething() {
     setState(ok ? "sent" : "failed");
   };
 
-  const mail = `mailto:${EMAIL}?subject=${encodeURIComponent(`I want ${ask}`)}&body=${encodeURIComponent(`${text}\n\nWhen: ${WHEN[when]}\n\n${name}\n${email}`)}`;
 
   return (
     <section className="speak" data-kind={kind}>
       <canvas ref={canvas} aria-hidden />
       <div className="letter" ref={letter}>
-        <h1>{state === "sent" ? "Heard" : "Say something"}</h1>
+        <h1>{state === "sent" ? "Heard" : state === "handed" ? "Almost" : "Say something"}</h1>
         {state === "sent" ? (
           <div className="heard" role="status">
             <p>Your words are now with the one person who reads them. The answer goes to {email}.</p>
@@ -123,6 +129,18 @@ export function SaySomething() {
             >
               Say more
             </Button>
+          </div>
+        ) : state === "handed" ? (
+          <div className="heard" role="status">
+            <p>Your email app has the words now. They leave when you press send there.</p>
+            <div className="actions">
+              <Button tone={kind === "app" ? "red" : "black"} onClick={() => setState("writing")}>
+                Go back
+              </Button>
+              <a href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(EMAIL)}&su=${subject}&body=${body}`} target="_blank" rel="noreferrer">
+                Use Gmail
+              </a>
+            </div>
           </div>
         ) : (
           <form
