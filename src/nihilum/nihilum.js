@@ -756,11 +756,13 @@ var glide = (v, draw, rate = 9) => {
 };
 var drawW = /* @__PURE__ */ GPU(`vec3 k=v[1]<.5?W:v[1]<1.5?G:K;float A=v[1]<0.?0.:1.;float d=dist(X-vec2(v[2],v[3]),v[4]);for(int i=0;i<17;i++){if(float(i)>=v[5])break;int j=6+i*5;if(in4(X,vec4(v[j],v[j+1],v[j+2],v[j+3]))){float m=v[j+4];A=1.;k=m<.5?mix(K,R,d>0.?line(d,v[95]>0.?v[95]:8.,v[0],.25):1.):m<1.5?K:m<2.5?G:m<3.5?W:R;}}c=vec4(k,A);`);
 var drawC = /* @__PURE__ */ GPU(`vec3 g=v[6]<1.?W:K,k=g;float d=dist(X-vec2(v[3],v[4]),v[5]);if(d>v[1]&&d<v[2])k=mix(g,R,line(d,v[8],v[0],.25*clamp((v[2]-d)/30.+.35,0.,1.)));if(v[7]>.5)k=mix(k,v[7]<1.5?W:v[7]<2.5?R:K,clamp(.5-d*D,0.,1.));c=vec4(k,1);if(v[6]<1.)c=d>v[1]&&d<v[2]?vec4(R,line(d,v[8],v[0],.25*clamp((v[2]-d)/30.+.35,0.,1.))):vec4(0);`);
-var drawNav = /* @__PURE__ */ GPU(`vec2 at=vec2(v[1],v[2]);float d=dist(X-at,.3),p=7.;bool row=X.x>=v[3]&&X.y>=v[4];vec3 k=K;
-if(row){float m=max(v[5],v[6]);if(d<m){float u=(d-m)/p,dc=(floor(u)+.5)*p+m,w=.25;w=mix(.09,.4,v[8]*exp(-pow((d-v[7])/62.,2.)));k=mix(K,dc<v[5]?R:M,line(d-m,p,0.,w));}}
-for(int i=0;i<4;i++){vec4 b=vec4(v[16+i*4],v[17+i*4],v[18+i*4],v[19+i*4]);if(in4(X,b)){float s=v[36+i],q=v[32+i];k=X.x<b.x+b.z*s?W:K;if(X.y>b.y+b.w-3.&&abs(X.x-b.x-b.z*.5)<b.z*.5*q)k=s>.5?R:W;}}
-float e=dist(X-at,.15);if(abs(X.x-at.x)<30.&&abs(X.y-at.y)<20.){if(v[14]>0.&&e>0.&&e<v[14]*14.)k=mix(k,R,line(e,5.,v[14]*2.,.25)*(1.-v[14]));k=mix(k,mix(W,R,v[15]),clamp(.5-e*D,0.,1.));}
-c=vec4(k,1);`);
+// Changed for this site: only the lines, the open page and the logo are painted, the rest is clear, so the bar can be glass.
+// v 13: 1 draws in ink instead of white, for light glass (class "n-light").
+var drawNav = /* @__PURE__ */ GPU(`vec2 at=vec2(v[1],v[2]);float d=dist(X-at,.3),p=7.,a=0.;bool row=X.x>=v[3]&&X.y>=v[4];vec3 I=v[13]>.5?K:W,k=I;
+if(row){float m=max(v[5],v[6]);if(d<m){float u=(d-m)/p,dc=(floor(u)+.5)*p+m,w=.25;w=mix(.09,.4,v[8]*exp(-pow((d-v[7])/62.,2.)));bool on=dc<v[5];k=on?R:I;a=line(d-m,p,0.,w)*(on?1.:.3);}}
+for(int i=0;i<4;i++){vec4 b=vec4(v[16+i*4],v[17+i*4],v[18+i*4],v[19+i*4]);if(in4(X,b)){float s=v[36+i],q=v[32+i];k=I;a=X.x<b.x+b.z*s?1.:0.;if(X.y>b.y+b.w-3.&&abs(X.x-b.x-b.z*.5)<b.z*.5*q){k=s>.5?R:I;a=1.;}}}
+float e=dist(X-at,.15);if(abs(X.x-at.x)<30.&&abs(X.y-at.y)<20.){if(v[14]>0.&&e>0.&&e<v[14]*14.){k=R;a=line(e,5.,v[14]*2.,.25)*(1.-v[14]);}float f=clamp(.5-e*D,0.,1.);if(f>0.){k=mix(I,R,v[15]);a=max(a,f);}}
+c=vec4(k,a);`);
 var drawQ = /* @__PURE__ */ GPU(`float q=v[1];vec3 k=W;float n=0.;vec2 sg=vec2(size.x-28.,v[5]);
 float d=dist(X-sg,.35);bool on=q>0.&&d<q*(size.x+40.);if(on){k=mix(K,R,line(d,7.4,v[2],.25));if(X.x<v[3]+24.&&X.x>8.&&abs(X.y-v[5])<v[6])k=K;}else if(X.y>size.y-2.)k=K;if(max(abs(X.x-sg.x),abs(X.y-sg.y))<20.)k=on?K:W;n=on?1.:0.;
 vec2 t=abs(X-sg);vec3 ic=n>.5?W:v[4]>.5?R:K;if(t.x<8.&&t.y<1.5)k=ic;if(t.y<8.*(1.-q)&&t.x<1.5)k=ic;c=vec4(k,1);`);
@@ -2312,7 +2314,7 @@ var SiteNav = {
   attrs: (o) => ({ "aria-label": o.label || "Main" }),
   html: (o) => `${cvh}<a href="${href(o.home || "/")}" class="n-lg" aria-label="${x(o.name || "Nihilum")}, home"><i></i><b>${x(o.name || "Nihilum")}</b></a><div class="n-lk">${(o.links || []).slice(0, 4).map((l) => link(l)).join("")}</div>`,
   boot(e, o) {
-    const cv = e.firstChild, HOME = 4, A = all(e, ".n-lk a"), N = A.length, lg = e.querySelector(".n-lg"), word = lg.lastChild;
+    const light = e.classList.contains("n-light") ? 1 : 0, cv = e.firstChild, HOME = 4, A = all(e, ".n-lk a"), N = A.length, lg = e.querySelector(".n-lg"), word = lg.lastChild;
     A[HOME] = lg;
     const n0 = () => ({ x: 0, v: 0 }), red = n0(), grey = n0(), sw = n0(), hf = [0, 0, 0, 0], sf = [0, 0, 0, 0], find = (u) => {
       const k = A.findIndex((a) => a && a.getAttribute("href") === u);
@@ -2346,8 +2348,8 @@ var SiteNav = {
     const draw = () => {
       const P2 = B3.flatMap((b) => [b.x + 8, b.y + b.h / 2 - 15, b.w - 16, 30]);
       while (P2.length < 16) P2.push(0);
-      drawNav(cv, w0, H, [5, g[0], g[1], x0, y0, red.x, grey.x, sw.x, amp, 0, 0, 0, 0, 0, ring, lit, ...P2, ...hf, ...sf]);
-      for (let k = 0; k < N; k++) A[k].style.color = sf[k] > 0.5 ? "#0B0A0B" : "";
+      drawNav(cv, w0, H, [5, g[0], g[1], x0, y0, red.x, grey.x, sw.x, amp, 0, 0, 0, 0, light, ring, lit, ...P2, ...hf, ...sf]);
+      for (let k = 0; k < N; k++) A[k].style.color = sf[k] > 0.5 ? (light ? "#fff" : "#0B0A0B") : "";
     };
     const go = motor((dt) => {
       let k = 0;

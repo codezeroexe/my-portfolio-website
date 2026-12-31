@@ -26,7 +26,7 @@ export function Card(props: N.CardProps) {
 export function SiteNav() {
   const path = usePathname();
   const current = PAGES.find((p) => path.startsWith(p.href))?.href ?? "/";
-  return <N.SiteNav className="site-nav" name={NAME} links={links} current={current} onNavigate={useGo()} />;
+  return <N.SiteNav className="site-nav n-light" name={NAME} links={links} current={current} onNavigate={useGo()} />;
 }
 
 export function SiteFooter() {
