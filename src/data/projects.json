@@ -1,0 +1,113 @@
+[
+  {
+    "slug": "ultron",
+    "name": "Ultron",
+    "line": "Talk to your Mac, and it sends out units to do the work.",
+    "about": "Press a key and an orb appears. Talk to it, and it usually answers out loud in about a second. Listening, thinking and the voice all run on the Mac, with no internet. Bigger jobs go to separate Claude workers that report back when they are done. Anything that changes, sends or deletes something waits for your yes.",
+    "points": [
+      {
+        "name": "Talk to it",
+        "line": "Press a key and speak. Listening, thinking and the voice all run on the Mac, with no internet needed."
+      },
+      {
+        "name": "It sends a unit",
+        "line": "For real work a separate Claude worker goes off, does the job in the background and reports back."
+      },
+      {
+        "name": "It asks first",
+        "line": "Every step passes a gate called Strings. Looking is free. Changing, sending or deleting needs your yes."
+      }
+    ],
+    "tools": [
+      "Swift",
+      "Python",
+      "MLX",
+      "Claude Code"
+    ],
+    "year": "2026",
+    "code": "https://github.com/codezeroexe/ultron"
+  },
+  {
+    "slug": "dithergrain",
+    "name": "Dithergrain",
+    "line": "Living art in every new browser tab.",
+    "about": "It replaces the browser’s new tab page with a living picture. There are 19 to choose from, each drawn live in characters on the graphics chip. On top sit a clock, a search you can type into from anywhere, bookmarks and widgets for weather, tasks and focus. It has its own design system.",
+    "points": [
+      {
+        "name": "Every tab arrives",
+        "line": "Each of the 19 backgrounds builds itself when a tab opens, then the clock, search and widgets dither in."
+      },
+      {
+        "name": "Type from anywhere",
+        "line": "Start typing to search, or use shortcuts such as !yt and !gh. Bookmarks sit below."
+      },
+      {
+        "name": "Drawn off to the side",
+        "line": "A worker draws the background on the graphics chip, so the page itself stays free."
+      }
+    ],
+    "tools": [
+      "JavaScript",
+      "WebGL",
+      "Browser extension"
+    ],
+    "year": "2026",
+    "code": "https://github.com/codezeroexe/dithergrain"
+  },
+  {
+    "slug": "interlude",
+    "name": "Interlude",
+    "line": "A calm, glanceable display for an idle Mac.",
+    "about": "When a Mac sits idle, Interlude turns it into a display you can read from across the room. Eight glass widgets cover the time, weather, calendar, reminders and music, and you place and size them yourself. Music and night each get their own layout. Move the mouse and your Mac is back.",
+    "points": [
+      {
+        "name": "Leave your Mac",
+        "line": "After a few idle minutes the aerials start. Move the mouse and you are back."
+      },
+      {
+        "name": "Glance at it",
+        "line": "Eight glass widgets show the time, weather, your day and what is playing, readable from across the room."
+      },
+      {
+        "name": "Barely there",
+        "line": "It lives in the menu bar and redraws only when what it shows changes."
+      }
+    ],
+    "tools": [
+      "Swift",
+      "SwiftUI",
+      "macOS",
+      "Menu bar app"
+    ],
+    "year": "2026",
+    "code": "https://github.com/codezeroexe/interlude"
+  },
+  {
+    "slug": "ostra",
+    "name": "Ostra",
+    "line": "Double-entry accounting that stays on your computer.",
+    "about": "A full double-entry accounting app for one person’s money. Every entry has to balance, cancelled entries stay on record, and a closed year is locked. The ledger, trial balance and other reports export to Excel and PDF, and the books are backed up daily. The books never leave the computer.",
+    "points": [
+      {
+        "name": "Real books",
+        "line": "Every entry balances. A cancelled entry is kept, and a closed year is locked."
+      },
+      {
+        "name": "Reports that leave",
+        "line": "Trial balance, ledger, income and expenditure, each exported to Excel or PDF."
+      },
+      {
+        "name": "Yours alone",
+        "line": "The books, the backups and an optional PIN lock all live on the computer."
+      }
+    ],
+    "tools": [
+      "C#",
+      ".NET",
+      "Avalonia",
+      "SQLite"
+    ],
+    "year": "2026",
+    "code": "https://github.com/codezeroexe/ostra"
+  }
+]

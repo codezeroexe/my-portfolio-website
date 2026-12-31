@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Placeholder } from "@/components/placeholder";
-import { PROJECTS } from "@/lib/site";
+import { PROJECTS } from "@/lib/projects";
 
 export function ProjectList() {
   return (
@@ -11,7 +11,6 @@ export function ProjectList() {
           <h2>
             <Link href={`/work/${p.slug}`}>{p.name}</Link>
           </h2>
-          <p>{p.kind}</p>
           <p>{p.line}</p>
         </li>
       ))}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactLine } from "@/components/contact-line";
 import { Placeholder } from "@/components/placeholder";
-import { INTRO, SKILLS } from "@/lib/site";
+import { INTRO, MAKER, SKILLS } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -10,13 +10,37 @@ export default function About() {
     <>
       <section>
         <h1>About</h1>
-        <p>{INTRO}</p>
+      </section>
+
+      <section className="grid pairs">
+        <div>
+          <h2>The brand</h2>
+          <p>{INTRO}</p>
+          <p>It works with startups, agencies, small businesses and individuals.</p>
+        </div>
+        <Placeholder>Picture</Placeholder>
+      </section>
+
+      <section className="grid pairs">
+        <div>
+          <h2>The man behind the brand</h2>
+          <h3>{MAKER.name}</h3>
+          {MAKER.words.map((w) => (
+            <p key={w}>{w}</p>
+          ))}
+        </div>
         <Placeholder>Picture</Placeholder>
       </section>
 
       <section>
-        <h2>Who is behind it</h2>
-        <p>[A short paragraph]</p>
+        <dl className="grid">
+          {MAKER.facts.map(([name, fact]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{fact}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section>
@@ -26,31 +50,12 @@ export default function About() {
             <li key={s.name}>
               <h3>{s.name}</h3>
               <ul>
-                {s.items.map((item, i) => (
-                  <li key={i}>{item}</li>
+                {s.tools.map((t) => (
+                  <li key={t}>{t}</li>
                 ))}
               </ul>
             </li>
           ))}
-        </ul>
-      </section>
-
-      <section>
-        <h2>Background</h2>
-        <ul>
-          <li>[Year, role or project]</li>
-          <li>[Year, role or project]</li>
-          <li>[Year, role or project]</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>Who it is for</h2>
-        <ul>
-          <li>Startups</li>
-          <li>Agencies</li>
-          <li>Small businesses</li>
-          <li>Individuals</li>
         </ul>
       </section>
 

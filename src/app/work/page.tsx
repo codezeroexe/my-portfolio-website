@@ -9,7 +9,6 @@ export default function Work() {
     <>
       <section>
         <h1>Work</h1>
-        <p>[One sentence on the work]</p>
       </section>
       <section>
         <ProjectList />

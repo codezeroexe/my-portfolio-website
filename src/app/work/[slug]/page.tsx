@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Placeholder } from "@/components/placeholder";
-import { PROJECTS } from "@/lib/site";
+import { PROJECTS } from "@/lib/projects";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -11,7 +11,8 @@ export const generateStaticParams = () => PROJECTS.map(({ slug }) => ({ slug }))
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: PROJECTS.find((p) => p.slug === slug)?.name };
+  const project = PROJECTS.find((p) => p.slug === slug);
+  return { title: project?.name, description: project?.line };
 }
 
 export default async function Project({ params }: Props) {
@@ -26,57 +27,46 @@ export default async function Project({ params }: Props) {
       <section>
         <h1>{project.name}</h1>
         <p>{project.line}</p>
-        <Placeholder>Main picture or film</Placeholder>
+        <Placeholder>Picture</Placeholder>
+      </section>
+
+      <section>
+        <p>{project.about}</p>
+      </section>
+
+      <section>
+        <ul className="grid">
+          {project.points.map((p) => (
+            <li key={p.name}>
+              <h2>{p.name}</h2>
+              <p>{p.line}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section>
         <dl className="grid">
           <div>
-            <dt>Client</dt>
-            <dd>[Client]</dd>
-          </div>
-          <div>
-            <dt>Kind</dt>
-            <dd>{project.kind}</dd>
-          </div>
-          <div>
             <dt>Made with</dt>
-            <dd>[Tools]</dd>
+            <dd>{project.tools.join(", ")}</dd>
           </div>
           <div>
-            <dt>Year</dt>
-            <dd>[Year]</dd>
+            <dt>Last updated</dt>
+            <dd>{project.year}</dd>
           </div>
           <div>
-            <dt>Link</dt>
-            <dd>[Address]</dd>
+            <dt>Code</dt>
+            <dd>
+              <a href={project.code}>GitHub</a>
+            </dd>
           </div>
         </dl>
       </section>
 
       <section>
-        <h2>The problem</h2>
-        <p>[A short paragraph]</p>
-      </section>
-
-      <section>
-        <h2>What was built</h2>
-        <p>[A short paragraph]</p>
-        <div className="grid pairs">
-          <Placeholder>Picture</Placeholder>
-          <Placeholder>Picture</Placeholder>
-        </div>
-      </section>
-
-      <section>
-        <h2>The result</h2>
-        <p>[A short paragraph]</p>
-      </section>
-
-      <section>
-        <h2>Next project</h2>
         <p>
-          <Link href={`/work/${next.slug}`}>{next.name}</Link>
+          Next: <Link href={`/work/${next.slug}`}>{next.name}</Link>
         </p>
       </section>
     </>

@@ -13,29 +13,51 @@ export const REEL = "";
 
 export const PAGES = [
   { href: "/work", name: "Work" },
-  { href: "/services", name: "Services" },
+  { href: "/approach", name: "Approach" },
   { href: "/about", name: "About" },
   { href: "/contact", name: "Contact" },
 ];
 
-export const SERVICES = [
-  { id: "websites", name: "Websites", line: "[One sentence on websites]" },
-  { id: "apps", name: "Apps", line: "[One sentence on apps]" },
-  { id: "ai", name: "AI", line: "[One sentence on AI]" },
+/** What Nihilum makes. `proof` lists the projects that show it, by slug. */
+export const MAKES = [
+  {
+    id: "websites",
+    name: "Websites",
+    line: "How a site looks, reads and moves, on a phone as much as on a desktop.",
+    proof: [],
+  },
+  {
+    id: "apps",
+    name: "Apps",
+    line: "The whole product, from the interface to the data behind it.",
+    proof: ["ultron", "dithergrain", "interlude", "ostra"],
+  },
+  {
+    id: "ai",
+    name: "AI",
+    line: "Software that listens, reads, decides and does the work.",
+    proof: ["ultron"],
+  },
 ];
 
-export const PROJECTS = [
-  { slug: "project-one", name: "[Project one]", kind: "[Website, app or AI]", line: "[What it is, in one sentence]" },
-  { slug: "project-two", name: "[Project two]", kind: "[Website, app or AI]", line: "[What it is, in one sentence]" },
-  { slug: "project-three", name: "[Project three]", kind: "[Website, app or AI]", line: "[What it is, in one sentence]" },
-  { slug: "project-four", name: "[Project four]", kind: "[Website, app or AI]", line: "[What it is, in one sentence]" },
-];
-
-export const STEPS = [
-  { name: "[First step]", line: "[What happens]" },
-  { name: "[Second step]", line: "[What happens]" },
-  { name: "[Third step]", line: "[What happens]" },
-  { name: "[Fourth step]", line: "[What happens]" },
+/** How things are done. Draft sentences. */
+export const PRINCIPLES = [
+  {
+    name: "The structure comes first",
+    line: "The model, the data and the parts that have to keep working.",
+  },
+  {
+    name: "Then outward, to the last pixel",
+    line: "The surface is drawn on top of something that already works.",
+  },
+  {
+    name: "Quick, quiet and clear",
+    line: "Nobody using it should have to think about how it was made.",
+  },
+  {
+    name: "Finished means nothing left to remove",
+    line: "What does not earn its place goes, even when it took a week to make.",
+  },
 ];
 
 /** The ethos: the three values, each with its own part of the front page. Draft sentences. */
@@ -45,16 +67,29 @@ export const VALUES = [
   { name: "Independence", line: "One mind does all of it. Nothing is handed over, so nothing gets lost." },
 ];
 
-export const SKILLS = [
-  { name: "Design", items: ["[Skill]", "[Skill]", "[Skill]"] },
-  { name: "Code", items: ["[Skill]", "[Skill]", "[Skill]"] },
-  { name: "AI", items: ["[Skill]", "[Skill]", "[Skill]"] },
-];
+/** The person behind the brand. Carried over from the portfolio; the only place that says "I". */
+export const MAKER = {
+  name: "Hari",
+  words: [
+    "I care about what people see, and about everything they don’t. A screen can look finished while the thing behind it is fragile, so I start with the structure: the model, the data, and the parts that have to keep working.",
+    "From there I work outward, to the last pixel. Good software is quick, quiet and clear, and nobody using it should have to think about how it was made.",
+  ],
+  facts: [
+    ["From", "Kerala"],
+    ["Based in", "Pune"],
+    ["Studying", "AI and cybersecurity at Symbiosis"],
+    ["Open to", "Freelance work and roles"],
+  ],
+};
 
-export const QUESTIONS = [
-  { q: "[Question one]", a: "[Answer]" },
-  { q: "[Question two]", a: "[Answer]" },
-  { q: "[Question three]", a: "[Answer]" },
+export const SKILLS = [
+  { name: "AI", tools: ["Python", "TensorFlow", "scikit-learn", "MLX", "Claude Code"] },
+  { name: "Front end", tools: ["TypeScript", "JavaScript", "React", "Next.js", "Tailwind", "Three.js", "WebGL"] },
+  { name: "Apps", tools: ["Swift", "SwiftUI", "Kotlin", "Flutter", "Dart", "Electron", "Tauri"] },
+  {
+    name: "Back end",
+    tools: ["Rust", "Python", "Java", "C#", "Node.js", "Express", "FastAPI", "Flask", "SQLite"],
+  },
 ];
 
 export const EMAIL = "[Email address]";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { EMAIL, SERVICES } from "@/lib/site";
+import { EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Contact" };
 
@@ -13,7 +13,7 @@ export default function Contact() {
       </section>
 
       <section>
-        <h2>Start a project</h2>
+        <h2>Write a message</h2>
         {/* Not connected yet: the button stays off until messages have somewhere to go. */}
         <form>
           <label>
@@ -25,11 +25,10 @@ export default function Contact() {
             <input name="email" type="email" autoComplete="email" required />
           </label>
           <label>
-            What do you need?
+            What is it about?
             <select name="kind">
-              {SERVICES.map((s) => (
-                <option key={s.id}>{s.name}</option>
-              ))}
+              <option>A project</option>
+              <option>A role</option>
               <option>Something else</option>
             </select>
           </label>

@@ -6,7 +6,7 @@ export function ContactLine() {
     <section>
       <h2>[Closing line]</h2>
       <p>
-        <Link href="/contact">Start a project</Link>
+        <Link href="/contact">Get in touch</Link>
       </p>
     </section>
   );

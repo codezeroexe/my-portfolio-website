@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Placeholder } from "@/components/placeholder";
-import { INTRO, LINE, REEL, SERVICES, VALUES } from "@/lib/site";
+import { INTRO, LINE, MAKES, REEL, VALUES } from "@/lib/site";
 
 /** The front page says what Nihilum believes. The work has its own page. */
 export default function Home() {
@@ -33,10 +33,10 @@ export default function Home() {
       <section>
         <h2>What Nihilum makes</h2>
         <ul className="grid">
-          {SERVICES.map((s) => (
+          {MAKES.map((s) => (
             <li key={s.id}>
               <h3>
-                <Link href={`/services#${s.id}`}>{s.name}</Link>
+                <Link href={`/approach#${s.id}`}>{s.name}</Link>
               </h3>
               <p>{s.line}</p>
             </li>
@@ -51,7 +51,7 @@ export default function Home() {
             <Link href="/work">See the work</Link>
           </li>
           <li>
-            <Link href="/contact">Start a project</Link>
+            <Link href="/contact">Get in touch</Link>
           </li>
         </ul>
       </section>
