@@ -775,14 +775,14 @@ vec2 t=abs(X-sg);vec3 ic=n>.5?W:v[4]>.5?R:K;if(t.x<8.&&t.y<1.5)k=ic;if(t.y<8.*(1
 var drawU = /* @__PURE__ */ GPU(`float C=12.;vec2 g=floor(X/C),mid=(g+.5)*C,O=vec2(size.x*.5,size.y*.42);float n=h(g),d=dist(X-O,.5),e=dist(mid-O,.5);float far=size.x*.62;vec3 k=K;
 {float r=v[1]>0.?(1.-v[1])*far:v[2]*70.;if(d<r)k=mix(K,R,line(d,9.,v[0],.25));if(v[1]>0.){float a=e-r-n*46.+v[1]*90.;if(a>0.)k=a<16.&&v[6]<.5?R:W;}}
 float m=clamp(.5-d*D,0.,1.);k=mix(k,mix(W,K,smoothstep(.35,.7,v[1])),m);c=vec4(k,1);`);
-// Changed for this site: v 9-12 switch the colours, black and red to white and blue. 9: how far the switch has come,
-// 10: which set lies under it (0 red, 1 blue), 11-12: where it started.
+// Changed for this site: v 9-12 switch the colours, black and red to white and blue. 9: how far the switch has come from the logo,
+// 10: which set lies under it (0 red, 1 blue), 11: 1 keeps the black ground, so only the ripple and the word switch.
 var drawJ = /* @__PURE__ */ GPU(`vec2 O=vec2(v[2],v[3]);float d=dist(X-O,v[4]),l=d>0.?line(d,12.,v[1],.25):0.;bool on=d<v[0];
-float n=v[10];if(v[9]>0.){float y=dist(X-vec2(v[11],v[12]),.4)+24.-v[9];float q=max(clamp(.5-y*D,0.,1.),y>0.&&y<96.?line(y,12.,0.,.44*(1.-y/96.)*min(1.,v[9]/96.)):0.);n=mix(n,1.-n,q);}
-vec3 g=mix(K,vec3(.925,.918,.922),n),r=mix(R,vec3(.122,.361,.588),n),w=mix(W,K,n);
-if(v[5]<.5){vec3 k=g;if(on&&d>0.)k=mix(g,r,l);k=mix(k,w,clamp(.5-d*D,0.,1.));if(v[7]>.5?X.y>v[6]:X.x<v[6]||X.y>v[8])k=g;c=vec4(k,1);}
+float n=v[10];if(v[9]>0.){float y=d+24.-v[9];float q=max(clamp(.5-y*D,0.,1.),y>0.&&y<96.?line(y,12.,0.,.44*(1.-y/96.)*min(1.,v[9]/96.)):0.);n=mix(n,1.-n,q);}
+vec3 g=mix(K,vec3(.925,.918,.922),n),r=mix(R,vec3(.122,.361,.588),n),w=mix(W,K,n);bool B=v[11]>.5;if(B&&v[5]>.5){w=W;r=mix(R,vec3(.15,.42,.68),n);}
+if(v[5]<.5){vec3 k=g;if(on&&d>0.)k=mix(g,r,l);k=mix(k,w,clamp(.5-d*D,0.,1.));if(v[7]>.5?X.y>v[6]:X.x<v[6]||X.y>v[8])k=B?K:g;c=vec4(k,1);}
 else{vec2 z=gl_FragCoord.xy;vec2 q=X+(vec2(h(z),h(z+31.7))-.5)*34.;float e=dist(q-O,v[4]),t=.5+.5*sin(e*.016-v[1]*.55+sin(q.x*.007+v[1]*.21)*1.7+q.y*.008);
-vec3 f=t<.5?mix(r*.42,r,t*2.):mix(r,mix(vec3(1,.93,.9),vec3(.561,.722,.871),n),pow(t*2.-1.,1.4));f+=(h(z+7.1)-.5)*.09;
+vec3 f=t<.5?mix(r*.42,r,t*2.):mix(r,mix(vec3(1,.93,.9),B?vec3(.88,.94,1):vec3(.561,.722,.871),n),pow(t*2.-1.,1.4));f+=(h(z+7.1)-.5)*.09;
 float u=smoothstep(.12,.78,X.x/size.x),s=0.;if(v[5]>5.5){for(int i=0;i<6;i++){float a=h(z+float(i)*17.3)*6.2832,m=sqrt(h(z+float(i)*41.9))*u*u*30.;s+=line(dist(X+vec2(cos(a),sin(a))*m-O,v[4]),12.,v[1],.37);}s/=6.;}
 vec3 k=v[5]<4.5?mix(g,r,line(d,12.,v[1],.37)):v[5]<5.5?f:mix(mix(g,r,s),f,smoothstep(.35,1.,u));c=vec4(on?k:w,1);}`);
 var drawL = /* @__PURE__ */ GPU(`float d=dist(X-vec2(-60.,size.y*.5),.9),z=(X.x-v[1])/v[2],a=exp(-z*z);c=vec4(mix(K,mix(M,R,smoothstep(.12,.5,a)),line(d,7.,v[0],mix(.07,.36,a))),1);`);
@@ -2728,12 +2728,15 @@ var SiteFooter = {
   html: (o) => `${cvh}<div class="n-fi"><p class="n-fs">${x(o.line || "Made from nothing.")}</p><nav class="n-fl" aria-label="${x(o.label || "Footer")}">${(o.groups || []).map((c) => "<div>" + c.map((l) => link(l)).join("") + "</div>").join("")}</nav><div class="n-nm" role="button" tabindex="0" aria-pressed="false" aria-label="${x(o.name || "Nihilum")}, switch the colours"></div></div>`,
   boot(e, o) {
     const cv = e.firstChild, nm = e.querySelector(".n-nm"), t2 = document.createElement("canvas"), word = o.name || "Nihilum";
-    let r = 0, v = 0, fl = 0.25, s = 0, turn = 0, set = 0, next = null, px = 0, py = 0, far = 0;
+    let r = 0, v = 0, fl = 0.25, s = 0, turn = 0, set = 0, next = false, far = 0;
+    /* for comparing: ?footer=whole also turns the ground white */
+    const whole = new URLSearchParams(location.search).get("footer") === "whole";
     let w = 0, h = 0, ny, nh, nx, nw, tryAgain = 0;
     off(() => cancelAnimationFrame(tryAgain));
+    const mid = () => w < 700 ? [w * 0.5, 100] : [w * 0.73, (ny - 24) * 0.5], sc = () => w < 700 ? 0.55 : 0.85;
     const draw = () => {
       if (!w) return;
-      const ph = w < 700, Q2 = [r * (w + 300), fl, ph ? w * 0.5 : w * 0.73, ph ? 100 : (ny - 24) * 0.5, ph ? 0.55 : 0.85], P2 = [turn ? far * ease(turn) : 0, set, px, py];
+      const ph = w < 700, [px, py] = mid(), Q2 = [r * (w + 300), fl, px, py, sc()], P2 = [turn ? far * ease(turn) : 0, set, whole ? 0 : 1];
       if (drawJ(cv, w, h, [...Q2, 0, ph ? 200 : w * 0.46, ph ? 1 : 0, ny - 24, ...P2]) === 0) {
         cancelAnimationFrame(tryAgain);
         tryAgain = requestAnimationFrame(draw);
@@ -2764,28 +2767,26 @@ var SiteFooter = {
       if (c) g.drawImage(t2, 0, 0);
     };
     /* the words on the ground change as the front passes them */
-    const words = all(e, "a, .n-fs"), dye = () => words.forEach((a) => {
-      let y = a.offsetTop + a.offsetHeight / 2, q = turn && dm(a.offsetLeft + 30 - px, y - py, 0.4) - 24 < far * ease(turn) ? 1 - set : set;
+    const words = all(e, "a, .n-fs"), dye = () => whole && words.forEach((a) => {
+      let y = a.offsetTop + a.offsetHeight / 2, [px, py] = mid(), q = turn && dm(a.offsetLeft + 30 - px, y - py, sc()) - 24 < far * ease(turn) ? 1 - set : set;
       a.classList.toggle("n-dark", q === 1);
     });
-    const press = (x2, y) => {
-      if (turn) return next = [x2, y];
-      px = x2;
-      py = y;
-      far = 24 + Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([a, b]) => dm(a - px, b - py, 0.4)));
+    const press = () => {
+      if (turn) return next = !next;
+      const [px, py] = mid();
+      far = 24 + Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([a, b]) => dm(a - px, b - py, sc())));
       turn = still ? 1 : 1e-3;
       s = 8;
       go();
     };
     e.addEventListener("click", (q) => {
-      if (q.target.closest("a")) return;
-      const b = e.getBoundingClientRect();
-      press(q.clientX - b.left, q.clientY - b.top);
+      if (q.target.closest("a, button, input, select, textarea, label, summary")) return;
+      press();
     });
     nm.onkeydown = (q) => {
       if (q.key !== "Enter" && q.key !== " ") return;
       q.preventDefault();
-      press(nx + nw / 2, ny + nh / 2);
+      press();
     };
     const go = motor((dt) => {
       const k = r !== v || turn > 0;
@@ -2797,7 +2798,10 @@ var SiteFooter = {
           set = 1 - set;
           at(nm, "aria-pressed", set === 1);
           dye();
-          if (next) press(...next, next = null);
+          if (next) {
+            next = false;
+            press();
+          }
         }
       }
       r = toward(r, v, 0.7, dt);
