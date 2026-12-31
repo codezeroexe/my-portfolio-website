@@ -1083,44 +1083,44 @@ main:has(.opening, .works, .making, .about-head) {
   }
 }
 
-/* about: the maker, drawn with the ripple from the phone's lens */
+/* about: one picture. The portrait stands in the middle, in front of the headline, with the company and the maker at its sides */
 .about-head {
+  --wide: min(71vw, 128svh);
+
   position: relative;
+  display: grid;
+  grid-template: auto 1fr / 25% 1fr 23%;
+  box-sizing: border-box;
   width: 100vw;
-  height: clamp(560px, 100svh, 66vw);
+  height: clamp(600px, 100svh, 60vw);
   margin: 0 calc(50% - 50vw);
+  padding: calc(var(--bar) + var(--bar-edge) + var(--space-24)) var(--edge) 0;
   overflow: hidden;
   background: var(--drafting-blue);
 }
 
 .about-head canvas {
   position: absolute;
-  inset: 0;
+  z-index: 1;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
+  pointer-events: none;
 }
 
 .about-head h1 {
-  position: relative;
-  max-width: 8.2em;
-  padding: calc(var(--bar) + var(--bar-edge) + var(--space-48)) 0 0 var(--edge);
-  font: 400 clamp(36px, min(6vw, 11vh), 132px) / 1.02 var(--font-nihilum);
+  grid-column: 1 / -1;
+  font: 400 calc((100vw - 2 * var(--edge)) * 0.0484) / 1.1 var(--font-nihilum); /* one line, as wide as the page */
+  white-space: nowrap;
 }
 
-.about-hint {
-  position: absolute;
-  bottom: var(--space-48);
-  left: var(--edge);
-  font-size: clamp(16px, 1.4vw, 27px);
-}
-
-/* the place of the picture; the canvas draws it there. It runs out below and a little to the right. */
+/* the place of the picture; the canvas draws it there, and it runs out below */
 .about-head button {
-  --wide: min(74vw, 141svh);
-
   position: absolute;
-  right: -7vw;
-  bottom: calc(var(--wide) * -0.235);
+  z-index: 1;
+  bottom: calc(var(--wide) * -0.2);
+  left: calc(50% - var(--wide) * 0.5);
   width: var(--wide);
   aspect-ratio: 1800 / 1524;
   padding: 0;
@@ -1138,165 +1138,339 @@ main:has(.opening, .works, .making, .about-head) {
   width: 100%;
 }
 
-/* the two halves: the company, and the maker one step lower */
-.both {
-  display: grid;
-  grid-template-columns: 54fr 46fr;
-  align-items: start;
-  width: 100vw;
-  margin: 0 calc(50% - 50vw);
+.about-hint {
+  position: absolute;
+  z-index: 2;
+  bottom: var(--space-24);
+  left: 50%;
+  padding: var(--space-8) var(--space-16);
+  color: var(--ink);
+  background: var(--white);
+  font: 500 clamp(13px, 0.9vw, 17px) / 1.4 "Geist Mono", ui-monospace, monospace;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
-.both section {
+.company,
+.maker {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: var(--space-32);
-  box-sizing: border-box;
-  min-height: 56vw;
-  margin: 0;
-  padding: var(--space-64) var(--edge) var(--space-48);
-  font-size: clamp(17px, 1.45vw, 28px);
-}
-
-.both .large {
-  font-size: clamp(32px, 4.3vw, 92px);
-}
-
-.both p {
-  max-width: 31em;
-}
-
-.company {
-  color: var(--white);
-  background: var(--ink);
+  gap: clamp(12px, 1.1vw, 24px);
+  align-self: start;
+  margin-top: clamp(16px, 2vw, 40px);
+  font-size: clamp(14px, min(1.24vw, 2.3svh), 25px);
+  line-height: 1.45;
 }
 
 .maker {
-  background: var(--white);
+  grid-column: 3;
 }
 
-.both .maker {
-  margin-top: 9vw;
+:is(.company, .maker) h2 {
+  font: 400 clamp(22px, 1.9vw, 38px) / 1.15 var(--font-nihilum);
 }
 
-.both dl {
+:is(.company, .maker) dl {
   display: grid;
-  gap: var(--space-24) var(--space-32);
-  margin: auto 0 0;
+  gap: clamp(8px, 0.9vw, 20px) var(--space-24);
+  margin: 0;
 }
 
-.both dt {
-  font: 500 clamp(13px, 1vw, 18px) / 1.4 "Geist Mono", ui-monospace, monospace;
+:is(.company, .maker) dt {
+  font: 500 clamp(12px, 0.75vw, 15px) / 1.4 "Geist Mono", ui-monospace, monospace;
 }
 
-.both dd {
+:is(.company, .maker) dd {
   margin: 0;
 }
 
 .company dl {
   grid-template-columns: repeat(3, auto);
-  justify-content: space-between;
+  justify-content: start;
 }
 
-.company dl div {
+.company dl div,
+.maker dl div {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-8);
 }
 
-.company dd {
-  font: 400 clamp(72px, 13vw, 300px) / 0.9 var(--font-nihilum);
+.company dd,
+.maker dd {
+  font: 400 clamp(48px, min(4.9vw, 10svh), 100px) / 0.9 var(--font-nihilum);
 }
 
-.company dl div:first-child dd {
-  color: var(--red);
-}
-
-.maker dl {
-  grid-template-columns: 1fr 1fr;
-}
-
-.maker dl div {
-  padding-top: var(--space-16);
-  border-top: 2px solid;
-}
-
-.skills {
-  width: 100vw;
-  box-sizing: border-box;
-  margin: var(--gap) calc(50% - 50vw);
-  padding: 0 var(--edge);
-}
-
-.skills dl {
-  margin: var(--space-64) 0 0;
-}
-
-.skills dl div {
-  display: grid;
-  grid-template-columns: 1fr 3fr;
-  gap: var(--space-32);
-  padding: var(--space-24) 0 var(--space-32);
-  border-top: 2px solid;
-}
-
-.skills dt {
-  font: 400 clamp(20px, 2vw, 40px) / 1.3 var(--font-nihilum);
-}
-
-.skills dd {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.1em 1.1em;
-  margin: 0;
-  font-size: clamp(20px, 2.5vw, 52px);
-  line-height: 1.25;
-}
-
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
+  /* the picture first, then both halves on one dark ground */
   .about-head {
+    --wide: 148vw;
+
+    grid-template: auto 86vw auto / 1fr 1fr;
     height: auto;
-    padding-bottom: 84vw;
+    padding-inline: 0;
   }
 
   .about-head h1 {
-    padding-top: calc(var(--bar) + var(--bar-edge) + var(--space-32));
-  }
-
-  .about-hint {
-    position: relative;
-    bottom: 0;
-    left: 0;
-    padding: var(--space-16) var(--edge) var(--space-24);
+    padding: 0 var(--edge);
+    font-size: clamp(34px, 9.4vw, 96px);
+    line-height: 1.05;
+    white-space: normal;
   }
 
   .about-head button {
-    --wide: 128vw;
-
-    right: -18vw;
+    left: calc(50% - var(--wide) * 0.54);
   }
 
-  .both,
-  .skills dl div {
+  .about-head canvas,
+  .about-head button {
+    grid-row: 1 / 3;
+    grid-column: 1 / -1;
+  }
+
+  .about-hint {
+    grid-row: 1 / 3;
+    grid-column: 1 / -1;
+    bottom: var(--space-16);
+  }
+
+  .company,
+  .maker {
+    grid-row: 3;
+    align-self: stretch;
+    gap: var(--space-16);
+    margin: 0;
+    padding: var(--space-32) var(--edge);
+    color: var(--white);
+    background: var(--ink);
+    font-size: 17px;
+  }
+
+  .maker {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .company,
+  .maker {
+    grid-column: 1 / -1;
+  }
+
+  .maker {
+    grid-row: 4;
+    padding-top: var(--space-16);
+  }
+
+  .company dl {
+    justify-content: space-between;
+  }
+
+  .company dd,
+  .maker dd {
+    font-size: 72px;
+  }
+}
+
+/* three facts, each a tile with its own picture, joined to the portrait above */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100vw;
+  margin: 0 calc(50% - 50vw);
+  padding: 0;
+  list-style: none;
+}
+
+.facts li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  color: var(--white);
+  background: var(--ink);
+}
+
+.facts .study {
+  background: var(--deep-blue);
+}
+
+.facts .open {
+  color: var(--ink);
+  background: var(--red);
+}
+
+.facts .drawing {
+  height: 25vw;
+  min-height: 0;
+}
+
+.facts li > div {
+  display: grid;
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-32) var(--space-32);
+  font-size: clamp(15px, 1.1vw, 22px);
+}
+
+.facts li:first-child > div {
+  padding-left: var(--edge);
+}
+
+.facts h2 {
+  font: 400 clamp(22px, 2.1vw, 42px) / 1.15 var(--font-nihilum);
+}
+
+.facts a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* the whole tile is the link */
+.facts a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.facts li:has(a:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: -8px;
+}
+
+.facts a:focus-visible {
+  outline: none;
+}
+
+/* the skill tree */
+.skills {
+  display: grid;
+  gap: var(--space-16);
+  box-sizing: border-box;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) var(--gap);
+  padding: var(--gap) var(--edge) var(--space-64);
+  color: var(--white);
+  background: var(--ink);
+}
+
+.skills > p {
+  font-size: clamp(17px, 1.45vw, 28px);
+}
+
+.tree {
+  --tall: 0;
+
+  position: relative;
+  margin-top: var(--space-32);
+}
+
+.tree canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.root {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 15vw;
+  height: 9vw;
+  transform: translateY(-50%);
+}
+
+.tree ul {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 30vw 1fr;
+  align-items: center;
+  margin-left: 27vw;
+  padding: clamp(8px, 0.7vw, 16px) 0;
+}
+
+.branch {
+  justify-self: start;
+  padding: var(--space-8) 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: 400 clamp(20px, 2vw, 40px) / 1.2 var(--font-nihilum);
+  cursor: pointer;
+}
+
+.leaf {
+  display: flex;
+  gap: 1em;
+  align-items: baseline;
+  width: fit-content;
+  padding: 0.1em 0;
+  font-size: clamp(16px, 1.3vw, 27px);
+  line-height: 1.25;
+  cursor: default;
+  transition: opacity var(--time-normal), transform var(--time-normal);
+}
+
+.leaf small {
+  font: 500 clamp(12px, 0.8vw, 16px) / 1.4 "Geist Mono", ui-monospace, monospace;
+  opacity: 0.55;
+  transition: opacity var(--time-normal);
+}
+
+.tree[data-busy] :is(.leaf, .branch):not([data-lit]) {
+  opacity: 0.4;
+}
+
+.leaf[data-lit] {
+  transform: translateX(6px);
+}
+
+.leaf[data-lit] small {
+  opacity: 1;
+}
+
+@media (max-width: 900px) {
+  .facts {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .skills dl div {
-    gap: var(--space-8);
+  .facts .drawing {
+    height: 62vw;
   }
 
-  .both section {
-    gap: var(--space-24);
-    min-height: 0;
-    padding-block: var(--space-48);
+  .facts li > div {
+    padding-inline: var(--edge);
   }
 
-  .both .maker {
-    margin-top: 0;
+  .tree {
+    --tall: 1;
+
+    padding-top: 88px;
   }
 
-  .both dl {
-    margin-top: var(--space-24);
+  .root {
+    top: 0;
+    width: 84px;
+    height: 64px;
+    transform: none;
+  }
+
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    margin-left: 72px;
+  }
+
+  .leaf {
+    margin-left: 40px;
+    padding: 0.3em 0;
   }
 }
 
@@ -1369,103 +1543,75 @@ form .n-choice {
   cursor: pointer;
 }
 
-/* one row of equal tiles above the word: the pages, then the places to find us */
+/* the line and the links share the dark side; the ripple reaches down to the word */
 .n-foot .n-fi {
-  gap: 0;
   box-sizing: border-box;
-  min-height: calc(24vw + 440px);
+  min-height: calc(20vw + 340px);
   padding: var(--space-48) var(--edge) var(--space-32);
 }
 
 .n-foot .n-fl {
-  gap: 0;
-  margin: auto 0 var(--space-32);
-  border: 2px solid var(--white);
-  background: var(--ink);
+  flex-wrap: wrap;
+  gap: var(--space-16) var(--space-32);
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: calc(46vw - var(--edge) - var(--space-32));
+  margin: auto 0 0;
+}
+
+.n-foot .n-fl + .n-nm {
+  margin-top: var(--space-32);
 }
 
 .n-foot .n-fl div {
   display: flex;
-  flex: 1 1 60%;
+  gap: var(--space-24);
 }
 
 .n-foot .n-fl div + div {
-  flex-basis: 40%;
-  border-left: 2px solid var(--white);
-}
-
-.n-foot .n-nm {
-  margin-top: 0;
+  gap: var(--space-8);
 }
 
 .n-foot .n-fl a {
-  display: flex;
-  flex: 1 1 0;
-  align-items: flex-end;
-  box-sizing: border-box;
-  height: clamp(88px, 7.4vw, 150px);
-  padding: var(--space-16);
-  font: 500 clamp(14px, 1.05vw, 21px) / 1.2 "Geist Mono", ui-monospace, monospace;
-  transition: background-color var(--time-quick), color var(--time-quick);
-}
-
-.n-foot .n-fl a + a {
-  border-left: 2px solid var(--white);
-}
-
-.n-foot .n-fl a:hover,
-.n-foot .n-fl a:focus-visible {
-  color: var(--ink);
-  background: var(--white);
-  text-decoration: none;
+  font: 500 15px/36px "Geist Mono", ui-monospace, monospace;
 }
 
 .n-foot .n-fl a:has(svg) {
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  font-size: clamp(12px, 0.85vw, 17px);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  color: var(--ink);
+  background: var(--white);
+  transition: color var(--time-quick), background-color var(--time-quick);
+}
+
+.n-foot .n-fl a:has(svg):is(:hover, :focus-visible) {
+  color: var(--white);
+  background: var(--red);
 }
 
 .n-foot .n-fl svg {
-  width: clamp(24px, 2vw, 40px);
+  width: 20px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 700px) {
   .n-foot .n-fi {
     padding-top: 224px;
   }
 
   .n-foot .n-fl {
-    flex-direction: column;
-    margin-top: var(--space-32);
+    width: auto;
+    margin-top: var(--space-24);
   }
 
-  .n-foot .n-fl div:first-child {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+  .n-foot .n-fl div {
+    gap: var(--space-16);
   }
 
-  .n-foot .n-fl div:first-child a {
-    height: 72px;
-  }
-
-  .n-foot .n-fl div:first-child a:nth-child(odd) {
-    border-left: 0;
-  }
-
-  .n-foot .n-fl div:first-child a:nth-child(n + 3) {
-    border-top: 2px solid var(--white);
-  }
-
-  .n-foot .n-fl div + div {
-    border-top: 2px solid var(--white);
-    border-left: 0;
-  }
-
-  .n-foot .n-fl a:has(svg) {
-    padding: var(--space-16) 10px var(--space-8);
-    font-size: clamp(10.5px, 3vw, 13px);
+  .n-foot .n-fl a {
+    font-size: 14px;
   }
 }
 

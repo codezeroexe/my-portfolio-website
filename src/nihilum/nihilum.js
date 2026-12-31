@@ -2803,9 +2803,9 @@ var SiteFooter = {
   tag: () => "footer",
   cls: () => "n-foot",
   attrs: () => ({}),
-  html: (o) => `${cvh}<div class="n-fi"><p class="n-fs">${x(o.line || "Made from nothing.")}</p><nav class="n-fl" aria-label="${x(o.label || "Footer")}">${(o.groups || []).map((c) => "<div>" + c.map((l) => l.icon ? `<a href="${href(l.href)}"><svg viewBox="0 0 48 48" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="${x(l.icon)}"/></svg><span>${x(l.label)}</span></a>` : link(l)).join("") + "</div>").join("")}</nav><div class="n-nm" role="button" tabindex="0" aria-pressed="false" aria-label="${x(o.name || "Nihilum")}, switch the colours"></div></div>`,
+  html: (o) => `${cvh}<div class="n-fi"><p class="n-fs">${x(o.line || "Made from nothing.")}</p><nav class="n-fl" aria-label="${x(o.label || "Footer")}">${(o.groups || []).map((c) => "<div>" + c.map((l) => l.icon ? `<a href="${href(l.href)}" aria-label="${x(l.label)}" title="${x(l.label)}" target="_blank" rel="me noopener noreferrer"><svg viewBox="${x(l.box || "0 0 48 48")}" fill="currentColor" aria-hidden="true"><path d="${x(l.icon)}"/></svg></a>` : link(l)).join("") + "</div>").join("")}</nav><div class="n-nm" role="button" tabindex="0" aria-pressed="false" aria-label="${x(o.name || "Nihilum")}, switch the colours"></div></div>`,
   boot(e, o) {
-    const cv = e.firstChild, nm = e.querySelector(".n-nm"), bar = e.querySelector(".n-fl"), word = o.name || "Nihilum";
+    const cv = e.firstChild, nm = e.querySelector(".n-nm"), word = o.name || "Nihilum";
     let r = 0, v = 0, fl = 0.25, s = 0, set = 0, far = 0, turns = [];
     let w = 0, h = 0, D2 = 1, ry = 0, ny, nh, nx, nw, px, py, sc, tryAgain = 0;
     off(() => cancelAnimationFrame(tryAgain));
@@ -2887,7 +2887,7 @@ var SiteFooter = {
       w = A.w;
       h = A.h;
       ny = nm.offsetTop;
-      ry = bar.offsetTop; // the ripple ends where the links begin
+      ry = ny - 24;
       nh = nm.offsetHeight;
       nx = nm.offsetLeft;
       nw = nm.offsetWidth;

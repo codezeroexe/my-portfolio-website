@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from "react";
 import type { Drawing as Kind, Pointer } from "@/lib/drawing-kit";
+import { FACT_DRAWINGS } from "@/lib/about-drawings";
 import { VALUE_DRAWINGS } from "@/lib/drawings";
 import { OFFER_DRAWINGS } from "@/lib/offer-drawings";
 import { MORE_DRAWINGS, WORK_DRAWINGS } from "@/lib/work-drawings";
 
-const DRAWINGS = { ...VALUE_DRAWINGS, ...OFFER_DRAWINGS, ...WORK_DRAWINGS, ...MORE_DRAWINGS };
+const DRAWINGS = { ...VALUE_DRAWINGS, ...OFFER_DRAWINGS, ...WORK_DRAWINGS, ...MORE_DRAWINGS, ...FACT_DRAWINGS };
 
 /** One of the live drawings. It runs only while it is on screen and stands still for people who turned motion off. */
 export function Drawing({ name }: { name: keyof typeof DRAWINGS }) {
@@ -17,7 +18,7 @@ export function Drawing({ name }: { name: keyof typeof DRAWINGS }) {
     const g = canvas?.getContext("2d", { alpha: false });
     if (!canvas || !g) return;
     const { make, still }: Kind = DRAWINGS[name];
-    const host = canvas.closest<HTMLElement>(".offer, .rest li") ?? canvas; // an offer or a card reacts as a whole
+    const host = canvas.closest<HTMLElement>(".offer, .rest li, .facts li") ?? canvas; // an offer or a card reacts as a whole
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const p: Pointer = { x: 0, y: 0, on: 0 };
     let inside = false;

@@ -12,7 +12,7 @@ const VERTEX = "#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.:
    wave: how far the change has come, was/now: 1 for the photo and 0 for the lines, before and behind the wave */
 const FRAGMENT = `#version 300 es
 precision highp float;uniform sampler2D M,I,L,P;uniform vec2 size;uniform vec4 box;uniform float D,p,S,flow,wave,was,now;uniform vec2 lens;out vec4 o;
-const vec3 INK=vec3(.043,.039,.043),RED=vec3(.898,.188,.122),BLUE=vec3(.561,.722,.871);
+const vec3 INK=vec3(.043,.039,.043),RED=vec3(.898,.188,.122);
 float dist(vec2 q){vec2 u=(q/S+142.)/284.,c=clamp(u,.004,.996);return (textureLod(M,c,0.).r+length(u-c)*284.)*S;}
 float line(float d,float w){float u=d/p-flow;return clamp((w-abs(u-floor(u)-.5))*p*D+.5,0.,1.);}
 void main(){vec2 X=vec2(gl_FragCoord.x,size.y*D-gl_FragCoord.y)/D,q=(X-box.xy)/box.zw;
@@ -22,13 +22,14 @@ float edge=wave>0.?exp(-pow((gone-p*3.)/(p*5.),2.)):0.;
 bool on=all(greaterThan(q,vec2(0)))&&all(lessThan(q,vec2(1)));
 vec4 me=on?texture(I,q):vec4(0);
 float far=exp(-max(d,0.)/(box.z*.42));
-vec3 k=mix(BLUE,mix(vec3(1),RED,edge),line(d,.06+.12*edge)*max(far*.9,edge*.8));
+float s=line(d,.06+.12*edge)*max(far*.9,edge*.8);
+vec4 k=vec4(mix(vec3(1),RED,edge)*s,s);
 if(me.a>0.){float lum=texture(L,q).r,w=mix(.47,.03,smoothstep(.1,.82,lum));
 float a=line(d,mix(w,.6,smoothstep(0.,.75,r)));
 vec3 c=mix(vec3(1),mix(mix(INK,RED,edge*.9),me.rgb/me.a,smoothstep(.12,.5,r)),a);
 float m=clamp(.5-d*D,0.,1.)*(1.-smoothstep(.1,.5,r));c=mix(c,RED,m);
-k=mix(k,c,me.a);}
-o=vec4(k,1);}`;
+k=mix(k,vec4(c,1),me.a);}
+o=k;}`;
 
 /** Distance to the mark's outline, negative inside, on a square of 284 units around its middle. */
 function field(n: number) {
@@ -76,7 +77,7 @@ const load = (src: string) =>
 
 /** Draws on `canvas`; `place` is the element the picture fills. Gives back null where the browser can't draw it. */
 export function portrait(canvas: HTMLCanvasElement, place: HTMLElement) {
-  const g = canvas.getContext("webgl2", { alpha: false, antialias: false });
+  const g = canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: false });
   if (!g) return null;
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const [cols, rows] = SPOTS;

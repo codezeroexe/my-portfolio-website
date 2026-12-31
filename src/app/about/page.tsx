@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Drawing } from "@/components/drawing";
 import { Portrait } from "@/components/portrait";
+import { PuneTime } from "@/components/pune-time";
+import { SkillTree } from "@/components/skill-tree";
 import { Start } from "@/components/start";
-import { COMPANY, MAKER, SKILLS } from "@/lib/site";
+import { COMPANY, FACTS, MAKER } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
@@ -10,14 +14,9 @@ export default function About() {
     <>
       <Portrait>
         <h1>There is someone behind nothing</h1>
-      </Portrait>
-
-      <div className="both">
-        <section className="company">
-          <h2 className="large">The company</h2>
-          {COMPANY.words.map((w) => (
-            <p key={w}>{w}</p>
-          ))}
+        <div className="company">
+          <h2>The company</h2>
+          <p>{COMPANY.line}</p>
           <dl>
             {COMPANY.numbers.map(([n, what]) => (
               <div key={what}>
@@ -26,37 +25,38 @@ export default function About() {
               </div>
             ))}
           </dl>
-        </section>
-        <section className="maker">
-          <h2 className="large">The maker</h2>
-          {MAKER.words.map((w) => (
-            <p key={w}>{w}</p>
-          ))}
+        </div>
+        <div className="maker">
+          <h2>The maker</h2>
+          <p>{MAKER.line}</p>
           <dl>
-            {MAKER.facts.map(([name, fact]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{fact}</dd>
-              </div>
-            ))}
+            <div>
+              <dt>Pune, right now</dt>
+              <dd>
+                <PuneTime />
+              </dd>
+            </div>
           </dl>
-        </section>
-      </div>
+        </div>
+      </Portrait>
+
+      <ul className="facts">
+        {FACTS.map((f) => (
+          <li key={f.id} className={f.id}>
+            <Drawing name={f.id} />
+            <div>
+              <p className="kind">{f.kind}</p>
+              <h2>{"href" in f ? <Link href={f.href}>{f.title}</Link> : f.title}</h2>
+              <p>{f.line}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
 
       <section className="skills">
         <h2 className="large">What fits in one mind</h2>
-        <dl>
-          {SKILLS.map((s) => (
-            <div key={s.name}>
-              <dt>{s.name}</dt>
-              <dd>
-                {s.tools.map((t) => (
-                  <span key={t}>{t}</span>
-                ))}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <p>Point at anything. The ones with a history will name names.</p>
+        <SkillTree />
       </section>
 
       <Start />
