@@ -73,7 +73,7 @@ main:has(.opening) {
   }
 }
 
-/* the menu: tinted frosted glass that floats over every page */
+/* the menu: frosted glass that floats over every page, dark on the film and light on the page */
 .site-nav.n-nav {
   position: fixed;
   z-index: 10;
@@ -82,12 +82,26 @@ main:has(.opening) {
   background: rgb(11 10 11 / 0.5);
   -webkit-backdrop-filter: blur(24px) saturate(1.8) brightness(0.8);
   backdrop-filter: blur(24px) saturate(1.8) brightness(0.8);
+  transition-property: background-color, backdrop-filter;
+  transition-duration: var(--time-normal);
+}
+
+/* room for the glow of the lines */
+.site-nav.n-nav canvas {
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  pointer-events: none;
+}
+
+.site-nav a {
+  transition: color var(--time-normal);
 }
 
 .site-nav.n-light {
   background: rgb(255 255 255 / 0.62);
-  -webkit-backdrop-filter: blur(24px) saturate(1.8);
-  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8) brightness(1);
+  backdrop-filter: blur(24px) saturate(1.8) brightness(1);
 }
 
 .site-nav.n-light a {
