@@ -8,8 +8,17 @@ export const INTRO =
 /** The address the site is served from. Set SITE_URL when the domain changes; nothing else needs editing. */
 export const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
 
-/** The show reel: a path in public/ or a full address. Empty shows the placeholder. */
-export const REEL = "";
+/** The show reel, temporary for now. The browser takes the first file it can use. */
+export const REEL = {
+  poster: "/reel/first.jpg",
+  /** the second to stand still on for people who turned motion off */
+  still: 19,
+  files: [
+    { src: "/reel/small.mp4", type: "video/mp4", media: "(max-width: 700px)" },
+    { src: "/reel/large.mp4", type: 'video/mp4; codecs="hvc1.1.6.L150.B0"' },
+    { src: "/reel/medium.mp4", type: "video/mp4" },
+  ],
+};
 
 export const PAGES = [
   { href: "/work", name: "Work" },

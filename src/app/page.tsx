@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Placeholder } from "@/components/placeholder";
-import { INTRO, LINE, MAKES, REEL, VALUES } from "@/lib/site";
+import { Reel } from "@/components/reel";
+import { INTRO, LINE, MAKES, VALUES } from "@/lib/site";
 
 /** The front page says what Nihilum believes. The work has its own page. */
 export default function Home() {
   return (
     <>
-      <section>
+      <div className="opening">
         <h1>{LINE}</h1>
-        {REEL ? <video src={REEL} controls playsInline preload="metadata" /> : <Placeholder>Show reel</Placeholder>}
-      </section>
+        <Reel />
+      </div>
 
       <section>
         <p>{INTRO}</p>
