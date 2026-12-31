@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import { type Kind, shapes } from "@/lib/shapes";
+import type { Kind } from "@/lib/scenes";
 import { EMAIL, FIRST_LINE, MAKES, SEND_TO, WHEN } from "@/lib/site";
+import { stage } from "@/lib/stage";
 
 const KINDS = [...MAKES.map((m) => ({ id: m.id as string, ask: m.ask.replace(/^An? /, (a) => a.toLowerCase()) })), { id: "other", ask: "something else" }];
 
@@ -18,11 +19,11 @@ const WRONG: Record<string, [string, string]> = {
 
 type State = "writing" | "sending" | "sent" | "failed";
 
-/** A letter with blanks. The logo beside it is made out of whatever is being asked for. */
+/** A letter with blanks. The scene beside it shows what is being asked for. */
 export function SaySomething() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const letter = useRef<HTMLDivElement>(null);
-  const live = useRef<ReturnType<typeof shapes>>(null);
+  const live = useRef<ReturnType<typeof stage>>(null);
   const [kind, setKind] = useState("other");
   const [text, setText] = useState("");
   const [name, setName] = useState("");
@@ -52,7 +53,7 @@ export function SaySomething() {
     );
 
   useEffect(() => {
-    live.current = shapes(canvas.current!, letter.current!);
+    live.current = stage(canvas.current!, letter.current!);
     // what was chosen or written on the page before this one
     const id = new URLSearchParams(location.search).get("for");
     if (KINDS.some((k) => k.id === id)) setKind(id!);
@@ -66,17 +67,14 @@ export function SaySomething() {
   }, []);
   useEffect(() => live.current?.look(kind as Kind), [kind]);
   useEffect(() => live.current?.hurry(when / (WHEN.length - 1)), [when]);
-  useEffect(() => {
-    if (state !== "sent") live.current?.leave(state === "sending");
-    live.current?.done(state === "sent");
-  }, [state]);
+  useEffect(() => live.current?.turn(state === "failed" ? "writing" : state), [state]);
 
   const ask = KINDS.find((k) => k.id === kind)!.ask;
 
   const send = async (trap: string) => {
     setState("sending");
     scrollTo({ top: 0, behavior: "smooth" }); // to where the logo leaves
-    const wait = new Promise((done) => setTimeout(done, 1400)); // the logo needs this long to leave
+    const wait = new Promise((done) => setTimeout(done, 1700)); // the logo needs this long to leave
     let ok = false;
     try {
       const answer = await fetch(SEND_TO, {

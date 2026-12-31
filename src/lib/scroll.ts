@@ -171,11 +171,11 @@ export function scroll(bar: HTMLCanvasElement, grip: HTMLElement, up: HTMLButton
     grip.addEventListener(n, () => ((near = to), show(), wake()), until);
     up.addEventListener(n, (e) => ((pointed = to && (e as PointerEvent).pointerType !== "touch"), wake()), until);
   }
-  up.addEventListener("click", () => {
+  up.addEventListener("click", (e) => {
     scrollTo({ top: 0, behavior: calm.matches ? "instant" : "smooth" });
     pointed = false;
-    // the keyboard goes back to the start as well
-    document.querySelector<HTMLElement>(".site-nav a")?.focus({ preventScroll: true });
+    // the keyboard goes back to the start as well; a click must not leave a frame around the logo
+    if (!e.detail) document.querySelector<HTMLElement>(".site-nav a")?.focus({ preventScroll: true });
   }, until);
   addEventListener("scroll", () => {
     if (scrollY !== seen) show(); // a new page also reports a scroll, without anyone scrolling
