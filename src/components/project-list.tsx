@@ -1,17 +1,12 @@
-import Link from "next/link";
-import { Placeholder } from "@/components/placeholder";
+import { Card } from "@/components/ui";
 import { PROJECTS } from "@/lib/projects";
 
 export function ProjectList() {
   return (
     <ul className="grid pairs">
-      {PROJECTS.map((p) => (
+      {PROJECTS.map((p, i) => (
         <li key={p.slug}>
-          <Placeholder>Picture</Placeholder>
-          <h2>
-            <Link href={`/work/${p.slug}`}>{p.name}</Link>
-          </h2>
-          <p>{p.line}</p>
+          <Card title={p.name} text={p.line} href={`/work/${p.slug}`} look="logo" second={i % 2 === 1} />
         </li>
       ))}
     </ul>

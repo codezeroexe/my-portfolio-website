@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Placeholder } from "@/components/placeholder";
+import { Button, Ripple } from "@/components/ui";
 import { PROJECTS } from "@/lib/projects";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -24,21 +23,21 @@ export default async function Project({ params }: Props) {
 
   return (
     <>
-      <section>
-        <h1>{project.name}</h1>
-        <p>{project.line}</p>
-        <Placeholder>Picture</Placeholder>
+      <section className="stack">
+        <h1 className="n-display">{project.name}</h1>
+        <p className="n-body">{project.line}</p>
+        <Ripple className="picture" tone="ink" zoom={2} aria-hidden />
       </section>
 
       <section>
-        <p>{project.about}</p>
+        <p className="n-body">{project.about}</p>
       </section>
 
       <section>
         <ul className="grid">
           {project.points.map((p) => (
             <li key={p.name}>
-              <h2>{p.name}</h2>
+              <h2 className="n-subheading">{p.name}</h2>
               <p>{p.line}</p>
             </li>
           ))}
@@ -48,15 +47,15 @@ export default async function Project({ params }: Props) {
       <section>
         <dl className="grid">
           <div>
-            <dt>Made with</dt>
+            <dt className="n-small n-quiet">Made with</dt>
             <dd>{project.tools.join(", ")}</dd>
           </div>
           <div>
-            <dt>Last updated</dt>
+            <dt className="n-small n-quiet">Last updated</dt>
             <dd>{project.year}</dd>
           </div>
           <div>
-            <dt>Code</dt>
+            <dt className="n-small n-quiet">Code</dt>
             <dd>
               <a href={project.code}>GitHub</a>
             </dd>
@@ -65,9 +64,7 @@ export default async function Project({ params }: Props) {
       </section>
 
       <section>
-        <p>
-          Next: <Link href={`/work/${next.slug}`}>{next.name}</Link>
-        </p>
+        <Button href={`/work/${next.slug}`}>{`Next: ${next.name}`}</Button>
       </section>
     </>
   );

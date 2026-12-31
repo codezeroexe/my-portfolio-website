@@ -1,61 +1,48 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Switch } from "@/components/ui";
 import { REEL } from "@/lib/site";
 
-/** The show reel: fills the window behind the front page. Silent until someone asks for sound. */
+/** The show reel: fills the first screen and scrolls away with it. Silent until someone asks for sound. */
 export function Reel() {
   const video = useRef<HTMLVideoElement>(null);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const [sound, setSound] = useState(false);
 
   useEffect(() => {
-    const v = video.current;
-    if (!v) return;
-    v.muted = true; // React leaves this out of the HTML, and browsers only start silent films
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) v.currentTime = REEL.still;
-    else v.play().catch(() => {}); // refused, as in low power mode: the Play button is there
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setPlaying(false);
+    if (video.current) video.current.currentTime = REEL.still;
   }, []);
 
-  const play = () => {
+  // runs only while it can be seen
+  useEffect(() => {
     const v = video.current;
     if (!v) return;
-    if (v.paused) v.play().catch(() => {});
-    else v.pause();
-  };
-  const hear = () => {
-    const v = video.current;
-    if (!v) return;
-    v.muted = sound;
-    setSound(!sound);
-  };
+    v.muted = !sound; // React leaves this out of the HTML, and browsers only start silent films
+    const seen = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || !playing) v.pause();
+      else
+        v.play().catch((why) => {
+          if (why.name === "NotAllowedError") setPlaying(false); // as in low power mode
+        });
+    });
+    seen.observe(v);
+    return () => seen.disconnect();
+  }, [playing, sound]);
 
   return (
     <>
-      <video
-        ref={video}
-        className="reel"
-        poster={REEL.poster}
-        loop
-        muted
-        playsInline
-        preload="auto"
-        aria-label="Show reel"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-      >
+      <video ref={video} className="reel" poster={REEL.poster} loop muted playsInline preload="auto" aria-label="Show reel">
         {REEL.files.map((f) => (
           <source key={f.src} {...f} />
         ))}
       </video>
-      <p className="reel-controls">
-        <button type="button" onClick={play}>
-          {playing ? "Pause" : "Play"}
-        </button>
-        <button type="button" onClick={hear}>
-          {sound ? "Sound off" : "Sound on"}
-        </button>
-      </p>
+      <div className="reel-controls plate">
+        <Switch label="Play" checked={playing} onChange={setPlaying} />
+        <Switch label="Sound" checked={sound} onChange={setSound} />
+      </div>
     </>
   );
 }

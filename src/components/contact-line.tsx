@@ -1,13 +1,13 @@
-import Link from "next/link";
+import { Button } from "@/components/ui";
 
 /** Closes every page except the contact page. */
 export function ContactLine() {
   return (
-    <section>
-      <h2>[Closing line]</h2>
-      <p>
-        <Link href="/contact">Get in touch</Link>
-      </p>
+    <section className="stack">
+      <h2 className="n-heading">[Closing line]</h2>
+      <Button accent tone="red" href="/contact">
+        Get in touch
+      </Button>
     </section>
   );
 }

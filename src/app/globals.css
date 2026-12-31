@@ -1,131 +1,131 @@
-/* Layout only: where things sit and how they stack. No colours, fonts or decoration yet. */
+/* Where things sit. Colours, type and parts come from the Nihilum library in src/nihilum. */
 
-* {
-  box-sizing: border-box;
+:root {
+  --edge: var(--space-48);
+  --gap: var(--space-96);
+}
+
+@media (max-width: 700px) {
+  :root {
+    --edge: var(--space-16);
+    --gap: var(--space-64);
+  }
+}
+
+html {
+  scroll-padding-top: var(--space-24);
 }
 
 body {
   margin: 0;
 }
 
-.header,
-.footer,
 main {
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 0 var(--edge);
 }
 
-.header,
-.footer {
+section {
+  margin: var(--gap) 0;
+}
+
+/* the front page: the film fills the first screen, the menu and the line lie on it */
+.opening {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 16px 32px;
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: var(--space-8);
+  width: 100vw;
+  height: 100svh;
+  margin-inline: calc(50% - 50vw);
+  padding: var(--space-24);
+  overflow: hidden;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.links a {
-  display: inline-block;
-  padding: 8px 0;
-}
-
-section,
-section.grid {
-  margin: 64px 0;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-  gap: 32px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* two equal columns, for pictures of work */
-.pairs {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
-}
-
-/* stands where a picture or a film will go */
-.placeholder {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  margin: 0;
-  border: 1px solid;
-}
-
-/* The front page lies on top of the film, which fills the window edge to edge.
-   Everything on it is a plain white panel for now; the glass goes here later. */
 .reel {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: -1;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-body:has(.reel) :is(.header, .footer, section, .opening h1) {
-  padding: 16px;
-  background: white;
+.opening .plate {
+  position: relative;
 }
 
-body:has(.reel) :is(.header, .footer) {
-  max-width: 1168px;
-  width: calc(100% - 32px);
-  margin-block: 16px;
+body:has(.opening) .site-nav {
+  position: absolute;
+  z-index: 1;
+  inset: var(--space-24) var(--space-24) auto;
 }
 
-/* the first screen: film, with the line and the controls at the bottom */
-.opening {
+@media (max-width: 700px) {
+  .opening {
+    padding: var(--space-16);
+  }
+
+  body:has(.opening) .site-nav {
+    inset: var(--space-16) var(--space-16) auto;
+  }
+}
+
+/* solid ground for words on the film; the glass can go here later */
+.plate {
+  padding: var(--space-16);
+  background: var(--surface);
+}
+
+.reel-controls {
+  display: flex;
+  gap: var(--space-24);
+  order: 1;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-24);
+  justify-items: start;
+  align-content: start;
+}
+
+.stack > :is(ul, .n-acc) {
+  width: 100%;
+}
+
+.actions {
   display: flex;
   flex-wrap: wrap;
-  align-content: end;
-  align-items: end;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: calc(100svh - 122px);
+  gap: var(--space-8);
 }
 
-.opening h1,
-.reel-controls {
-  margin: 0;
-}
-
-.reel-controls {
-  display: flex;
-  gap: 8px;
-}
-
-form {
+.grid {
   display: grid;
-  gap: 16px;
-  max-width: 480px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-32);
 }
 
-label {
-  display: grid;
-  gap: 4px;
+/* two equal columns */
+.pairs {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
 }
 
-input,
-select,
-textarea,
-button {
-  font: inherit;
-  padding: 8px;
+.picture {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+form.stack {
+  width: 100%;
+  max-width: 560px;
+  justify-items: stretch;
+}
+
+form .n-field,
+form .n-choice {
+  width: 100%;
 }

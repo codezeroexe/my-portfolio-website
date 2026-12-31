@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Button } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (
-    <section>
-      <h1>Page not found</h1>
-      <p>
-        <Link href="/">Go to the home page</Link>
-      </p>
+    <section className="stack">
+      <h1 className="n-display">Page not found</h1>
+      <Button href="/">Go home</Button>
     </section>
   );
 }

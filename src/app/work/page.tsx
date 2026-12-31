@@ -8,7 +8,7 @@ export default function Work() {
   return (
     <>
       <section>
-        <h1>Work</h1>
+        <h1 className="n-display">Work</h1>
       </section>
       <section>
         <ProjectList />
