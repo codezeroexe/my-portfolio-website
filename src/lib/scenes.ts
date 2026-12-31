@@ -396,7 +396,7 @@ const other: Scene = (w) => {
   const all = things();
   let [from, to, k, since] = [all[0], 0, 1, 0];
   let now = all[0];
-  return (g, t, p, dt, f) => {
+  return (g, t, _p, dt, f) => {
     since += dt;
     if (since > (to === 0 ? 3.4 : 2.1)) [from, to, k, since] = [now, (to + 1) % all.length, 0, 0];
     k = Math.min(1, k + dt / 0.75);
@@ -409,26 +409,16 @@ const other: Scene = (w) => {
       const late = ease(k * 1.5 - 0.5 * Math.abs(((i / N + 0.2) % 1) * 2 - 1));
       return [mix(x, all[to][i][0], late), mix(y, all[to][i][1], late)];
     });
-    let grip: P | null = null;
-    let near = 0;
-    if (p.on > 0.02) {
-      near = base.reduce((best, q, i) => (Math.hypot(q[0] + cx - p.x, q[1] + cy - p.y) < Math.hypot(base[best][0] + cx - p.x, base[best][1] + cy - p.y) ? i : best), 0);
-      grip = [p.x - cx - base[near][0], p.y - cy - base[near][1]];
-      const far = Math.hypot(...grip);
-      const hold = p.on * clamp(1.5 - far / 220);
-      grip = [grip[0] * hold, grip[1] * hold];
-    }
     const pull = (i: number, at: number, d: P): P => {
       const s = Math.min(Math.abs(i - at), N - Math.abs(i - at));
       const v = Math.exp(-(s * s) / 60);
       return [d[0] * v, d[1] * v];
     };
     const out = Math.hypot(...base[held]) || 1;
-    const own: P = [(base[held][0] / out) * 66 * tug * (1 - p.on), (base[held][1] / out) * 66 * tug * (1 - p.on)];
+    const own: P = [(base[held][0] / out) * 66 * tug, (base[held][1] / out) * 66 * tug];
     const shape = base.map((q, i): P => {
       const a = pull(i, held, own);
-      const b = grip ? pull(i, near, grip) : [0, 0];
-      return [q[0] + a[0] + b[0], q[1] + a[1] + b[1]];
+      return [q[0] + a[0], q[1] + a[1]];
     });
     now = base;
 
@@ -497,7 +487,7 @@ const other: Scene = (w) => {
     g.fillText(String(Math.round(r - l)), cx, 848);
 
     const spot = (i: number): P => [shape[pin(i)][0] + cx, shape[pin(i)][1] + cy];
-    hands(g, t, f, [1, 3, 5, 7, 9, 11, 0].map(spot), INK, WHITE, p.on < 0.5 ? [shape[held][0] + cx, shape[held][1] + cy] : [shape[near][0] + cx, shape[near][1] + cy]);
+    hands(g, t, f, [1, 3, 5, 7, 9, 11, 0].map(spot), INK, WHITE, [shape[held][0] + cx, shape[held][1] + cy]);
   };
 };
 
