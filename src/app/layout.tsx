@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Scroll } from "@/components/scroll";
 import { SiteFooter, SiteNav } from "@/components/ui";
 import { Edges } from "@/components/edges";
 import { INTRO, LINE, NAME, SITE_URL } from "@/lib/site";
@@ -19,6 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteNav />
         <main>{children}</main>
         <SiteFooter />
+        <Scroll />
       </body>
     </html>
   );

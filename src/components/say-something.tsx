@@ -2,17 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import { INK, RED, WHITE } from "@/lib/drawing-kit";
+import { drop, LOOKS } from "@/lib/drop";
 import { EMAIL, FIRST_LINE, MAKES, SEND_TO, WHEN } from "@/lib/site";
-import { voice } from "@/lib/voice";
 
 const KINDS = [...MAKES.map((m) => ({ id: m.id as string, ask: m.ask.replace(/^An? /, (a) => a.toLowerCase()) })), { id: "other", ask: "something else" }];
-const LOOKS: Record<string, Parameters<NonNullable<ReturnType<typeof voice>>["look"]>[0]> = {
-  website: { ink: INK, mark: INK, fresh: RED },
-  app: { ink: WHITE, mark: WHITE, fresh: RED },
-  ai: { ink: WHITE, mark: WHITE, fresh: INK },
-  other: { ink: INK, mark: RED, fresh: RED },
-};
+
+const HINT = "do the thing nothing else does";
 
 /** What is said when a field is not right yet: when it is empty, and when it is filled in wrongly. */
 const WRONG: Record<string, [string, string]> = {
@@ -23,11 +18,12 @@ const WRONG: Record<string, [string, string]> = {
 
 type State = "writing" | "sending" | "sent" | "failed";
 
-/** A letter with blanks. Its words are set along the ripple beside it; sending pulls them into the mark. */
+/** A letter with blanks. Its words fall and pile up beside it; sending opens the floor under them. */
 export function SaySomething() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const letter = useRef<HTMLDivElement>(null);
-  const live = useRef<ReturnType<typeof voice>>(null);
+  const live = useRef<Awaited<ReturnType<typeof drop>>>(null);
+  const [ready, setReady] = useState(false);
   const [kind, setKind] = useState("other");
   const [text, setText] = useState("");
   const [name, setName] = useState("");
@@ -57,19 +53,36 @@ export function SaySomething() {
     );
 
   useEffect(() => {
-    live.current = voice(canvas.current!, letter.current!);
+    let gone = false;
+    drop(canvas.current!, letter.current!, HINT).then((made) => {
+      if (gone) return made?.stop();
+      live.current = made;
+      setReady(true);
+    });
     // what was chosen or written on the page before this one
     const id = new URLSearchParams(location.search).get("for");
     if (KINDS.some((k) => k.id === id)) setKind(id!);
     try {
       setText(sessionStorage.getItem(FIRST_LINE) ?? "");
     } catch {}
-    return () => live.current?.stop();
+    return () => {
+      gone = true;
+      live.current?.stop();
+      live.current = null;
+    };
   }, []);
-  useEffect(() => live.current?.say(text), [text]);
-  useEffect(() => live.current?.look(LOOKS[kind]), [kind]);
-  useEffect(() => live.current?.hurry(when / (WHEN.length - 1)), [when]);
-  useEffect(() => live.current?.swallow(state === "sending" || state === "sent" ? 1 : 0), [state]);
+  useEffect(() => live.current?.look(LOOKS[kind]), [kind, ready]);
+  useEffect(() => live.current?.hurry(when / (WHEN.length - 1)), [when, ready]);
+  useEffect(() => live.current?.say(text), [text, ready]);
+  const before = useRef<State>("writing");
+  useEffect(() => {
+    const it = live.current;
+    it?.open(state === "sending");
+    if (state === "failed") it?.back();
+    if (state === "sent") it?.done(true);
+    if (before.current === "sent" && state === "writing") it?.done(false);
+    before.current = state;
+  }, [state]);
 
   const ask = KINDS.find((k) => k.id === kind)!.ask;
 
@@ -152,7 +165,7 @@ export function SaySomething() {
                     rows={2}
                     maxLength={1500}
                     value={text}
-                    placeholder="do the thing nothing else does"
+                    placeholder={HINT}
                     onChange={(e) => {
                       setText(e.target.value);
                       right("message");
