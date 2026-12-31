@@ -1618,7 +1618,7 @@ main:has(.opening, .works, .making, .about-head, .speak) {
   }
 }
 
-/* the contact page: a letter with blanks, and its words piling up beside it */
+/* the contact page: a letter with blanks, and the logo beside it */
 .speak {
   position: relative;
   box-sizing: border-box;

@@ -6,7 +6,8 @@ export const INTRO =
   "Nihilum designs and builds digital products. One mind, from first idea to final code. Always from a blank page. Nothing unnecessary.";
 
 /** The address the site is served from. Set SITE_URL when the domain changes; nothing else needs editing. */
-export const SITE_URL = process.env.SITE_URL || "http://localhost:3000";
+const HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL; // while the site is on Vercel, it names its own address
+export const SITE_URL = process.env.SITE_URL || (HOST ? `https://${HOST}` : "http://localhost:3000");
 
 export const PAGES = [
   { href: "/work", name: "Work" },

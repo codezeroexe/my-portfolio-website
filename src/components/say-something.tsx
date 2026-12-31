@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import { drop, LOOKS } from "@/lib/drop";
+import { type Kind, shapes } from "@/lib/shapes";
 import { EMAIL, FIRST_LINE, MAKES, SEND_TO, WHEN } from "@/lib/site";
 
 const KINDS = [...MAKES.map((m) => ({ id: m.id as string, ask: m.ask.replace(/^An? /, (a) => a.toLowerCase()) })), { id: "other", ask: "something else" }];
@@ -18,12 +18,11 @@ const WRONG: Record<string, [string, string]> = {
 
 type State = "writing" | "sending" | "sent" | "failed";
 
-/** A letter with blanks. Its words fall and pile up beside it; sending opens the floor under them. */
+/** A letter with blanks. The logo beside it is made out of whatever is being asked for. */
 export function SaySomething() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const letter = useRef<HTMLDivElement>(null);
-  const live = useRef<Awaited<ReturnType<typeof drop>>>(null);
-  const [ready, setReady] = useState(false);
+  const live = useRef<ReturnType<typeof shapes>>(null);
   const [kind, setKind] = useState("other");
   const [text, setText] = useState("");
   const [name, setName] = useState("");
@@ -53,12 +52,7 @@ export function SaySomething() {
     );
 
   useEffect(() => {
-    let gone = false;
-    drop(canvas.current!, letter.current!, HINT).then((made) => {
-      if (gone) return made?.stop();
-      live.current = made;
-      setReady(true);
-    });
+    live.current = shapes(canvas.current!, letter.current!);
     // what was chosen or written on the page before this one
     const id = new URLSearchParams(location.search).get("for");
     if (KINDS.some((k) => k.id === id)) setKind(id!);
@@ -66,30 +60,23 @@ export function SaySomething() {
       setText(sessionStorage.getItem(FIRST_LINE) ?? "");
     } catch {}
     return () => {
-      gone = true;
       live.current?.stop();
       live.current = null;
     };
   }, []);
-  useEffect(() => live.current?.look(LOOKS[kind]), [kind, ready]);
-  useEffect(() => live.current?.hurry(when / (WHEN.length - 1)), [when, ready]);
-  useEffect(() => live.current?.say(text), [text, ready]);
-  const before = useRef<State>("writing");
+  useEffect(() => live.current?.look(kind as Kind), [kind]);
+  useEffect(() => live.current?.hurry(when / (WHEN.length - 1)), [when]);
   useEffect(() => {
-    const it = live.current;
-    it?.open(state === "sending");
-    if (state === "failed") it?.back();
-    if (state === "sent") it?.done(true);
-    if (before.current === "sent" && state === "writing") it?.done(false);
-    before.current = state;
+    if (state !== "sent") live.current?.leave(state === "sending");
+    live.current?.done(state === "sent");
   }, [state]);
 
   const ask = KINDS.find((k) => k.id === kind)!.ask;
 
   const send = async (trap: string) => {
     setState("sending");
-    scrollTo({ top: 0, behavior: "smooth" }); // to where the words disappear
-    const wait = new Promise((done) => setTimeout(done, 1400)); // the words need this long to disappear
+    scrollTo({ top: 0, behavior: "smooth" }); // to where the logo leaves
+    const wait = new Promise((done) => setTimeout(done, 1400)); // the logo needs this long to leave
     let ok = false;
     try {
       const answer = await fetch(SEND_TO, {
@@ -130,6 +117,7 @@ export function SaySomething() {
           <div className="heard" role="status">
             <p>Your words are now with the one person who reads them. The answer goes to {email}.</p>
             <Button
+              tone={kind === "app" ? "red" : "black"}
               onClick={() => {
                 setText("");
                 setState("writing");
@@ -168,6 +156,7 @@ export function SaySomething() {
                     placeholder={HINT}
                     onChange={(e) => {
                       setText(e.target.value);
+                      live.current?.tap();
                       right("message");
                     }}
                   />

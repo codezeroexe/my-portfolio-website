@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${NAME}. ${LINE}`, template: `%s | ${NAME}` },
   description: INTRO,
+  openGraph: { siteName: NAME, type: "website" },
+  twitter: { card: "summary_large_image" }, // the picture is opengraph-image.jpg
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
