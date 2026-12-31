@@ -2895,17 +2895,13 @@ var SiteFooter = {
       letter();
     });
     document.fonts.load("100px Nihilum").then(letter, () => {});
-    /* the ring runs once when a third of the footer shows, and starts over only after the footer has left the screen */
+    /* the ring runs once, when a third of the footer first shows, and then stays until the page is loaded again */
     const io2 = new IntersectionObserver((a) => {
-      const q = a[a.length - 1];
-      if (!q.isIntersecting) {
-        v = r = s = 0;
-        draw();
-      } else if (!v && q.intersectionRatio >= 0.35) {
-        v = 1;
-        go();
-      }
-    }, { threshold: [0, 0.35] });
+      if (!a[a.length - 1].isIntersecting) return;
+      io2.disconnect();
+      v = 1;
+      go();
+    }, { threshold: 0.35 });
     io2.observe(e);
     off(() => io2.disconnect());
   }
