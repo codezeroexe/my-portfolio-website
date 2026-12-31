@@ -233,3 +233,20 @@ form .n-field,
 form .n-choice {
   width: 100%;
 }
+
+/* the footer switches its colours when it is clicked */
+.n-foot {
+  cursor: pointer;
+}
+
+.n-foot :is(a, .n-fs) {
+  transition: color 120ms;
+}
+
+.n-foot :is(a, .n-fs).n-dark {
+  color: var(--ink);
+}
+
+.n-foot .n-nm:focus-visible {
+  outline: var(--stroke-bold) solid var(--drafting-blue);
+}
