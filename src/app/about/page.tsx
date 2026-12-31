@@ -38,7 +38,6 @@ export default function About() {
         </div>
         <div className="maker">
           <h2>The maker</h2>
-          <Say {...MAKER.say} />
           <p>{MAKER.line}</p>
           <dl>
             <div>

@@ -145,7 +145,6 @@ export const COMPANY = {
 
 /** The person behind the brand. The only place that says "I". Draft sentences. */
 export const MAKER = {
-  say: { name: "Hari", sound: "ˈhʌ.ri", spelled: "HUH-ree", what: "noun, singular" },
   line: "I am Hari. I am also the entire org chart. I start with the part nobody will ever see, and keep going until the part everybody does. If you never have to wonder how it was made, it was made properly.",
 };
 
