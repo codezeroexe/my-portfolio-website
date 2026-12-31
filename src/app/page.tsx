@@ -15,7 +15,7 @@ export default function Home() {
 
       <section className="blank">
         <h2 className="large">It starts with a blank page</h2>
-        <p>No template and no theme. Everything on the page was put there on purpose.</p>
+        <p>A template has already decided what you need. A blank page has to ask.</p>
         <p className="n-heading">{INTRO}</p>
       </section>
 
