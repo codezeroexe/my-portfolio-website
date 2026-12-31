@@ -90,6 +90,8 @@ export function Making() {
       cards.forEach((c, i) => {
         const on = String(u > i - 0.45);
         if (c.dataset.on !== on) c.dataset.on = on;
+        const now = String(Math.abs(u - i) < 0.7); // nothing moves on a step that is covered
+        if (c.dataset.now !== now) c.dataset.now = now;
       });
       const live = u > LAST - 0.25;
       if (box.dataset.live !== String(live)) box.dataset.live = String(live);
@@ -139,15 +141,6 @@ export function Making() {
 
   return (
     <div ref={root} className="making" data-live="false">
-      {/* three slightly different hands for the word "sketch" */}
-      <svg width="0" height="0" aria-hidden>
-        {[1, 2, 3].map((n) => (
-          <filter key={n} id={`hand-${n}`} x="-5%" y="-10%" width="110%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed={n * 7} />
-            <feDisplacementMap in="SourceGraphic" scale="11" />
-          </filter>
-        ))}
-      </svg>
       <ol>
         {MADE.map((m) => (
           <li key={m.id} className={`step step-${m.id}`}>

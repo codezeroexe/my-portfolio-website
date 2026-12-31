@@ -699,9 +699,6 @@ main:has(.opening, .works, .making) {
   margin: 0 calc(50% - 50vw);
 }
 
-.making > svg {
-  position: absolute;
-}
 
 .making ol {
   margin: 0;
@@ -799,21 +796,28 @@ main:has(.opening, .works, .making) {
 
 .step-sketch h2 span {
   color: transparent;
-  -webkit-text-stroke: 0.024em var(--deep-blue);
-  filter: url("#hand-1");
+  -webkit-text-stroke: 0.018em var(--deep-blue);
+  transform: rotate(-0.6deg);
 }
 
-.step-sketch[data-on="true"] h2 span {
-  animation: hand 0.5s steps(1) infinite;
+.step-sketch h2 span::after {
+  position: absolute;
+  inset: 0;
+  content: attr(data-word) / "";
+  transform: translate(0.02em, 0.012em) rotate(1.1deg) skewX(-2deg);
+}
+
+.step-sketch[data-now="true"] h2 span::after {
+  animation: hand 0.6s steps(1) infinite;
 }
 
 @keyframes hand {
   33% {
-    filter: url("#hand-2");
+    transform: translate(-0.015em, 0.02em) rotate(0.3deg) skewX(2.5deg);
   }
 
   66% {
-    filter: url("#hand-3");
+    transform: translate(0.025em, -0.015em) rotate(1.5deg) skewX(-0.5deg);
   }
 }
 
