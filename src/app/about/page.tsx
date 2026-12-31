@@ -10,10 +10,10 @@ import { COMPANY, FACTS, MAKER } from "@/lib/site";
 export const metadata: Metadata = { title: "About" };
 
 /** A name, the way a dictionary would print it. */
-function Say({ name, sound, spelled, what }: typeof COMPANY.say) {
+function Say({ name, sound, spelled }: typeof COMPANY.say) {
   return (
     <p className="say">
-      <b>{name}</b> <span aria-hidden>/{sound}/</span> <span>{spelled}</span> <i>{what}</i>
+      <b>{name}</b> <span aria-hidden>/{sound}/</span> <span>{spelled}</span>
     </p>
   );
 }

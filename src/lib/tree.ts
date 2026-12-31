@@ -21,12 +21,12 @@ export function tree(box: HTMLElement, canvas: HTMLCanvasElement) {
   let size = 0.5;
 
   const measure = () => {
-    [w, h] = [box.clientWidth, box.clientHeight];
+    [w, h] = [canvas.clientWidth, canvas.clientHeight];
     const sharp = Math.min(2, devicePixelRatio || 1);
     canvas.width = Math.round(w * sharp);
     canvas.height = Math.round(h * sharp);
     g.setTransform(sharp, 0, 0, sharp, 0, 0);
-    const o = box.getBoundingClientRect();
+    const o = canvas.getBoundingClientRect(); // reaches the edge of the page, so that the ripple is never cut off
     const place = (e: HTMLElement) => {
       const r = e.getBoundingClientRect();
       return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, y: (r.top + r.bottom) / 2 - o.top };
@@ -125,7 +125,7 @@ export function tree(box: HTMLElement, canvas: HTMLCanvasElement) {
   const until = { signal: ends.signal };
   box.addEventListener("pointermove", (e) => {
     if (e.pointerType === "touch") return;
-    const r = box.getBoundingClientRect();
+    const r = canvas.getBoundingClientRect();
     [mx, my, inside] = [e.clientX - r.left, e.clientY - r.top, true];
   }, until);
   box.addEventListener("pointerover", (e) => e.pointerType !== "touch" && point(e), until);

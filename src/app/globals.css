@@ -1173,10 +1173,6 @@ main:has(.opening, .works, .making, .about-head, .speak) {
   font-weight: 600;
 }
 
-.say i {
-  font-style: normal;
-}
-
 :is(.company, .maker) dl {
   display: grid;
   gap: clamp(8px, 0.9vw, 20px) var(--space-24);
@@ -1363,8 +1359,8 @@ main:has(.opening, .works, .making, .about-head, .speak) {
 
 .tree canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  inset: 0 calc(var(--edge) * -1);
+  width: calc(100% + 2 * var(--edge));
   height: 100%;
 }
 

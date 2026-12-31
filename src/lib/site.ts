@@ -134,7 +134,7 @@ export const VALUES = [
 
 /** The company half of the About page. Draft sentences. */
 export const COMPANY = {
-  say: { name: "Nihilum", sound: "ˈni.hi.lum", spelled: "NI-hi-lum", what: "noun, Latin" },
+  say: { name: "Nihilum", sound: "ˈni.hi.lum", spelled: "NI-hi-lum" },
   line: "Nihilum is Latin for nothing, which is also what you get on the first day. After that it is digital products, for startups, agencies, small businesses and people with one good idea. Whoever reads your first message also writes the last line of code. There is nobody else to blame.",
   numbers: [
     ["1", "Mind"],
