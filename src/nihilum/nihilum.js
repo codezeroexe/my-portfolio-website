@@ -468,7 +468,7 @@ var motor = (step, draw) => {
   let on2 = 0, last = 0;
   const s = S, f = (n) => {
     if (s.dead) return;
-    const dt = Math.max(0, Math.min(0.04, (n - last) / 1e3)); // a frame can carry a time from before the start
+    const dt = Math.max(0.001, Math.min(0.04, (n - last) / 1e3)); // a frame can carry a time from before the start
     last = n;
     const go = step(dt);
     draw();

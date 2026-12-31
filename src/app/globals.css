@@ -91,7 +91,7 @@ main:has(.opening) {
 }
 
 .site-nav a {
-  transition: color var(--time-normal), text-shadow var(--time-normal);
+  transition: color var(--time-normal);
 }
 
 .site-nav.n-light {
@@ -152,10 +152,6 @@ main:has(.opening) {
 h1.glass {
   padding: var(--space-16) var(--space-24);
   text-shadow: 0 0 0.08em rgb(255 255 255 / 0.5), 0 0 0.45em rgb(255 255 255 / 0.4);
-}
-
-.site-nav:not(.n-light) a {
-  text-shadow: 0 0 12px rgb(255 255 255 / 0.45);
 }
 
 .reel-controls {

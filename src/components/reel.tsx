@@ -19,6 +19,7 @@ const Glyph = ({ d }: { d: string }) => (
 /** The show reel: fills the first screen and scrolls away with it. Silent until someone asks for sound. */
 export function Reel() {
   const video = useRef<HTMLVideoElement>(null);
+  const level = useRef(0); // the volume now
   const [playing, setPlaying] = useState(true);
   const [sound, setSound] = useState(false);
 
@@ -28,20 +29,52 @@ export function Reel() {
     if (video.current) video.current.currentTime = REEL.still;
   }, []);
 
-  // runs only while it can be seen
+  // The sound follows how much of the film can be seen. It always glides, and the film stops only once it is silent.
   useEffect(() => {
     const v = video.current;
     if (!v) return;
-    v.muted = !sound; // React leaves this out of the HTML, and browsers only start silent films
-    const seen = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting || !playing) v.pause();
-      else
+    let seen = 0;
+    let frame = 0;
+    let last = 0;
+
+    const step = (now: number) => {
+      const run = playing && seen > 0;
+      const goal = run && sound ? seen * seen : 0;
+      const passed = Math.min(0.05, Math.max(0, now - last) / 1000);
+      last = now;
+      level.current += (goal - level.current) * (1 - Math.exp(-passed * (playing ? 2.5 : 14)));
+      const there = Math.abs(goal - level.current) < 0.004;
+      if (there) level.current = goal;
+      v.volume = level.current;
+      v.muted = !sound && level.current === 0;
+      if (there && !run) v.pause();
+      frame = there ? 0 : requestAnimationFrame(step);
+    };
+    const glide = () => {
+      if (playing && seen > 0 && v.paused) {
+        v.volume = level.current;
+        v.muted = !sound; // React leaves this out of the HTML, and browsers only start silent films
         v.play().catch((why) => {
           if (why.name === "NotAllowedError") setPlaying(false); // as in low power mode
         });
-    });
-    seen.observe(v);
-    return () => seen.disconnect();
+      }
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(step);
+    };
+
+    const eye = new IntersectionObserver(
+      (all) => {
+        seen = all[all.length - 1].intersectionRatio;
+        glide();
+      },
+      { threshold: Array.from({ length: 41 }, (_, i) => i / 40) },
+    );
+    eye.observe(v);
+    return () => {
+      eye.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [playing, sound]);
 
   return (
